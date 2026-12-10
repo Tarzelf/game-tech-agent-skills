@@ -79,7 +79,7 @@ Any tool that follows the [Agent Skills specification](https://agentskills.io/sp
 ## Licenses
 
 - The skill text and documentation in this repository are released under the [MIT License](LICENSE), © 2026 Tarzelf.
-- **Every upstream library, engine, tool and asset keeps its own license.** The table above lists the license of each project as checked in December 2026. Check the upstream repository before you ship, because licenses can change and some projects mix licenses (e.g. The Forge's console support, Walzer's opt-in sound packs, Firewheel's MPL-2.0 dependency).
+- **Every upstream library, engine, tool and asset keeps its own license.** This MIT license covers only the skill text and documentation in this repository, and code samples quoted from upstream projects remain under their upstream licenses. The table above lists the license of each project as checked in December 2026. Check the upstream repository before you ship, because licenses can change and some projects mix licenses (e.g. The Forge's console support, Walzer's opt-in sound packs, Firewheel's MPL-2.0 dependency).
 - Code samples in the skills are short excerpts or condensations of upstream examples, credited in each skill's Sources section, and remain under their upstream licenses.
 - This pack does not redistribute any upstream code, binaries or media.
 
