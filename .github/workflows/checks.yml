@@ -1,0 +1,35 @@
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generated blocks match graph.yaml
+        run: python3 tools/generate.py --check
+      - name: Graph, descriptions, examples, links, eval set, hygiene
+        run: python3 tools/validate.py
+      - name: Installer syntax and lint
+        run: |
+          sh -n install.sh
+          shellcheck install.sh
+      - name: Installer smoke test (temp HOME, local checkout)
+        run: |
+          export HOME="$(mktemp -d)"
+          sh install.sh --target claude
+          test -f "$HOME/.claude/skills/game-tech-router/SKILL.md"
+          sh install.sh --target claude
+          test "$(ls "$HOME/.claude/skills" | wc -l)" -eq "$(ls skills | wc -l)"
+          sh install.sh --target claude --uninstall
+          test -z "$(ls -A "$HOME/.claude/skills")"

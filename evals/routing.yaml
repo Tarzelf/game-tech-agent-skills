@@ -1,0 +1,107 @@
+# Routing eval: does an agent that sees only the router and the skill
+# descriptions pick the right first skill? "none" means the engine already has
+# it built in and no skill should be loaded. Most prompts are near misses:
+# "near_miss" names the skill an agent is likely to pick by mistake.
+# Run: python3 tools/eval_routing.py --help
+version: 1
+cases:
+  - id: r01
+    prompt: "Stacked crates jitter in my Godot 4.5 game. Do I need to integrate the Jolt library myself?"
+    first: none
+    chain: []
+    near_miss: jolt-physics
+  - id: r02
+    prompt: "Importing a GLB into Godot fails with: required extension 'EXT_meshopt_compression' is not supported."
+    first: godot-asset-import
+    chain: [godot-asset-import, gltf-transform-pipeline]
+    near_miss: meshoptimizer
+  - id: r03
+    prompt: "I have an OBJ from an AI mesh generator with no UVs and want to hand-paint PBR channels on it in a node-based tool."
+    first: xatlas-uv-unwrap
+    chain: [xatlas-uv-unwrap, material-maker]
+    near_miss: material-maker
+  - id: r04
+    prompt: "We keep stone and metal materials as .ptex node graphs; re-export them as Godot 4 .tres materials in CI."
+    first: material-maker
+    chain: [material-maker]
+    near_miss: godot-asset-import
+  - id: r05
+    prompt: "Unity 6 game must download player-made GLB models from a URL at runtime, and they render pink in the build."
+    first: unity-gltfast-import
+    chain: [unity-gltfast-import]
+    near_miss: gltf-transform-pipeline
+  - id: r06
+    prompt: "Shrink a 40 MB GLB for a mobile web game with a single native binary, including KTX2 textures."
+    first: meshoptimizer
+    chain: [meshoptimizer, gltf-transform-pipeline]
+    near_miss: gltf-transform-pipeline
+  - id: r07
+    prompt: "Our Node build script must Draco-compress every glTF and fail the build if any file is invalid."
+    first: gltf-transform-pipeline
+    chain: [gltf-transform-pipeline]
+    near_miss: meshoptimizer
+  - id: r08
+    prompt: "Players should be able to dig tunnels and caves into the ground of my Godot 4 game."
+    first: godot-voxel-tools
+    chain: [godot-voxel-tools]
+    near_miss: terrain3d
+  - id: r09
+    prompt: "Open-world Godot 4 level: import a World Machine heightmap, paint grass and rock, then bake a navmesh."
+    first: terrain3d
+    chain: [terrain3d]
+    near_miss: godot-voxel-tools
+  - id: r10
+    prompt: "My Unity game needs NPCs to pathfind around obstacles on a baked navmesh."
+    first: none
+    chain: []
+    near_miss: recast-navigation
+  - id: r11
+    prompt: "A headless C++ game server needs pathfinding and crowd avoidance for 500 agents."
+    first: recast-navigation
+    chain: [recast-navigation]
+    near_miss: jolt-physics
+  - id: r12
+    prompt: "Custom C++ engine: sampling my glTF character's clips fails because skeleton.num_joints() != animation.num_tracks()."
+    first: ozz-animation
+    chain: [ozz-animation]
+    near_miss: gltf-transform-pipeline
+  - id: r13
+    prompt: "Show a captured .spz scan of a courtyard next to my three.js meshes in the browser."
+    first: gaussian-splat-rendering
+    chain: [gaussian-splat-rendering]
+    near_miss: multiview-ai-texture-projection
+  - id: r14
+    prompt: "Generate 4k heightmaps and biome masks fast in C++ from a noise graph my designer edits visually."
+    first: fastnoise2
+    chain: [fastnoise2]
+    near_miss: material-maker
+  - id: r15
+    prompt: "Spell and explosion effects authored once by our designer, played in Unity and in our C++ level editor."
+    first: effekseer
+    chain: [effekseer]
+    near_miss: the-forge
+  - id: r16
+    prompt: "I just want a small dust puff when the player lands in my Godot 4 game."
+    first: none
+    chain: []
+    near_miss: effekseer
+  - id: r17
+    prompt: "My HTML5 game should have music whose drum and lead layers come in as enemies get closer, without big audio files."
+    first: walzer-adaptive-music
+    chain: [walzer-adaptive-music]
+    near_miss: effekseer
+  - id: r18
+    prompt: "I'm writing my own engine: DX12 now, Vulkan and Metal later. I need the low-level rendering foundation."
+    first: the-forge
+    chain: [the-forge]
+    near_miss: meshoptimizer
+  - id: r19
+    prompt: "Texture an AI-generated creature by rendering grey clay views from 24 cameras and painting them with an image model."
+    first: multiview-ai-texture-projection
+    chain: [multiview-ai-texture-projection]
+    near_miss: material-maker
+  - id: r20
+    prompt: "Deterministic rollback netcode for my custom C++ fighting game needs rigid bodies and a character controller."
+    first: jolt-physics
+    chain: [jolt-physics]
+    near_miss: recast-navigation
