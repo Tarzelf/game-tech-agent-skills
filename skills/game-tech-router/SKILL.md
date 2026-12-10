@@ -1,6 +1,6 @@
 ---
 name: game-tech-router
-description: Use first for any game-dev task on 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, voxels, animation, VFX, music or splats. Picks the skill and checks the engine built-in first. Not for engine-only questions (use the engine built-in docs).
+description: Use first for any game-dev task on 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, noise, animation, VFX, music, splats or rendering. Picks the skill and checks the engine built-in first. Not for engine-only questions (use the engine built-in docs).
 ---
 
 # Game tech router

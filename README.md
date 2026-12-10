@@ -22,7 +22,7 @@ git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-s
 
 **Then load `game-tech-router` first.** It checks whether your engine already does the job, then sends the agent to the right skill.
 
-**Works with:** Claude Code and Codex (install tested in both), plus Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag; the tag is cut after the first merge, so until then use the branch name in place of `v1.0.0`.
+**Works with:** Codex (an install was checked by having Codex list the skill), Claude Code (the plugin manifest passes `claude plugin validate`; a skills-folder install was not run inside Claude Code) and Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag.
 
 ## Start here: I want to… → start with
 

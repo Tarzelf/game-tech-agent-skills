@@ -263,9 +263,9 @@ def _evals():
     cases = data["cases"]
     if len(cases) < 40:
         fail("eval", f"evals/routing.yaml needs 40+ cases, has {len(cases)}")
-    near = sum(1 for c in cases if c.get("near_miss"))
+    near = sum(1 for c in cases if c.get("near_miss") in skills)
     if near * 10 < len(cases) * 7:
-        fail("eval", f"most cases should be near misses between siblings ({near}/{len(cases)} have near_miss)")
+        fail("eval", f"most cases should be near misses between sibling skills ({near}/{len(cases)} name one in near_miss)")
     if f"holds {len(cases)} task prompts" not in read("README.md"):
         fail("eval", f"README must say the eval holds {len(cases)} task prompts")
     ids = set()
@@ -318,11 +318,30 @@ def _installer():
         fail("AC-GT11", "install.sh must be executable (git update-index --chmod=+x)")
 
 
+SHELL_PIPE = re.compile(
+    r"(curl|wget)\b[^\n]*\|\s*((sudo|env|command|exec)\s+(-\S+\s+)*)*(ba|z|da|k)?sh\b"
+    r"|\b(ba|z|da|k)?sh\s+<\(\s*(curl|wget)"
+    r"|\b(ba|z|da|k)?sh\s+-c\s+[\"']?\$\(\s*(curl|wget)"
+    r"|raw\.githubusercontent\.com/[^\s]*/(main|master|HEAD)/[^\s]*install",
+    re.I)
+SHOULD_MATCH = ["curl -fsSL https://x.test/i.sh | sh", "curl -s x | sudo bash", "wget -qO- x | env sh",
+                "bash <(curl -s x)", 'sh -c "$(curl -fsSL x)"',
+                "https://raw.githubusercontent.com/o/r/main/install.sh"]
+SHOULD_PASS = ["curl -LO https://github.com/o/r/releases/download/v1/a.zip", "npx skills add o/r@v1.0.0",
+               "git clone --depth 1 --branch v1.0.0 https://github.com/o/r && ./r/install.sh"]
+
+
 @check("Supply chain: no curl|sh, no main-branch installer URL, installs pinned to a tag")
 def _supply():
     files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
                            cwd=gtas.ROOT, capture_output=True, text=True).stdout.split()
-    pipe = re.compile(r"(curl|wget)[^\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|raw\.githubusercontent\.com/[^\s]*/main/install", re.I)
+    pipe = SHELL_PIPE
+    for s in SHOULD_MATCH:
+        if not SHELL_PIPE.search(s):
+            fail("supply", f"self-test: the pattern should flag: {s}")
+    for s in SHOULD_PASS:
+        if SHELL_PIPE.search(s):
+            fail("supply", f"self-test: the pattern should allow: {s}")
     for rel in files:
         if rel.endswith((".png",)) or not os.path.isfile(os.path.join(gtas.ROOT, rel)):
             continue

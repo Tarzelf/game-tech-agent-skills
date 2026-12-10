@@ -131,7 +131,7 @@ cases:
     chain: [unity-gltfast-import]
     near_miss: godot-asset-import
   - id: r26
-    prompt: "Godot says: Unable to load addon script from path, after I installed a terrain plugin."
+    prompt: "Godot says: Unable to load addon script from path, right after I installed Terrain3D."
     first: terrain3d
     chain: [terrain3d]
     near_miss: godot-voxel-tools
