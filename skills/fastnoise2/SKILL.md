@@ -1,6 +1,6 @@
 ---
 name: fastnoise2
-description: Use when a C++ (or C#, Rust, Java, Unreal) project needs fast SIMD procedural noise in bulk (Perlin, Simplex, cellular, fractals, domain warp) for heightmaps, voxel SDF volumes, textures or biome masks, designed in the FastNoise2 Node Editor and loaded from an encoded node tree. Not for a few samples per frame (use the engine built-in FastNoiseLite in Godot) or authored tileable materials (use material-maker).
+description: Use when a C++, C#, Rust or Unreal project needs bulk SIMD noise (Perlin, cellular, domain warp) for heightmaps, voxel SDFs or masks from a FastNoise2 node tree. Not for a few samples per frame in Godot (use the engine built-in FastNoiseLite).
 ---
 
 # FastNoise2

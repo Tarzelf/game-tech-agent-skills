@@ -1,6 +1,6 @@
 ---
 name: effekseer
-description: Use when a game needs designer-authored particle VFX (explosions, spells, hits, ambient) made in the Effekseer editor (.efkefc) and played at runtime in Godot 4, Unity, Unreal, WebGL or a custom C++ renderer, or baked to sprite sheets or GIF for 2D. Not for simple dust or sparks (use the engine built-in particles such as GPUParticles3D, VFX Graph or Niagara) or Godot 4.0.
+description: Use when a game needs designer-authored particle VFX (.efkefc from the Effekseer editor) played in Godot 4, Unity, Unreal, WebGL or custom C++, or baked to sprites. Not for simple dust or sparks (use the engine built-in particles).
 ---
 
 # Effekseer

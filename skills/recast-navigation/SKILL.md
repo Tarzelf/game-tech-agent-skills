@@ -1,6 +1,6 @@
 ---
 name: recast-navigation
-description: Use when a custom C++ engine, tool or headless server needs navmesh baking from triangle soup (Recast), path queries (Detour dtNavMeshQuery), tile streaming and dynamic obstacles (DetourTileCache) or crowd steering (DetourCrowd), including empty navmeshes caused by wrong winding or up-axis. Not for Godot, Unity or Unreal (use the engine built-in navigation, which is built on Recast) or grid games where plain A* is simpler.
+description: Use when a custom C++ engine or server needs navmesh baking (Recast), path queries (Detour), tile cache obstacles or crowds, incl. empty navmeshes from bad winding or up-axis. Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).
 ---
 
 # Recast Navigation (Recast & Detour)

@@ -1,6 +1,6 @@
 ---
 name: meshoptimizer
-description: Use when meshes (glTF/GLB, OBJ, or splat PLY) need GPU-friendly optimization (indexing, vertex cache, overdraw, quantization), LOD simplification, meshlets or compressed geometry, via the meshoptimizer C/C++ library or the gltfpack CLI (-si, -cc, -tc, -noq). Best for maximum compression in one native step. Not for Draco or scripted multi-step pipelines with validation (use gltf-transform-pipeline) or quad retopology (use a DCC tool).
+description: Use when meshes (GLB, OBJ, splat PLY) need native optimization, LOD simplification, meshlets or compression via meshoptimizer or gltfpack (-si, -cc, -noq) in one step. Not for Draco or scripted, validated pipelines (use gltf-transform-pipeline) or retopology.
 ---
 
 # meshoptimizer (+ gltfpack)

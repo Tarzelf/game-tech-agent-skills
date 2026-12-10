@@ -456,7 +456,16 @@ skills:
     trigger: Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C)
     inputs: []
     outputs: [music.adaptive]
-    edges: []
+    edges:
+      - type: engine-builtin
+        target: engine:godot
+        when: you have licensed, mastered tracks; stream them with Godot's own audio system
+      - type: engine-builtin
+        target: engine:unity
+        when: you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it
+      - type: engine-builtin
+        target: engine:unreal
+        when: you have licensed, mastered tracks or a Wwise pipeline; keep using it
     calls:
       - prompt: Music in my web game should build up as enemies close in
         action: write a song with intensity thresholds, play() it, call setIntensity from gameplay

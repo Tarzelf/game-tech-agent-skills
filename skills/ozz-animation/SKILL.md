@@ -1,6 +1,6 @@
 ---
 name: ozz-animation
-description: Use when a custom C++ engine or server needs runtime skeletal animation (sample, blend, additive, IK, root motion, skinning) plus an offline gltf2ozz or fbx2ozz step that turns glTF/FBX skeletons and clips into .ozz files, including skeleton.num_joints() != animation.num_tracks() mismatches. Not for Godot, Unity or Unreal (use the engine built-in animation system) or for an animation state-machine editor.
+description: Use when a custom C++ engine or server needs runtime skeletal animation (blend, IK, skinning) and an offline gltf2ozz or fbx2ozz step to .ozz, incl. num_joints != num_tracks errors. Not for Godot, Unity or Unreal (use the engine built-in animation).
 ---
 
 # ozz-animation

@@ -1,6 +1,6 @@
 ---
 name: material-maker
-description: Use when you need tileable procedural PBR materials (albedo, normal, roughness, metallic, AO, height) from node graphs, 3D texture painting on a UV-unwrapped mesh, or batch export of .ptex files from the command line (material_maker --export-material) to Godot .tres, Unity .mat, Unreal or Blender. Not for unique per-asset painted textures (use multiview-ai-texture-projection) or noise generated at runtime (use fastnoise2).
+description: Use when you need tileable procedural PBR materials from node graphs, or batch .ptex export (material_maker --export-material) to Godot .tres, Unity .mat or Unreal. Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).
 ---
 
 # Material Maker

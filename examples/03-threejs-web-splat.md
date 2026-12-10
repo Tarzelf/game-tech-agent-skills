@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > Show a captured `.spz` scan of a courtyard in our three.js web game, with our GLB props placed inside it, and keep it smooth on mobile.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** three.js doesn't render Gaussian splats on its own, so load a skill.
 - **Goal** `splat` + `glb.validated` → `web.scene`. **Engine** web/three.js. **Constraint** mobile budget, and splats have no collision surface.
+
+## First action
+
+The agent loads `game-tech-router`, then loads [gltf-transform-pipeline](../skills/gltf-transform-pipeline/SKILL.md) and compresses the GLB props with the `gltf-transform optimize` line in Commands, before it touches the splat.
 
 ## Chain
 

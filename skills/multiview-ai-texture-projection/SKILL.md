@@ -1,6 +1,6 @@
 ---
 name: multiview-ai-texture-projection
-description: Use when an untextured mesh (GLB/OBJ, often from Tripo, Meshy or Hunyuan3D) needs a styled, per-asset texture or animated texture frames such as a blink. Render clay views from many cameras, paint them with an image model such as Nano Banana 3, check alignment, then project back into UV space or onto Gaussian splats. Reconstructed, untested. Not for meshes without UVs (use xatlas-uv-unwrap first) or tileable procedural materials (use material-maker).
+description: Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
 ---
 
 # Multi-view AI texture projection ("clay views → image model → photogrammetry-style projection")

@@ -18,18 +18,26 @@ jobs:
           python-version: "3.12"
       - name: Generated blocks match graph.yaml
         run: python3 tools/generate.py --check
-      - name: Graph, descriptions, examples, links, eval set, hygiene
+      - name: Graph, descriptions, examples, links, orphans, eval set, installer, banner, hygiene
         run: python3 tools/validate.py
       - name: Installer syntax and lint
         run: |
           sh -n install.sh
           shellcheck install.sh
-      - name: Installer smoke test (temp HOME, local checkout)
+
+  install-smoke:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, re-run and uninstall in a temporary HOME
         run: |
           export HOME="$(mktemp -d)"
-          sh install.sh --target claude
+          ./install.sh --target claude
           test -f "$HOME/.claude/skills/game-tech-router/SKILL.md"
-          sh install.sh --target claude
+          ./install.sh --target claude
           test "$(ls "$HOME/.claude/skills" | wc -l)" -eq "$(ls skills | wc -l)"
-          sh install.sh --target claude --uninstall
+          ./install.sh --target claude --uninstall
           test -z "$(ls -A "$HOME/.claude/skills")"

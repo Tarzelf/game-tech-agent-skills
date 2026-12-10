@@ -1,6 +1,6 @@
 ---
 name: gaussian-splat-rendering
-description: Use when a web/three.js game or viewer shows 3D Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) next to regular meshes with LoD and mobile budgets using Spark (@sparkjsdev/spark), or converts splat PLY to glTF KHR_gaussian_splatting with gltfpack. Not for collision against splats (use jolt-physics on a proxy mesh) or native Godot, Unity or Unreal rendering (check that engine's splat plugins).
+description: Use when a web or three.js game shows Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) beside meshes with Spark, or converts splat PLY to KHR_gaussian_splatting. Not for splat collision (use jolt-physics on a proxy mesh) or native engines (use their splat plugins).
 ---
 
 # Gaussian splat rendering with Spark (three.js)

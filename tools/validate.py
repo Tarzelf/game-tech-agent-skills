@@ -4,7 +4,7 @@
   python3 tools/validate.py
 
 Exits 1 on any failure. Standard library only. Each check names the
-acceptance criterion it covers (AC-GT1 ... AC-GT9).
+acceptance criterion it covers (AC-GT1 ... AC-GT18).
 """
 import collections
 import os
@@ -17,7 +17,8 @@ import gtas  # noqa: E402
 import generate  # noqa: E402
 
 EDGE_TYPES = {"requires", "next", "alternative", "conflicts", "engine-builtin"}
-SECTIONS = ["Task", "Decision", "Chain", "Commands", "Expected output", "Verify"]
+SECTIONS = ["Task", "Decision", "First action", "Chain", "Commands", "Expected output", "Verify"]
+DESC_MAX = 300
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 errors = []
 passed = []
@@ -35,6 +36,11 @@ def check(name):
             passed.append(name)
         return fn
     return deco
+
+
+def read(rel):
+    with open(os.path.join(gtas.ROOT, rel), encoding="utf-8") as fh:
+        return fh.read()
 
 
 graph = gtas.load_graph()
@@ -126,8 +132,10 @@ def _gt6():
             fail("AC-GT6", f"{d}: name '{name}' must equal the folder name")
         if not NAME_RE.match(name) or len(name) > 64:
             fail("AC-GT6", f"{d}: name must be lowercase letters, digits and single hyphens, max 64")
-        if not desc or len(desc) > 1024:
-            fail("AC-GT6", f"{d}: description must be 1-1024 characters (is {len(desc)})")
+        if not desc or len(desc) > DESC_MAX:
+            fail("AC-GT6", f"{d}: description must be 1-{DESC_MAX} characters (is {len(desc)})")
+        if desc.count("Not for ") != 1:
+            fail("AC-GT6", f"{d}: description needs exactly one 'Not for X (use Y)' line")
         if ": " in desc or " #" in desc or desc[:1] in "\"'[{&*!|>%@`":
             fail("AC-GT6", f"{d}: description must be a plain YAML scalar (no ': ', ' #', or a leading quote)")
         if not desc.startswith("Use "):
@@ -179,6 +187,10 @@ def _gt7():
         heads = re.findall(r"^## (.+)$", text, re.M)
         if heads != SECTIONS:
             fail("AC-GT7", f"examples/{f}: sections must be {SECTIONS}, found {heads}")
+        if not re.search(r"^The user says:\n\n> .+", text.split("## Decision")[0], re.M):
+            fail("AC-GT7", f"examples/{f}: Task must quote the user's sentence after 'The user says:'")
+        if not re.search(r"## First action\n\n.+game-tech-router", text):
+            fail("AC-GT7", f"examples/{f}: First action must say the agent loads game-tech-router first")
         if "../skills/game-tech-router/SKILL.md" not in text.split("## Chain")[0]:
             fail("AC-GT7", f"examples/{f}: the Decision must link the router")
         for _, _, _, chain in [e for e in generate.examples() if e[0] == f]:
@@ -245,20 +257,121 @@ def _links():
                 fail("links", f"{rel}: broken link {target}")
 
 
-@check("Eval set: 20 prompts with a valid expected first skill")
+@check("Eval set: 40+ prompts, mostly near misses, valid expected skills")
 def _evals():
     data = gtas.load_yaml(os.path.join(gtas.ROOT, "evals", "routing.yaml"))
     cases = data["cases"]
-    if len(cases) != 20:
-        fail("eval", f"evals/routing.yaml must have 20 cases, has {len(cases)}")
+    if len(cases) < 40:
+        fail("eval", f"evals/routing.yaml needs 40+ cases, has {len(cases)}")
+    near = sum(1 for c in cases if c.get("near_miss"))
+    if near * 10 < len(cases) * 7:
+        fail("eval", f"most cases should be near misses between siblings ({near}/{len(cases)} have near_miss)")
+    if f"holds {len(cases)} task prompts" not in read("README.md"):
+        fail("eval", f"README must say the eval holds {len(cases)} task prompts")
     ids = set()
     for c in cases:
         if c["id"] in ids:
             fail("eval", f"duplicate case id {c['id']}")
         ids.add(c["id"])
-        for name in [c["first"]] + (c.get("chain") or []):
+        for name in [c["first"]] + (c.get("chain") or []) + [c.get("near_miss") or "none"]:
             if name != "none" and name not in skills:
                 fail("eval", f"{c['id']}: unknown skill {name}")
+
+
+@check("Orphans: every skill has at least one edge besides the router's")
+def _orphans():
+    linked = collections.Counter()
+    for s in graph["skills"]:
+        if s["name"] == gtas.ROUTER:
+            continue
+        for e in s["edges"] or []:
+            linked[s["name"]] += 1
+            if e["target"] in skills:
+                linked[e["target"]] += 1
+    for name in dirs:
+        if name != gtas.ROUTER and not linked[name]:
+            fail("orphans", f"{name} has no edges in graph.yaml (only the router points at it)")
+
+
+@check("Router stays thin: hand-written lines are few, the rest is generated")
+def _router_thin():
+    _, text, _ = gtas.read_skill(gtas.ROUTER)
+    body = re.sub(r"<!-- BEGIN GENERATED: (\S+) -->.*?<!-- END GENERATED: \1 -->", "", text, flags=re.S)
+    lines = [ln for ln in body.splitlines() if ln.strip()]
+    if len(lines) > 45:
+        fail("router", f"router has {len(lines)} hand-written lines (max 45); put relations in graph.yaml")
+
+
+@check("AC-GT11/13/14 installer: local clone only, no sudo or network, under 150 lines")
+def _installer():
+    text = read("install.sh")
+    code = [ln for ln in text.splitlines() if not ln.lstrip().startswith("#")]
+    if len(text.splitlines()) >= 150:
+        fail("AC-GT14", f"install.sh has {len(text.splitlines())} lines; the limit is 149")
+    for word in ("sudo", "curl", "wget", "nc ", "ssh"):
+        if any(re.search(rf"(^|[\s;|&(]){re.escape(word)}", ln) for ln in code):
+            fail("AC-GT14", f"install.sh must not use '{word.strip()}'")
+    for flag in ("--project", "--user", "--only", "--uninstall", "--dry-run", "--target"):
+        if flag not in text:
+            fail("AC-GT11", f"install.sh must support {flag}")
+    if not os.access(os.path.join(gtas.ROOT, "install.sh"), os.X_OK):
+        fail("AC-GT11", "install.sh must be executable (git update-index --chmod=+x)")
+
+
+@check("Supply chain: no curl|sh, no main-branch installer URL, installs pinned to a tag")
+def _supply():
+    files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+                           cwd=gtas.ROOT, capture_output=True, text=True).stdout.split()
+    pipe = re.compile(r"(curl|wget)[^\n]*\|\s*(sudo\s+)?(ba|z)?sh\b|raw\.githubusercontent\.com/[^\s]*/main/install", re.I)
+    for rel in files:
+        if rel.endswith((".png",)) or not os.path.isfile(os.path.join(gtas.ROOT, rel)):
+            continue
+        if rel == "tools/validate.py":
+            continue
+        try:
+            text = read(rel)
+        except UnicodeDecodeError:
+            continue
+        if pipe.search(text):
+            fail("supply", f"{rel}: pipes a download into a shell or points at the main-branch installer")
+    readme = read("README.md")
+    first = re.search(r"```[a-z]*\n(.*?)```", readme, re.S)
+    want = "npx skills add Tarzelf/game-tech-agent-skills@v1.0.0"
+    if not first or first.group(1).strip() != want:
+        fail("AC-GT15", f"the README's first code block must be exactly: {want}")
+    if "git clone --depth 1 --branch v1.0.0 " not in readme:
+        fail("supply", "README must show the pinned clone install")
+    if readme.count("<details>") != 1:
+        fail("AC-GT15", "per-agent options must fold into a single <details>")
+
+
+def png_size(rel):
+    with open(os.path.join(gtas.ROOT, rel), "rb") as fh:
+        head = fh.read(24)
+    if head[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
+@check("AC-GT16/17 banner: dark and light SVGs, no outside URLs, <picture>, social-preview.png 1280x640")
+def _banner():
+    for name in ("banner-dark.svg", "banner-light.svg"):
+        text = read(f"assets/{name}")
+        stripped = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
+        if re.search(r"https?:|//|href|@import|<script|<image|url\(\s*['\"]?[^#)]", stripped):
+            fail("AC-GT16", f"assets/{name} refers to something outside the file")
+        if 'viewBox="0 0 1280 400"' not in text:
+            fail("AC-GT16", f"assets/{name} must use viewBox 0 0 1280 400")
+    if png_size("assets/social-preview.png") != (1280, 640):
+        fail("AC-GT16", f"assets/social-preview.png must be a 1280x640 PNG (is {png_size('assets/social-preview.png')})")
+    readme = read("README.md")
+    for need in ('<picture>', 'prefers-color-scheme: dark', 'prefers-color-scheme: light',
+                 'assets/banner-dark.svg', 'assets/banner-light.svg'):
+        if need not in readme:
+            fail("AC-GT17", f"README is missing {need}")
+    n = len(graph["skills"])
+    if f"**{n} connected skills" not in readme:
+        fail("AC-GT18", f"the README pitch must state the real skill count ({n})")
 
 
 @check("Hygiene: no private paths or real-looking keys in tracked text")

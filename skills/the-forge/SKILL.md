@@ -1,6 +1,6 @@
 ---
 name: the-forge
-description: Use when building or porting a custom C/C++ engine that needs a cross-platform low-level rendering framework (DirectX 12, Vulkan, Metal) with resource loading, FSL shader translation, UI, input and filesystem, via The Forge. Read its platform and licensing notes first (GitHub v1.63 vs Codeberg 1.64). Not for most indie games (use an off-the-shelf engine with godot-asset-import or unity-gltfast-import) or CMake-only builds.
+description: Use when building or porting a custom C/C++ engine on The Forge cross-platform renderer (DirectX 12, Vulkan, Metal, FSL shaders). Read its licensing notes first (GitHub v1.63 vs Codeberg 1.64). Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).
 ---
 
 # The Forge

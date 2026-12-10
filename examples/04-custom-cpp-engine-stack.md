@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > I'm writing my own C++ engine for a PC action game. I need a DX12 renderer base, optimized meshes, rigid-body physics, NPC pathfinding and skinned characters from glTF.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** No engine, so nothing is built in. Every library is a real dependency.
 - **Goal** `glb.optimized` → `renderer.app`, `physics.shapes`, `navmesh`, `anim.runtime`. **Engine** custom C/C++. **Constraint** PC/DX12 first; consistent units (meters, +Y up) across Jolt and Recast.
+
+## First action
+
+The agent loads `game-tech-router`, confirms there is no engine to lean on, then loads [the-forge](../skills/the-forge/SKILL.md) and reads its licensing and platform notes before it adds any dependency.
 
 ## Chain
 

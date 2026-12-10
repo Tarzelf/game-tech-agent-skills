@@ -1,6 +1,6 @@
 ---
 name: game-tech-router
-description: Use first for any game-dev task that touches 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, voxels, noise, animation, VFX, music or rendering. Picks which skill in this pack to load, checks whether Godot, Unity or Unreal already has the feature built in, and chains skills by artifact (mesh, UVs, texture, optimize, import, colliders, navmesh). Not for engine-only questions with no library involved (use the engine built-in docs).
+description: Use first for any game-dev task on 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, voxels, animation, VFX, music or splats. Picks the skill and checks the engine built-in first. Not for engine-only questions (use the engine built-in docs).
 ---
 
 # Game tech router
@@ -22,50 +22,24 @@ If a row matches, use the engine feature and stop. Load the skill only for custo
 | Godot | [jolt-physics](../jolt-physics/SKILL.md) | Godot 4.4+ ships Jolt; pick it in Project Settings > Physics > 3D > Physics Engine |
 | Godot | [ozz-animation](../ozz-animation/SKILL.md) | Godot has AnimationTree; use the engine's animation system |
 | Godot | [recast-navigation](../recast-navigation/SKILL.md) | Godot navigation is built on Recast; use NavigationRegion3D and NavigationAgent3D |
+| Godot | [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md) | you have licensed, mastered tracks; stream them with Godot's own audio system |
 | Godot | [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md) | only lightmap UVs needed; Godot generates UV2 at import (it uses xatlas) |
 | Unity | [effekseer](../effekseer/SKILL.md) | simple effects; Unity's VFX Graph or Shuriken is enough |
 | Unity | [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md) | native engine; use an engine splat plugin or check KHR_gaussian_splatting support |
 | Unity | [jolt-physics](../jolt-physics/SKILL.md) | Unity's built-in PhysX is fine unless you need a custom server or deterministic sim |
 | Unity | [ozz-animation](../ozz-animation/SKILL.md) | Unity has Mecanim; use the engine's animation system |
 | Unity | [recast-navigation](../recast-navigation/SKILL.md) | use Unity's AI Navigation package |
+| Unity | [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md) | you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it |
 | Unity | [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md) | only lightmap UVs needed; use Unity's "Generate Lightmap UVs" |
 | Unreal | [effekseer](../effekseer/SKILL.md) | simple effects; Niagara is enough |
 | Unreal | [jolt-physics](../jolt-physics/SKILL.md) | Unreal's built-in Chaos is fine; Unreal Jolt plugins are third-party |
 | Unreal | [meshoptimizer](../meshoptimizer/SKILL.md) | Unreal Nanite already handles LOD and compression for imported meshes, so gains are smaller |
 | Unreal | [ozz-animation](../ozz-animation/SKILL.md) | Unreal has Animation Blueprints; use the engine's animation system |
 | Unreal | [recast-navigation](../recast-navigation/SKILL.md) | use Unreal's built-in navigation (it is built on Recast) |
+| Unreal | [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md) | you have licensed, mastered tracks or a Wwise pipeline; keep using it |
 <!-- END GENERATED: builtin -->
 
 ## Steps 1–3: goal, then engine, then constraint
-
-```mermaid
-flowchart TD
-  G{"1. Goal"} -->|"texture or UVs"| T{"Mesh has clean UV0?"}
-  T -->|no| X["xatlas-uv-unwrap"]
-  T -->|"yes, unique painted look"| M["multiview-ai-texture-projection"]
-  T -->|"yes, tileable PBR"| MM["material-maker"]
-  G -->|"smaller or valid glTF"| O{"3. Constraint"}
-  O -->|"one native step, max compression"| MO["meshoptimizer"]
-  O -->|"Draco, scripted steps, validation"| GT["gltf-transform-pipeline"]
-  G -->|"get it into an engine"| E{"2. Engine"}
-  E -->|Godot 4| GI["godot-asset-import"]
-  E -->|Unity 6| UI["unity-gltfast-import"]
-  E -->|"custom C/C++"| TF["the-forge"]
-  G -->|"physics or navigation"| P{"2. Engine"}
-  P -->|"Godot, Unity, Unreal"| B["engine built-in (Step 0)"]
-  P -->|"custom C++ or server"| J["jolt-physics, then recast-navigation"]
-  G -->|"terrain or world"| W{"3. Players edit the ground?"}
-  W -->|"no, heightmap"| T3["terrain3d"]
-  W -->|"yes, dig or build"| V["godot-voxel-tools"]
-  W -->|"need the noise itself"| FN["fastnoise2"]
-  G -->|"animation"| A{"2. Engine"}
-  A -->|"Godot, Unity, Unreal"| B
-  A -->|"custom C++"| OZ["ozz-animation"]
-  G -->|"VFX, music, splats"| F{"3. Constraint"}
-  F -->|"authored VFX, several engines"| EF["effekseer"]
-  F -->|"adaptive music as code"| WZ["walzer-adaptive-music"]
-  F -->|"Gaussian splats on the web"| GS["gaussian-splat-rendering"]
-```
 
 1. **Goal.** Name the artifact you have and the one you need, then use [I have X, I need Y](#i-have-x-i-need-y).
 2. **Engine.** Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine. Engine-specific skills say so in their description.
@@ -137,31 +111,6 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 | `renderer.app` (Custom-engine renderer app) | [effekseer](../effekseer/SKILL.md) | `vfx.effect` |
 <!-- END GENERATED: artifacts -->
 
-## The asset chain
-
-```
-AI or procedural mesh (GLB/OBJ, untextured)
-  │  clean: weld / remove degenerates (gltf-transform weld, meshoptimizer)
-  ▼
-UVs ── xatlas-uv-unwrap  (skip if the mesh already has a clean UV0)
-  ▼
-Texture ── multiview-ai-texture-projection  (or material-maker for procedural PBR)
-  ▼
-Optimize ── meshoptimizer (simplify / LOD / gltfpack)  +  gltf-transform-pipeline (resize, KTX2, validate)
-  ▼
-Engine import ── godot-asset-import  |  unity-gltfast-import  |  custom engine (the-forge + meshoptimizer)
-  ▼
-Colliders ── jolt-physics  (convex hulls for dynamic bodies, mesh shapes only for static)
-  ▼
-Navmesh ── recast-navigation  (bake from collision/render geometry, then Detour queries)
-```
-
-Side branches:
-- **Skinned characters:** after import, drive skeletons with the engine's animation system, or `ozz-animation` in custom C++ engines (`gltf2ozz`).
-- **Splat output:** texture projection or captures → `gaussian-splat-rendering` (web), or `gltfpack` PLY → `KHR_gaussian_splatting`.
-- **Worlds:** `fastnoise2` → `terrain3d` (heightmap) or `godot-voxel-tools` (voxels) → navmesh via Godot navigation or `recast-navigation`.
-- **Feel:** `effekseer` for VFX and `walzer-adaptive-music` for music tied to a gameplay intensity value.
-
 ## Handoff rules between steps
 
 1. **Validate at every boundary.** Run `gltf-transform validate` (or `gltf_validator`) after each tool that writes glTF.
@@ -170,16 +119,6 @@ Side branches:
 4. **Physics proxies.** Don't feed AI meshes straight into dynamic colliders. Build convex hulls or `-convcolonly` proxies. Keep triangle mesh shapes for static level geometry.
 5. **Navmesh from the right geometry.** Bake Recast from walkable collision geometry, not from decorative render meshes, and re-bake after simplification.
 6. **Licenses travel with assets.** Each library keeps its own license (MIT, zlib, Apache-2.0…). Sound and sample packs (e.g. Walzer's opt-in packs) may have none. Check before shipping.
-
-## Engine shortcuts
-
-- **Godot 4.4+** has Jolt built in (Project Settings → Physics → 3D → Physics Engine → `Jolt Physics`; current docs say new projects use it by default) and its own navigation server. Use `jolt-physics` / `recast-navigation` directly only in custom engines or for offline tooling.
-- **Unity** has PhysX and its AI Navigation package. Reach for Jolt/Recast only for custom servers, deterministic sims or tools.
-- **Custom C++ engine:** `the-forge` (rendering) + `meshoptimizer` + `jolt-physics` + `recast-navigation` + `ozz-animation` + `fastnoise2` + Effekseer's runtime + Walzer's C ABI.
-
-## Worked examples
-
-Eight end-to-end tasks, each with the decision, the ordered chain, commands, expected output and a verification step, are in [examples/](../../examples/README.md).
 
 ## Sources
 

@@ -1,31 +1,57 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="Game Tech Agent Skills: 18 source-checked skills that take a coding agent from raw mesh to playable level" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img src="assets/banner-light.svg" alt="game-tech-agent-skills: connected skills that help agents build games" width="100%">
+  </picture>
 </p>
 
 # Game Tech Agent Skills
 
-**Give your coding agent a game-dev toolbelt.** 18 source-checked [Agent Skills](https://agentskills.io/specification) for meshes, glTF, textures, engine import, physics, navigation, terrain, animation, VFX, music and rendering, plus a router that tells the agent which one to load, when, and what comes next.
-
-Works with Claude Code, Codex, Cursor and any tool that reads `SKILL.md` folders. MIT licensed.
-
-## Quick install
+**18 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
 
 ```bash
-npx skills add Tarzelf/game-tech-agent-skills --skill '*' -a claude-code -a codex -a cursor -y
+npx skills add Tarzelf/game-tech-agent-skills@v1.0.0
 ```
 
-That's the open [`skills` CLI](https://github.com/vercel-labs/skills) (needs Node.js). It puts all 18 skills in `.agents/skills/` in the current project, which Codex and Cursor read, and links them into `.claude/skills/` for Claude Code. Add `-g` to install for your user instead, `--copy` for copies instead of links. The CLI sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`. No Node? Use the shell installer:
+Or clone a release and run the installer from the clone (it detects Claude Code, Codex and Cursor, and says where it installed):
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Tarzelf/game-tech-agent-skills/main/install.sh | sh
+git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-skills && ./game-tech-agent-skills/install.sh
 ```
 
-It detects Claude Code, Codex and Cursor, installs into your user skills folders, and prints where everything went. Run it again to update. To remove only what it installed, pipe it to `sh -s -- --uninstall`. On Windows, use the `npx` command above.
+**Then load `game-tech-router` first.** It checks whether your engine already does the job, then sends the agent to the right skill.
 
-**Then load `game-tech-router` first.** It routes every task: goal, then engine, then constraint, and it checks whether Godot, Unity or Unreal already has the feature built in before you add a library.
+**Works with:** Claude Code and Codex (install tested in both), plus Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag; the tag is cut after the first merge, so until then use the branch name in place of `v1.0.0`.
+
+## Start here: I want to… → start with
+
+<!-- BEGIN GENERATED: router -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+| I want to… | Start with |
+| --- | --- |
+| An untextured mesh needs a painted, per-asset texture from an image model | [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) |
+| A mesh has no usable UVs | [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) |
+| You need tileable procedural PBR materials or painting on a UV'd mesh | [material-maker](skills/material-maker/SKILL.md) |
+| Meshes need simplification, LODs, meshlets or gltfpack compression | [meshoptimizer](skills/meshoptimizer/SKILL.md) |
+| GlTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate | [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) |
+| GlTF/GLB goes into a Godot 4 project (editor, headless CI or runtime) | [godot-asset-import](skills/godot-asset-import/SKILL.md) |
+| GlTF/GLB goes into a Unity 6 project (editor or runtime) | [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md) |
+| A custom C++ engine or tool needs rigid bodies, characters or deterministic physics | [jolt-physics](skills/jolt-physics/SKILL.md) |
+| A custom C++ engine or server needs navmesh baking, pathfinding or crowds | [recast-navigation](skills/recast-navigation/SKILL.md) |
+| You need fast SIMD noise in bulk for heightmaps, volumes or textures | [fastnoise2](skills/fastnoise2/SKILL.md) |
+| A Godot 4 level needs large sculptable, paintable heightmap terrain | [terrain3d](skills/terrain3d/SKILL.md) |
+| Godot 4 players dig, build or destroy terrain, or you need blocky worlds | [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md) |
+| A custom C++ engine needs skeletal animation sampling and blending | [ozz-animation](skills/ozz-animation/SKILL.md) |
+| Designers author particle VFX once and play them in one or more engines | [effekseer](skills/effekseer/SKILL.md) |
+| A game needs small code-defined music whose layers follow gameplay intensity | [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) |
+| You are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base | [the-forge](skills/the-forge/SKILL.md) |
+| A web/three.js scene shows Gaussian splats next to regular meshes | [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) |
+<!-- END GENERATED: router -->
 
 <details>
-<summary><b>Per-agent install, scopes and options</b></summary>
+<summary><b>Other install options: per agent, project or user scope, a few skills, uninstall</b></summary>
 
 | Agent | Project scope | User scope | Docs |
 | --- | --- | --- | --- |
@@ -35,7 +61,27 @@ It detects Claude Code, Codex and Cursor, installs into your user skills folders
 
 Cursor also reads `.claude/skills/` and `.codex/skills/`, so if you already installed for Claude Code or Codex, Cursor sees the skills without a second copy.
 
-**Claude Code plugin.** From your shell (or the same commands after `/plugin` inside Claude Code):
+**`skills` CLI.** The [`skills` CLI](https://github.com/vercel-labs/skills) needs Node.js. `owner/repo@ref` makes it clone that tag or branch ([source formats](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#source-formats)). It asks which agents and scope you want. For a script, name them:
+
+```bash
+npx skills add Tarzelf/game-tech-agent-skills@v1.0.0 --skill '*' -a claude-code -a codex -a cursor -y
+```
+
+That puts the skills in `.agents/skills/` in the current project (Codex and Cursor read it) and links them into `.claude/skills/`. Add `-g` to install for your user, `--copy` for copies instead of links, `--list` to see the skills first, and repeat `--skill <name>` for a subset. The CLI sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
+
+**`install.sh` options** (run from the clone, `./install.sh --help`):
+
+```bash
+./install.sh --target claude              # one host: claude, codex, cursor, agents, or a directory path
+./install.sh --target codex --project     # into ./.agents/skills instead of ~/.agents/skills
+./install.sh --skills godot-asset-import,jolt-physics   # a subset; the router is always added
+./install.sh --dry-run                    # show what would change, change nothing
+./install.sh --uninstall                  # remove only folders this installer added
+```
+
+It reads the clone it sits in and never uses the network, `sudo` or telemetry. Re-running it updates in place. It only replaces skill folders it installed itself, and skips a folder of yours with the same name. On Windows, use the `npx` command.
+
+**Claude Code plugin.** From your shell, once this is merged to the default branch (a local clone path also works):
 
 ```bash
 claude plugin marketplace add Tarzelf/game-tech-agent-skills
@@ -43,25 +89,6 @@ claude plugin install game-tech-skills@game-tech-agent-skills
 ```
 
 Plugin skills are namespaced, for example `/game-tech-skills:game-tech-router`.
-
-**Shell installer options** (`install.sh --help`):
-
-```bash
-sh install.sh --target claude              # one host: claude, codex, cursor, agents, or a directory path
-sh install.sh --target codex --project     # into ./.agents/skills instead of ~/.agents/skills
-sh install.sh --skills godot-asset-import,jolt-physics   # a subset; the router is always added
-sh install.sh --dry-run                    # show what would change, change nothing
-sh install.sh --uninstall                  # remove only folders this installer added
-```
-
-It copies from the checkout it runs in, or downloads the `main` tarball from GitHub when piped from `curl`. It never uses `sudo`, sends no telemetry, and only overwrites skill folders it installed itself.
-
-**`skills` CLI, a few skills only:**
-
-```bash
-npx skills add Tarzelf/game-tech-agent-skills --list
-npx skills add Tarzelf/game-tech-agent-skills --skill game-tech-router --skill jolt-physics -a claude-code -y
-```
 
 **Any other agent:** copy the folders under `skills/` into the directory your tool reads, keeping each folder name equal to its `name:` field, or reference the relevant `SKILL.md` from `AGENTS.md`.
 
@@ -176,7 +203,7 @@ Artifact names (`mesh.raw`, `glb.validated`, `navmesh`…) are defined in [`grap
 
 ## Examples
 
-Ten end-to-end tasks, each with the router's decision, the chain and why, commands copied from the skills, the expected output and a verification step. One is a negative example, where the right answer is "no skill, it's built in".
+Ten tasks, each from the user's sentence to the agent's first action to the finished output: the router's decision, the chain and why, commands copied from the skills, the expected output and a verification step. One is a negative example, where the right answer is "no skill, it's built in".
 
 <!-- BEGIN GENERATED: examples -->
 <!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
@@ -201,9 +228,9 @@ python3 tools/validate.py           # graph, descriptions, examples, links, eval
 python3 tools/eval_routing.py --help   # routing eval: right first skill from descriptions alone
 ```
 
-The validator and generator need only Python 3 (standard library). CI runs both on every pull request, plus `sh -n` and `shellcheck` on the installer.
+The validator and generator need only Python 3 (standard library). CI runs both on every pull request, plus `sh -n` and `shellcheck` on the installer, and an install, re-run and uninstall smoke test on Linux and macOS runners.
 
-**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 20 task prompts, most of them near misses between sibling skills, each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
+**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 48 task prompts, most of them near misses between sibling skills, each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
 
 ## Quality bar
 

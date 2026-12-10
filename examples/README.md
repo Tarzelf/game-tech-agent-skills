@@ -1,6 +1,6 @@
 # Worked examples
 
-Each example is one task an agent might get, solved end to end with this pack. It shows the router's decision, the skills in order with the reason for each, the commands, the expected output and how to verify it. Commands are copied from the skills, and CI checks that every code line here appears as a whole line, or a whole inline code span, in a `SKILL.md` (trailing comments are ignored).
+Each example is one task an agent might get, solved from the user's sentence to the agent's first action to the finished output. It shows the router's decision, the skills in order with the reason for each, the commands, the expected output and how to verify it. Commands are copied from the skills, and CI checks that every code line here appears as a whole line, or a whole inline code span, in a `SKILL.md` (trailing comments are ignored).
 
 | # | Task | Chain |
 | --- | --- | --- |
@@ -15,4 +15,4 @@ Each example is one task an agent might get, solved end to end with this pack. I
 | 9 | [Godot open world: noise heightmap into Terrain3D](09-godot-noise-heightmap-terrain.md) | fastnoise2 → terrain3d |
 | 10 | [Tileable PBR material library for Godot and Unity, exported in CI](10-material-library-ci.md) | material-maker |
 
-Each file has the same sections: **Task**, **Decision**, **Chain**, **Commands**, **Expected output**, **Verify**. To add one, copy an existing file, keep the sections, and run `python3 tools/validate.py`.
+Each file has the same sections: **Task** (the user's own sentence), **Decision**, **First action** (what the agent does first), **Chain**, **Commands**, **Expected output** (the finished result) and **Verify**. To add one, copy an existing file, keep the sections, and run `python3 tools/validate.py`.

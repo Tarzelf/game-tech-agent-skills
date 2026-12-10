@@ -1,6 +1,6 @@
 ---
 name: unity-gltfast-import
-description: Use when a Unity 6 project imports glTF/GLB in the Editor or loads it at runtime from a URL, file or bytes with glTFast (com.unity.cloud.gltfast), including the Draco, KTX2/Basis and Meshopt packages, pink materials in player builds (missing shader variants) and "Multiple scripted importers" errors. Not for Godot (use godot-asset-import) or FBX pipelines already working with Unity's native importer.
+description: Use when a Unity 6 project imports glTF/GLB or loads it at runtime from URL or bytes with glTFast, incl. Draco, KTX2 and Meshopt packages, pink materials in builds or "Multiple scripted importers" errors. Not for Godot (use godot-asset-import) or working FBX pipelines.
 ---
 
 # Unity glTFast: glTF import and runtime loading for Unity

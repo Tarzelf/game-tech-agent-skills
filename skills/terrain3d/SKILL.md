@@ -1,6 +1,6 @@
 ---
 name: terrain3d
-description: Use when a Godot 4 project needs large sculptable, paintable heightmap terrain (texture painting, heightmap import from World Machine, Gaea or a noise generator, foliage instancing, collision, navmesh baking) via the Terrain3D GDExtension, or Godot reports "Unable to load addon script from path". Not for caves, overhangs or diggable ground (use godot-voxel-tools) or small hand-modelled levels (use godot-asset-import).
+description: Use when a Godot 4 project needs large sculptable heightmap terrain (World Machine or Gaea import, texture painting, foliage) via Terrain3D, or sees "Unable to load addon script". Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).
 ---
 
 # Terrain3D (Godot 4)

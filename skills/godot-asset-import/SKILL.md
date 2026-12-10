@@ -1,6 +1,6 @@
 ---
 name: godot-asset-import
-description: Use when glTF/GLB goes into a Godot 4 project through the editor importer (-col, -convcolonly, -navmesh node suffixes), headless CI import (godot --headless --import) or runtime GLTFDocument loading, or when import fails with "required extension ... is not supported" because Godot can't read Meshopt, Draco or quantized glTF. Not for Unity (use unity-gltfast-import) or large heightmap terrain (use terrain3d).
+description: Use when glTF/GLB goes into Godot 4 via the importer (-col, -convcolonly, -navmesh suffixes), headless import or GLTFDocument, or fails with "required extension is not supported" (Meshopt, Draco). Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).
 ---
 
 # Godot 4: glTF asset import (editor, headless CI, runtime)

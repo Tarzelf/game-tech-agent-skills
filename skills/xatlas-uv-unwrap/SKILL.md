@@ -1,6 +1,6 @@
 ---
 name: xatlas-uv-unwrap
-description: Use when a mesh (GLB/OBJ, often AI-generated or procedural) has no UVs or overlapping, garbage UVs and you need automatic unique UV atlases for texture baking, painting or projection, or want to repack several meshes into one atlas. Covers xatlas in C++, the Python xatlas package and gltf-transform unwrap. Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams on hero assets.
+description: Use when a GLB/OBJ mesh has no UVs or overlapping, broken UVs and needs unique atlases for baking, painting or projection, via xatlas (C++, Python) or gltf-transform unwrap. Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.
 ---
 
 # xatlas: automatic UV atlas generation

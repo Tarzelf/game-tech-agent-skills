@@ -105,3 +105,143 @@ cases:
     first: jolt-physics
     chain: [jolt-physics]
     near_miss: recast-navigation
+  - id: r21
+    prompt: "Godot imports my GLB, but I need a convex collider and a walkable navmesh generated from node names in the scene."
+    first: godot-asset-import
+    chain: [godot-asset-import]
+    near_miss: recast-navigation
+  - id: r22
+    prompt: "A 3M-triangle GLB scan needs LODs and the smallest possible file in one native command with gltfpack."
+    first: meshoptimizer
+    chain: [meshoptimizer]
+    near_miss: gltf-transform-pipeline
+  - id: r23
+    prompt: "In CI I need to resize textures, convert them to KTX2, Draco-compress the meshes and run the Khronos validator on every GLB."
+    first: gltf-transform-pipeline
+    chain: [gltf-transform-pipeline]
+    near_miss: meshoptimizer
+  - id: r24
+    prompt: "Our Unity 6 project already imports FBX characters fine with the native importer. Should we add a glTF loader?"
+    first: none
+    chain: []
+    near_miss: unity-gltfast-import
+  - id: r25
+    prompt: "My Unity 6 player build shows pink materials on glTF models that look fine in the editor."
+    first: unity-gltfast-import
+    chain: [unity-gltfast-import]
+    near_miss: godot-asset-import
+  - id: r26
+    prompt: "Godot says: Unable to load addon script from path, after I installed a terrain plugin."
+    first: terrain3d
+    chain: [terrain3d]
+    near_miss: godot-voxel-tools
+  - id: r27
+    prompt: "Players in my Godot 4 game need to tunnel through a mountain and build caves with a pickaxe."
+    first: godot-voxel-tools
+    chain: [godot-voxel-tools]
+    near_miss: terrain3d
+  - id: r28
+    prompt: "I modelled a fixed cave level in Blender and need it in Godot 4 with collision."
+    first: godot-asset-import
+    chain: [godot-asset-import]
+    near_miss: godot-voxel-tools
+  - id: r29
+    prompt: "Generate a 4096 by 4096 heightmap from layered simplex noise and domain warp in C++, as fast as possible with SIMD."
+    first: fastnoise2
+    chain: [fastnoise2]
+    near_miss: terrain3d
+  - id: r30
+    prompt: "In Godot I need a handful of noise samples per frame to make a torch flicker."
+    first: none
+    chain: []
+    near_miss: fastnoise2
+  - id: r31
+    prompt: "Our custom C++ server loads level geometry but the baked navmesh comes out empty."
+    first: recast-navigation
+    chain: [recast-navigation]
+    near_miss: jolt-physics
+  - id: r32
+    prompt: "Unreal Engine NPCs need to path around obstacles in my level."
+    first: none
+    chain: []
+    near_miss: recast-navigation
+  - id: r33
+    prompt: "My custom C++ engine needs a character controller and ragdolls, and the LTO link fails against the physics library."
+    first: jolt-physics
+    chain: [jolt-physics]
+    near_miss: recast-navigation
+  - id: r34
+    prompt: "I'm making a 2D platformer in Godot and need rigid body physics."
+    first: none
+    chain: []
+    near_miss: jolt-physics
+  - id: r35
+    prompt: "In my custom C++ engine, skeleton.num_joints() doesn't match animation.num_tracks()."
+    first: ozz-animation
+    chain: [ozz-animation]
+    near_miss: gltf-transform-pipeline
+  - id: r36
+    prompt: "I need a blend tree for character animation in my Unity 6 game."
+    first: none
+    chain: []
+    near_miss: ozz-animation
+  - id: r37
+    prompt: "A designer authors spell effects once in an editor, and we play the .efkefc files in Unreal and in a WebGL build."
+    first: effekseer
+    chain: [effekseer]
+    near_miss: none
+  - id: r38
+    prompt: "We have a mastered, licensed soundtrack and want it routed through FMOD in Unity."
+    first: none
+    chain: []
+    near_miss: walzer-adaptive-music
+  - id: r39
+    prompt: "My web game has a tiny download budget, so write the music as JavaScript code with layers that fade in as danger rises."
+    first: walzer-adaptive-music
+    chain: [walzer-adaptive-music]
+    near_miss: none
+  - id: r40
+    prompt: "Show a captured .spz courtyard scan next to our GLB props in a three.js scene on mobile."
+    first: gaussian-splat-rendering
+    chain: [gaussian-splat-rendering]
+    near_miss: gltf-transform-pipeline
+  - id: r41
+    prompt: "Can I render Gaussian splats natively in my Unity project?"
+    first: none
+    chain: []
+    near_miss: gaussian-splat-rendering
+  - id: r42
+    prompt: "Convert a splat PLY into glTF with KHR_gaussian_splatting using gltfpack."
+    first: gaussian-splat-rendering
+    chain: [gaussian-splat-rendering]
+    near_miss: meshoptimizer
+  - id: r43
+    prompt: "My generated mesh has overlapping, garbage UVs. Repack all the parts into one clean atlas for baking."
+    first: xatlas-uv-unwrap
+    chain: [xatlas-uv-unwrap]
+    near_miss: multiview-ai-texture-projection
+  - id: r44
+    prompt: "I only need lightmap UV2 for baked lighting in Godot."
+    first: none
+    chain: []
+    near_miss: xatlas-uv-unwrap
+  - id: r45
+    prompt: "Batch-export every .ptex material from the command line to Unreal-ready textures."
+    first: material-maker
+    chain: [material-maker]
+    near_miss: fastnoise2
+  - id: r46
+    prompt: "Re-texture a generated sword so it looks hand-painted: render grey clay views, paint them with an image model and project them onto its existing UVs."
+    first: multiview-ai-texture-projection
+    chain: [multiview-ai-texture-projection]
+    near_miss: material-maker
+  - id: r47
+    prompt: "I'm porting my own C++ engine to DirectX 12, Vulkan and Metal and need a renderer base with shader translation."
+    first: the-forge
+    chain: [the-forge]
+    near_miss: none
+  - id: r48
+    prompt: "I'm building an indie 3D game and need a renderer. Should I write one on DirectX 12?"
+    first: none
+    chain: []
+    near_miss: the-forge

@@ -1,6 +1,6 @@
 ---
 name: gltf-transform-pipeline
-description: Use when glTF/GLB assets need inspecting, welding, pruning, resizing, KTX2/WebP textures, Meshopt or Draco compression, an xatlas unwrap, or a Khronos glTF-Validator gate before engine import, from the gltf-transform CLI or a Node/browser script. Not for one-step maximum compression with a native binary (use meshoptimizer) or FBX/OBJ input (convert to glTF first).
+description: Use when glTF/GLB needs scripted inspect, weld, prune, KTX2 or WebP textures, Meshopt or Draco, xatlas unwrap or glTF-Validator before import, via gltf-transform. Not for one-step native compression (use meshoptimizer) or FBX/OBJ input (convert first).
 ---
 
 # glTF Transform + glTF-Validator: scriptable glTF asset pipeline

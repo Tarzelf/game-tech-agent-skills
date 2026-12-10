@@ -1,6 +1,6 @@
 ---
 name: jolt-physics
-description: Use when a custom C++ (or bound-language) engine, server or tool needs rigid bodies, collision queries, character controllers, vehicles, ragdolls, soft bodies or deterministic lockstep physics via the Jolt Physics library (CMake, v5.7.0), including LTO link errors and layer setup. Not for Godot 4.4+, Unity or Unreal projects (use the engine built-in physics, and Godot 4.4+ already ships Jolt) or 2D games.
+description: Use when a custom C++ engine or server needs rigid bodies, character controllers, vehicles, ragdolls or deterministic physics via Jolt Physics (CMake), including LTO link errors. Not for Godot, Unity or Unreal (use the engine built-in physics; Godot 4.4+ ships Jolt) or 2D.
 ---
 
 # Jolt Physics

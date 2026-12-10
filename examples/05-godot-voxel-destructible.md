@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > In my Godot 4.5 game, players carry a mining tool. They should dig tunnels and caves into smooth terrain, and place earth back.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** Godot has no editable volumetric terrain built in.
 - **Goal** `noise.field` → `terrain.voxel`, editable at runtime. **Engine** Godot 4. **Constraint** players edit the volume, so a heightmap (`terrain3d`) can't do it.
+
+## First action
+
+The agent loads `game-tech-router`, then loads [godot-voxel-tools](../skills/godot-voxel-tools/SKILL.md) and downloads the GDExtension release with the first line in Commands, because the task is Godot 4.5 and not a custom build.
 
 ## Chain
 

@@ -1,19 +1,20 @@
 #!/bin/sh
 # Install game-tech-agent-skills into Claude Code, Codex or Cursor skill folders.
-#   curl -fsSL https://raw.githubusercontent.com/Tarzelf/game-tech-agent-skills/main/install.sh | sh
-#   sh install.sh --help
-# No sudo, no telemetry, no network except the GitHub download. Re-running updates in place.
+# Run it from a clone of the repo (it never downloads anything):
+#   git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-skills && ./game-tech-agent-skills/install.sh
+#   ./install.sh --help
+# No sudo, no telemetry, no network at all. Re-running updates in place.
 set -eu
 
 REPO_SLUG="Tarzelf/game-tech-agent-skills"
 MARKER=".game-tech-agent-skills-installed"
-TARGET=auto SCOPE=user SKILLS="*" DRY_RUN=0 UNINSTALL=0 SRC="" REF=main
+TARGET=auto SCOPE=user SKILLS="*" DRY_RUN=0 UNINSTALL=0
 NL='
 '
 
 usage() {
   cat <<'HELP'
-Usage: sh install.sh [options]
+Usage: ./install.sh [options]   (run from a clone of the repo)
   --target <host|dir>  claude | codex | cursor | agents | auto | /absolute/dir  (default: auto)
                        auto installs for every agent it detects on this machine
   --project            install into ./.<host>/skills instead of ~/.<host>/skills
@@ -21,8 +22,6 @@ Usage: sh install.sh [options]
   --skills <a,b,...>   only these skills (the router is always added); default: all
   --dry-run            print what would change and change nothing
   --uninstall          remove only skill folders this script installed
-  --source <dir>       copy from a local checkout instead of downloading
-  --ref <branch|tag>   what to download when not run from a checkout (default: main)
 HELP
 }
 
@@ -36,8 +35,6 @@ while [ $# -gt 0 ]; do
     --skills|--only) SKILLS="${2:?--skills needs a value}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
-    --source) SRC="${2:?--source needs a value}"; shift 2 ;;
-    --ref) REF="${2:?--ref needs a value}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1 (see --help)" ;;
   esac
@@ -47,21 +44,8 @@ case "$TARGET" in
   *) die "--target must be claude, codex, cursor, agents, auto or an absolute path" ;;
 esac
 
-here=$(CDPATH='' cd -- "$(dirname -- "$0")" 2>/dev/null && pwd || echo .)
-if [ -n "$SRC" ]; then ROOT=$SRC
-elif [ -d "$here/skills/game-tech-router" ]; then ROOT=$here
-elif [ "$UNINSTALL" = 1 ]; then ROOT=""
-else
-  TMP=$(mktemp -d)
-  trap 'rm -rf "$TMP"' EXIT INT HUP TERM
-  printf 'Downloading %s (%s) from GitHub...\n' "$REPO_SLUG" "$REF"
-  curl -fsSL -o "$TMP/src.tar.gz" "https://codeload.github.com/$REPO_SLUG/tar.gz/$REF" || die "download failed"
-  tar -tzf "$TMP/src.tar.gz" >"$TMP/list" || die "downloaded archive is not a valid tar.gz"
-  ! grep -Eq '^/|(^|/)\.\.(/|$)' "$TMP/list" || die "archive has unsafe paths; not extracting"
-  tar -xzf "$TMP/src.tar.gz" -C "$TMP"; rm -f "$TMP/src.tar.gz" "$TMP/list"
-  for d in "$TMP"/*/; do ROOT=${d%/}; done
-fi
-[ "$UNINSTALL" = 1 ] || [ -d "$ROOT/skills/game-tech-router" ] || die "no skills/ folder under $ROOT"
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" 2>/dev/null && pwd) || die "cannot find the folder this script is in"
+[ "$UNINSTALL" = 1 ] || [ -d "$ROOT/skills/game-tech-router" ] || die "run this from a clone of the repo: git clone --depth 1 <repo-url> && ./<folder>/install.sh"
 
 has() { command -v "$1" >/dev/null 2>&1 || [ -d "$HOME/.$2" ]; }
 

@@ -109,6 +109,15 @@ def router_table(graph):
     return "\n".join([NOTE, ""] + rows)
 
 
+def readme_router(graph):
+    """Short 'I want to X -> start with Y' table for the README first screen."""
+    by_name = index(graph)
+    rows = ["| I want to… | Start with |", "| --- | --- |"]
+    for e in by_name[gtas.ROUTER]["edges"]:
+        rows.append(f"| {e['when'][0].upper() + e['when'][1:]} | {link(e['target'], 'skills/')} |")
+    return "\n".join([NOTE, ""] + rows)
+
+
 def builtin_table(graph):
     rows = ["| Engine | Before you load… | Use this instead |", "| --- | --- | --- |"]
     items = []
@@ -227,6 +236,7 @@ def render_all():
     readme = os.path.join(gtas.ROOT, "README.md")
     with open(readme, encoding="utf-8") as fh:
         text = fh.read()
+    text = replace_block(text, "router", readme_router(graph), readme)
     text = replace_block(text, "graph", NOTE + "\n\n" + mermaid(graph), readme)
     text = replace_block(text, "skill-table", readme_table(graph), readme)
     text = replace_block(text, "examples", readme_examples(exs), readme)

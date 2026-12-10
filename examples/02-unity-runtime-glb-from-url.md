@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > Our Unity 6 game lets players load models from a URL at runtime. Set up glTF loading, and make sure the models don't render pink in the player build.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** No Step 0 row matches runtime glTF loading in Unity, so load a skill.
 - **Goal** remote `glb.validated` → `scene.engine` at runtime. **Engine** Unity 6. **Constraint** compressed files need glTFast's optional decoder packages, and builds need shader variants.
+
+## First action
+
+The agent loads `game-tech-router`, finds no built-in, then loads [gltf-transform-pipeline](../skills/gltf-transform-pipeline/SKILL.md) and runs `gltf-transform validate in.glb` on a sample model, so later loader errors can't be blamed on the asset.
 
 ## Chain
 

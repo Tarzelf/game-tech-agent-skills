@@ -1,6 +1,6 @@
 ---
 name: walzer-adaptive-music
-description: Use when a web or native game needs small, code-defined looping music with intensity layers that fade in and out with gameplay (setIntensity), written as Walzer JavaScript songs and played via the walzerjs WASM player or the native Rust/C engine, including agent compose, compile, render-to-WAV and listen loops. Not for licensed, mastered tracks or an existing FMOD/Wwise pipeline (use the engine built-in audio or that middleware).
+description: Use when a web or native game needs small code-defined looping music whose layers fade with gameplay (setIntensity), written as Walzer songs and played by walzerjs WASM or Rust/C. Not for mastered tracks or FMOD/Wwise setups (use the engine built-in audio or that middleware).
 ---
 
 # Walzer: adaptive game music as code
@@ -183,5 +183,8 @@ Worked examples: [Web game: music that builds up with the action](../../examples
 
 **Where to go next, and when:**
 
+- **Built into Godot:** you have licensed, mastered tracks; stream them with Godot's own audio system.
+- **Built into Unity:** you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it.
+- **Built into Unreal:** you have licensed, mastered tracks or a Wwise pipeline; keep using it.
 - **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
 <!-- END GENERATED: related -->

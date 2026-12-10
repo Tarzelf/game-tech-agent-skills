@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > Our designer wants to author spell and hit effects once in a dedicated editor and play them in our Unity game, and later in a C++ tool.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** Unity's VFX Graph or Shuriken is enough for simple effects. Here the effects are authored once and reused across engines, so load a skill.
 - **Goal** `vfx.effect` from an editor, played in `scene.engine`. **Engine** Unity, then custom C++. **Constraint** one authoring tool for several runtimes.
+
+## First action
+
+The agent loads `game-tech-router`, then loads [effekseer](../skills/effekseer/SKILL.md) and reads its Unity plugin steps before the designer exports anything.
 
 ## Chain
 

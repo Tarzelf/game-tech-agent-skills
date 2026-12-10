@@ -1,6 +1,6 @@
 ---
 name: godot-voxel-tools
-description: Use when a Godot 4 game needs editable volumetric terrain that players dig, build or destroy, caves and overhangs, Minecraft-style blocky worlds, smooth Transvoxel LOD terrain or infinite streamed worlds, via Zylann's Voxel Tools (module build or GDExtension, VoxelTerrain, VoxelLodTerrain, VoxelTool). Not for heightmap terrain without overhangs (use terrain3d) or caves players can't edit (use godot-asset-import with modelled meshes).
+description: Use when a Godot 4 game needs diggable voxel terrain, caves, Minecraft-style blocks or Transvoxel LOD via Zylann's Voxel Tools (VoxelTerrain, VoxelTool). Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).
 ---
 
 # Voxel Tools for Godot

@@ -5,7 +5,7 @@ Every skill in this pack is one folder, `skills/<kebab-case-name>/SKILL.md`, wit
 ## Rules
 
 - `name` equals the folder name. Lowercase letters, digits and hyphens only.
-- `description` is one line and starts with **"Use when"**. Agents choose a skill from this line alone, so it names the trigger (the task, engine or language), the real file types, engines and error messages, what the skill covers, and any warning the agent must see first (for example a licensing caveat). It ends with a **"Not for X (use Y)"** clause naming the nearest sibling skill or "the engine built-in". Keep it under 1,024 characters, with no `: ` or ` #` so it stays a plain YAML value.
+- `description` is one line and starts with **"Use when"**. Agents choose a skill from this line alone, so it names the trigger (the task, engine or language), the real file types, engines and error messages, what the skill covers, and any warning the agent must see first (for example a licensing caveat). It ends with a **"Not for X (use Y)"** clause naming the nearest sibling skill or "the engine built-in". Keep it to 300 characters or fewer (CI enforces this) with one "Not for" line, and no `: ` or ` #` so it stays a plain YAML value.
 - The last two sections, **Example calls** and **Related skills**, are generated from [`graph.yaml`](../graph.yaml) by `python3 tools/generate.py`. Add the skill to `graph.yaml` instead of writing them by hand.
 - Every fact that can go stale (version, flag, API name, number, price, license) is checked against upstream source, a release tag or the docs, and gets a source link. If you cannot confirm it, write **unverified** next to it.
 - If a step was reconstructed instead of run, label it at the top of the skill and at the step.

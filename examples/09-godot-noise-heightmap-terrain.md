@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > Generate a large heightmap from a noise graph my designer tweaks, then use it as sculptable, paintable terrain in Godot 4 with collision and a navmesh.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** Godot's `FastNoiseLite` covers a few samples per frame, but this is bulk heightmap generation from a designed graph.
 - **Goal** `noise.field` → `terrain.heightmap`. **Engine** Godot 4. **Constraint** no caves or player digging, so a heightmap is the simpler choice.
+
+## First action
+
+The agent loads `game-tech-router`, then loads [fastnoise2](../skills/fastnoise2/SKILL.md) and clones the pinned release with the first `git clone` line in Commands.
 
 ## Chain
 

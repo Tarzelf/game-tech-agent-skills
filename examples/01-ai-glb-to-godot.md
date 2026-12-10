@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > I generated a rock-arch prop with an AI mesh tool. It's an untextured GLB with no UVs. Get it into my Godot 4.7 level, textured, with a convex collider and a navmesh the player can walk on.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** Godot 4.4+ ships Jolt and its own navigation server, so physics and pathfinding stay in the engine. No `jolt-physics` or `recast-navigation`.
 - **Goal** `mesh.raw` → `scene.engine` with colliders. **Engine** Godot 4. **Constraint** Godot 4.7 can't read Meshopt, Draco or quantized glTF.
+
+## First action
+
+The agent loads `game-tech-router`, sees Step 0 keeps physics and navigation in Godot, then loads [gltf-transform-pipeline](../skills/gltf-transform-pipeline/SKILL.md) and runs `gltf-transform inspect in.glb` to see what the mesh has before changing it.
 
 ## Chain
 

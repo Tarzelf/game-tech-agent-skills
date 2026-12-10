@@ -17,7 +17,7 @@ Open an issue first for a new skill, so two people don't write the same one.
    - open with the trigger ("Use when …");
    - name the real file types, engines and error messages an agent will see;
    - end with a "Not for X (use Y)" clause naming the nearest sibling skill or "the engine built-in";
-   - keep it a plain YAML value: no `: ` or ` #`, and 1024 characters at most.
+   - keep it a plain YAML value: no `: ` or ` #`, and **300 characters at most** (CI fails above that), with one "Not for X (use Y)" line.
 3. Check every version, flag, API name, license and number against upstream source, a release tag or the docs. Link the source. Mark what you could not confirm as **unverified**, and label reconstructed steps as reconstructed.
 4. Add the skill to [`graph.yaml`](graph.yaml): its stage, engines, `inputs` and `outputs` artifacts, a short `trigger`, two `calls` (prompt → action), and typed `edges`, each with a `when` of 120 characters or fewer:
    - `next` / `requires`: an artifact one skill outputs must be an input of the other;

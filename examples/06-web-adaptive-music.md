@@ -4,6 +4,8 @@ Type: positive
 
 ## Task
 
+The user says:
+
 > My HTML5 game has no budget for big audio files. I want a looping track that adds drums when enemies spot the player and a lead line in the boss phase.
 
 ## Decision
@@ -11,6 +13,10 @@ Type: positive
 [game-tech-router](../skills/game-tech-router/SKILL.md):
 - **Step 0 (built-in?)** The browser can play audio files, but there's no licensed track here, and layers must follow gameplay.
 - **Goal** `music.adaptive` driven by an intensity value. **Engine** web. **Constraint** small download, and the browser needs a user gesture before audio starts.
+
+## First action
+
+The agent loads `game-tech-router`, then loads [walzer-adaptive-music](../skills/walzer-adaptive-music/SKILL.md) and runs `npm install walzerjs` in the game project.
 
 ## Chain
 
