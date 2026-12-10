@@ -165,7 +165,7 @@ From Walzer's [`docs/LICENSING.md`](https://github.com/DominikScholz/walzer/blob
 - "Music in my web game should build up as enemies close in" → write a song with intensity thresholds, play() it, call setIntensity from gameplay.
 - "Compose and check a loop headlessly" → evaluate, compileProgram and validateScore, then npm run render -- song.music.js --wasm.
 
-Worked examples: [Web game: music that builds up with the action](../../examples/06-web-adaptive-music.md)
+Worked examples: [Web game: music that builds up with the action](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/06-web-adaptive-music.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

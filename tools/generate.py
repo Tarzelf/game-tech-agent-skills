@@ -26,6 +26,19 @@ ENGINE_NAME = {"godot": "Godot", "unity": "Unity", "unreal": "Unreal", "web": "W
                "custom-cpp": "Custom C++", "any": "Any"}
 
 
+REPO_URL = "https://github.com/Tarzelf/game-tech-agent-skills"
+
+
+def repo_link(graph, rel):
+    """Absolute GitHub link to a repo path, pinned to graph.yaml's release_tag.
+
+    Installed skill folders sit side by side without the rest of the repo, so links
+    from a skill to files outside skills/ must be absolute to keep working.
+    """
+    kind = "tree" if os.path.isdir(os.path.join(gtas.ROOT, rel)) else "blob"
+    return f"{REPO_URL}/{kind}/{graph['release_tag']}/{rel.rstrip('/')}"
+
+
 def index(graph):
     return {s["name"]: s for s in graph["skills"]}
 
@@ -62,7 +75,8 @@ def artifacts_line(graph, skill):
 def related_block(graph, skill):
     if skill["name"] == gtas.ROUTER:
         return "\n".join([NOTE, "", "Every skill in this pack is one hop from here: see [Pick a skill](#pick-a-skill) above, "
-                          "the [skill sets index](../../docs/skill-sets.md) and the [worked examples](../../examples/README.md)."])
+                          f"the [skill sets index]({repo_link(graph, 'docs/skill-sets.md')}) and "
+                          f"the [worked examples]({repo_link(graph, 'examples/README.md')})."])
     lines = [NOTE, "", artifacts_line(graph, skill), "", "**Where to go next, and when:**", ""]
     required = {e["target"] for e in skill["edges"] or [] if e["type"] == "requires"}
     incoming = []
@@ -94,7 +108,7 @@ def calls_block(graph, skill, exs):
     mine = [(f, t) for f, t, _, chain in exs if skill["name"] in chain or skill["name"] == gtas.ROUTER]
     if mine:
         lines.append("")
-        lines.append("Worked examples: " + " · ".join(f"[{t}](../../examples/{f})" for f, t in mine))
+        lines.append("Worked examples: " + " · ".join(f"[{t}]({repo_link(graph, 'examples/' + f)})" for f, t in mine))
     return "\n".join(lines)
 
 

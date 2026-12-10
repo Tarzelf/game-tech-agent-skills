@@ -181,7 +181,7 @@ Flags are read from source; this CLI isn't documented in the README, so treat it
 - "Play the same spell effect in Unity and our C++ renderer" → author once in the Effekseer editor; use the Unity plugin and the C++ runtime.
 - "The effect imports into Godot with missing textures" → copy the whole effect folder, not just the .efkefc, then reimport.
 
-Worked examples: [Unity: authored spell VFX with Effekseer](../../examples/07-unity-effekseer-vfx.md)
+Worked examples: [Unity: authored spell VFX with Effekseer](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/07-unity-effekseer-vfx.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

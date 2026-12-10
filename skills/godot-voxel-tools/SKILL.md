@@ -157,7 +157,7 @@ Assign it with `terrain.generator = preload("my_generator.gd").new()`. Node-base
 - "Let players dig spherical holes in smooth terrain" → VoxelLodTerrain + VoxelTool in MODE_REMOVE with do_sphere on CHANNEL_SDF.
 - "Nothing generates when I run the game" → add a VoxelViewer under the camera.
 
-Worked examples: [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md)
+Worked examples: [Godot: destructible voxel terrain players can dig](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/05-godot-voxel-destructible.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

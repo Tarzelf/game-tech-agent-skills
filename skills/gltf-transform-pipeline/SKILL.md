@@ -134,7 +134,7 @@ CLI form: `gltf_validator [-o] [-r] <input>` writes `<asset>.report.json` and ex
 - "Gate every GLB in CI before import" → gltf-transform validate in.glb, and fail the job on errors.
 - "KTX2 textures capped at 1024 with Meshopt geometry" → gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 1024.
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

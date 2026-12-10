@@ -189,7 +189,7 @@ Use one `SamplingJob::Context` per sampled animation.
 - "Convert character.glb clips for my C++ engine" → gltf2ozz --file="character.glb" writes skeleton.ozz plus one .ozz per clip.
 - "Clips fail to sample: skeleton.num_joints() != animation.num_tracks()" → re-import the clip against the same skeleton.
 
-Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
