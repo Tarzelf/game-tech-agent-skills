@@ -85,7 +85,8 @@ def incoming(graph):
 def score_runs(cases, results, skill_names):
     near = {c["id"] for c in cases if c.get("near_miss") in skill_names}
     err = {c["id"] for c in cases if c.get("subset") == "error-start"}
-    orig = {c["id"] for c in cases} - err
+    routing = {c["id"] for c in cases} - err
+    orig = {c["id"] for c in cases if int(c["id"][1:]) <= 48}
     near_orig = near & orig
     expected = {c["id"]: c["first"] for c in cases}
 
@@ -98,6 +99,7 @@ def score_runs(cases, results, skill_names):
             ok = {i for i, got in run["picks"].items() if got == expected.get(i)}
             runs.append({"run": run["run"], "score": len(ok), "total": len(cases),
                          "near_miss_score": len(ok & near), "near_miss_total": len(near),
+                         "routing": part(ok, routing),
                          "original_48": part(ok, orig), "original_48_near_miss": part(ok, near_orig),
                          "error_start": part(ok, err),
                          "misses": [{"id": i, "got": run["picks"][i]} for i in sorted(run["picks"]) if i not in ok]})
@@ -119,7 +121,13 @@ def routing_json(graph, exs):
             "name": s["name"], "path": skill_path(s["name"]), "stage": s["stage"], "engines": s["engines"],
             "trigger": s["trigger"], "description": desc, "not_for": sentence, "not_for_use": use,
             "inputs": s["inputs"], "outputs": s["outputs"],
-            "edges": [{"type": e["type"], "target": e["target"], "when": e["when"]} for e in s["edges"] or []],
+            **({"operations": [{**{k: v for k, v in op.items() if k != "terminal"},
+                                "terminal": _truthy(op.get("terminal"))} for op in s["operations"]]}
+               if s.get("operations") else {}),
+            **({"fallback": s["fallback"]} if s.get("fallback") else {}),
+            "edges": [{"type": e["type"], "target": e["target"], "when": e["when"],
+                       **({"artifact": e["artifact"]} if e.get("artifact") else {}),
+                       **({"operation": e["operation"]} if e.get("operation") else {})} for e in s["edges"] or []],
             "incoming": inc[s["name"]],
             "calls": [{"prompt": c["prompt"], "action": c["action"]} for c in s.get("calls") or []],
             "examples": by_skill_examples[s["name"]],
@@ -526,14 +534,13 @@ def lookup(graph, have, need, max_skills=3):
             continue
         for p, art, c in links:
             if p == chain[-1] and c not in chain and art not in seen:
-                skills_after = {n[0] for n in chain} | {c[0]}
-                if len(skills_after) > max_skills:
+                if len(chain) + 1 > max_skills:
                     continue
                 frontier.append((chain + [c], seen | outs | {art}))
-    best = min((len({n[0] for n in c}) for c in found), default=None)
+    best = min((len(c) for c in found), default=None)
     chains = []
     for c in found:
-        if len({n[0] for n in c}) == best:
+        if len(c) == best:
             labels = [step_label(n) for n in c]
             if labels not in chains:
                 chains.append(labels)
@@ -766,7 +773,13 @@ def skills_json(graph):
             "name": s["name"], "path": skill_path(s["name"]), "stage": s["stage"], "engines": s["engines"],
             "trigger": s["trigger"], "description": desc, "not_for": sentence, "not_for_use": use,
             "inputs": s["inputs"], "outputs": s["outputs"],
-            "edges": [{"type": e["type"], "target": e["target"], "when": e["when"]} for e in s["edges"] or []],
+            **({"operations": [{**{k: v for k, v in op.items() if k != "terminal"},
+                                "terminal": _truthy(op.get("terminal"))} for op in s["operations"]]}
+               if s.get("operations") else {}),
+            **({"fallback": s["fallback"]} if s.get("fallback") else {}),
+            "edges": [{"type": e["type"], "target": e["target"], "when": e["when"],
+                       **({"artifact": e["artifact"]} if e.get("artifact") else {}),
+                       **({"operation": e["operation"]} if e.get("operation") else {})} for e in s["edges"] or []],
             "incoming": inc[s["name"]],
             "calls": [{"prompt": c["prompt"], "action": c["action"]} for c in s.get("calls") or []],
             "recovery": [{"error": r["error"], "means": r["means"], "then": r["then"]} for r in s.get("recovery") or []],

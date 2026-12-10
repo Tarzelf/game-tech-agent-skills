@@ -1307,6 +1307,7 @@
     "mesh.textured",
     "splat"
    ],
+   "fallback": "material-maker",
    "edges": [
     {
      "type": "requires",
@@ -1321,17 +1322,24 @@
     {
      "type": "next",
      "target": "meshoptimizer",
-     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack",
+     "artifact": [
+      "mesh.textured",
+      "splat"
+     ]
     },
     {
      "type": "next",
      "target": "gltf-transform-pipeline",
-     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation",
+     "artifact": "mesh.textured",
+     "operation": "pack"
     },
     {
      "type": "next",
      "target": "gaussian-splat-rendering",
-     "when": "you chose splat output and show it on the web with three.js"
+     "when": "you chose splat output and show it on the web with three.js",
+     "artifact": "splat"
     }
    ],
    "incoming": [
@@ -1385,16 +1393,19 @@
    "outputs": [
     "mesh.uv"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "next",
      "target": "multiview-ai-texture-projection",
-     "when": "you want a unique painted texture projected into the new UVs"
+     "when": "you want a unique painted texture projected into the new UVs",
+     "artifact": "mesh.uv"
     },
     {
      "type": "next",
      "target": "material-maker",
-     "when": "you want to paint PBR channels onto the unwrapped mesh"
+     "when": "you want to paint PBR channels onto the unwrapped mesh",
+     "artifact": "mesh.uv"
     },
     {
      "type": "engine-builtin",
@@ -1461,6 +1472,7 @@
    "outputs": [
     "material.pbr"
    ],
+   "fallback": "multiview-ai-texture-projection",
    "edges": [
     {
      "type": "alternative",
@@ -1532,6 +1544,7 @@
    "outputs": [
     "glb.optimized"
    ],
+   "fallback": "engine:unreal",
    "edges": [
     {
      "type": "alternative",
@@ -1541,22 +1554,27 @@
     {
      "type": "next",
      "target": "gltf-transform-pipeline",
-     "when": "validate the gltfpack output before any engine import"
+     "when": "validate the gltfpack output before any engine import",
+     "artifact": "glb.optimized",
+     "operation": "validate"
     },
     {
      "type": "next",
      "target": "godot-asset-import",
-     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)",
+     "artifact": "glb.optimized"
     },
     {
      "type": "next",
      "target": "unity-gltfast-import",
-     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files",
+     "artifact": "glb.optimized"
     },
     {
      "type": "next",
      "target": "the-forge",
-     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+     "when": "a custom C++ engine on The Forge renders the optimized meshes",
+     "artifact": "glb.optimized"
     },
     {
      "type": "engine-builtin",
@@ -1618,6 +1636,40 @@
     "mesh.clean",
     "glb.validated"
    ],
+   "operations": [
+    {
+     "id": "clean",
+     "inputs": [
+      "mesh.raw"
+     ],
+     "outputs": [
+      "mesh.clean"
+     ],
+     "terminal": false
+    },
+    {
+     "id": "pack",
+     "inputs": [
+      "mesh.textured",
+      "splat"
+     ],
+     "outputs": [
+      "glb.packed"
+     ],
+     "terminal": false
+    },
+    {
+     "id": "validate",
+     "inputs": [
+      "glb.optimized"
+     ],
+     "outputs": [
+      "glb.validated"
+     ],
+     "terminal": true
+    }
+   ],
+   "fallback": "meshoptimizer",
    "edges": [
     {
      "type": "alternative",
@@ -1627,27 +1679,32 @@
     {
      "type": "next",
      "target": "xatlas-uv-unwrap",
-     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)",
+     "artifact": "mesh.clean"
     },
     {
      "type": "next",
      "target": "godot-asset-import",
-     "when": "the GLB validates; for Godot use optimize --compress false"
+     "when": "the GLB validates; for Godot use optimize --compress false",
+     "artifact": "glb.validated"
     },
     {
      "type": "next",
      "target": "unity-gltfast-import",
-     "when": "the GLB validates and goes into Unity"
+     "when": "the GLB validates and goes into Unity",
+     "artifact": "glb.validated"
     },
     {
      "type": "next",
      "target": "gaussian-splat-rendering",
-     "when": "validated meshes share a three.js scene with splats"
+     "when": "validated meshes share a three.js scene with splats",
+     "artifact": "glb.validated"
     },
     {
      "type": "next",
      "target": "ozz-animation",
-     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz",
+     "artifact": "glb.validated"
     }
    ],
    "incoming": [
@@ -1711,6 +1768,7 @@
     "scene.engine",
     "mesh.collision"
    ],
+   "fallback": "unity-gltfast-import",
    "edges": [
     {
      "type": "alternative",
@@ -1730,7 +1788,8 @@
     {
      "type": "next",
      "target": "effekseer",
-     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)",
+     "artifact": "scene.engine"
     }
    ],
    "incoming": [
@@ -1799,6 +1858,7 @@
    "outputs": [
     "scene.engine"
    ],
+   "fallback": "godot-asset-import",
    "edges": [
     {
      "type": "alternative",
@@ -1808,7 +1868,8 @@
     {
      "type": "next",
      "target": "effekseer",
-     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin",
+     "artifact": "scene.engine"
     }
    ],
    "incoming": [
@@ -1867,11 +1928,13 @@
    "outputs": [
     "physics.shapes"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "next",
      "target": "recast-navigation",
-     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry",
+     "artifact": "physics.shapes"
     },
     {
      "type": "engine-builtin",
@@ -1931,6 +1994,7 @@
    "outputs": [
     "navmesh"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "engine-builtin",
@@ -1993,16 +2057,19 @@
    "outputs": [
     "noise.field"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "next",
      "target": "terrain3d",
-     "when": "the noise becomes a heightmap you import into Terrain3D"
+     "when": "the noise becomes a heightmap you import into Terrain3D",
+     "artifact": "noise.field"
     },
     {
      "type": "next",
      "target": "godot-voxel-tools",
-     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)",
+     "artifact": "noise.field"
     },
     {
      "type": "alternative",
@@ -2063,6 +2130,7 @@
     "terrain.heightmap",
     "navmesh"
    ],
+   "fallback": "godot-voxel-tools",
    "edges": [
     {
      "type": "alternative",
@@ -2131,6 +2199,7 @@
    "outputs": [
     "terrain.voxel"
    ],
+   "fallback": "terrain3d",
    "edges": [
     {
      "type": "alternative",
@@ -2198,6 +2267,7 @@
    "outputs": [
     "anim.runtime"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "engine-builtin",
@@ -2265,6 +2335,7 @@
    "outputs": [
     "vfx.effect"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "engine-builtin",
@@ -2336,6 +2407,7 @@
    "outputs": [
     "music.adaptive"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "engine-builtin",
@@ -2393,11 +2465,13 @@
    "outputs": [
     "renderer.app"
    ],
+   "fallback": "godot-asset-import",
    "edges": [
     {
      "type": "next",
      "target": "effekseer",
-     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime",
+     "artifact": "renderer.app"
     }
    ],
    "incoming": [
@@ -2447,6 +2521,7 @@
    "outputs": [
     "web.scene"
    ],
+   "fallback": "engine:godot",
    "edges": [
     {
      "type": "engine-builtin",
@@ -2656,12 +2731,6 @@
       "xatlas-uv-unwrap",
       "multiview-ai-texture-projection",
       "gltf-transform-pipeline#pack"
-     ],
-     [
-      "gltf-transform-pipeline#clean",
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline#pack"
      ]
     ],
     "alternatives": {
@@ -2680,12 +2749,6 @@
     },
     "skills": [
      [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline"
-     ],
-     [
-      "gltf-transform-pipeline",
       "xatlas-uv-unwrap",
       "multiview-ai-texture-projection",
       "gltf-transform-pipeline"
@@ -5387,13 +5450,17 @@
       "total": 57,
       "near_miss_score": 52,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 48,
        "total": 49
       },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 45,
-       "total": 46
+       "score": 44,
+       "total": 45
       },
       "error_start": {
        "score": 8,
@@ -5412,13 +5479,17 @@
       "total": 57,
       "near_miss_score": 50,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 46,
        "total": 49
       },
+      "original_48": {
+       "score": 45,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 43,
-       "total": 46
+       "score": 42,
+       "total": 45
       },
       "error_start": {
        "score": 8,
@@ -5445,13 +5516,17 @@
       "total": 57,
       "near_miss_score": 50,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 46,
        "total": 49
       },
+      "original_48": {
+       "score": 45,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 43,
-       "total": 46
+       "score": 42,
+       "total": 45
       },
       "error_start": {
        "score": 8,
@@ -5483,13 +5558,17 @@
       "total": 57,
       "near_miss_score": 52,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 48,
        "total": 49
       },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 45,
-       "total": 46
+       "score": 44,
+       "total": 45
       },
       "error_start": {
        "score": 8,
@@ -5508,13 +5587,17 @@
       "total": 57,
       "near_miss_score": 53,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 49,
        "total": 49
       },
+      "original_48": {
+       "score": 48,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 46,
-       "total": 46
+       "score": 45,
+       "total": 45
       },
       "error_start": {
        "score": 8,
@@ -5528,13 +5611,17 @@
       "total": 57,
       "near_miss_score": 52,
       "near_miss_total": 53,
-      "original_48": {
+      "routing": {
        "score": 48,
        "total": 49
       },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
       "original_48_near_miss": {
-       "score": 45,
-       "total": 46
+       "score": 44,
+       "total": 45
       },
       "error_start": {
        "score": 8,
