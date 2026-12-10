@@ -18,7 +18,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks unverified or reconstructed stays marked in your answer.
 11. **Cite the skill** by name and path for each step you take.
 
-12. **Don't loop on the same artifact.** Every skill-to-skill `next` edge names the artifact it hands over (`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured or splat → glb.packed) and validate (glb.optimized → glb.validated, terminal: validation inspects the file and never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the request, not an artifact.
+12. **Don't loop on the same artifact.** Every skill-to-skill `next` edge names the artifact it hands over (`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured or splat → glb.packed) and validate (glb.optimized or glb.packed → glb.validated, terminal: validation inspects the file and never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the request, not an artifact.
 ## Router steps
 
 - **Step 0, built-in check.** Does the engine already do this job? If a Step 0 row in the router matches, use the engine feature and load no skill.
@@ -100,7 +100,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 | `material.pbr` | PBR texture maps plus an engine material file such as .tres or .mat | material-maker | – |
 | `splat` | Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG | multiview-ai-texture-projection | meshoptimizer, gltf-transform-pipeline, gaussian-splat-rendering |
 | `glb.optimized` | Simplified or compressed glTF/GLB | meshoptimizer | gltf-transform-pipeline, godot-asset-import, unity-gltfast-import, the-forge |
-| `glb.packed` | glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization | gltf-transform-pipeline | – |
+| `glb.packed` | glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization | gltf-transform-pipeline | gltf-transform-pipeline |
 | `glb.validated` | glTF/GLB that passes the Khronos validator | gltf-transform-pipeline | godot-asset-import, unity-gltfast-import, ozz-animation, gaussian-splat-rendering |
 | `scene.engine` | Model imported into a Godot or Unity scene | godot-asset-import, unity-gltfast-import | effekseer |
 | `mesh.collision` | Collision geometry such as convex proxies or static trimesh | godot-asset-import | jolt-physics, recast-navigation |

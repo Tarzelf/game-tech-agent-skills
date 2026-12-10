@@ -897,6 +897,12 @@
       "to": "gltf-transform-pipeline#pack",
       "via": "gltf-transform-pipeline",
       "operation": "pack"
+     },
+     {
+      "from": "glb.packed",
+      "to": "gltf-transform-pipeline#validate",
+      "via": "gltf-transform-pipeline",
+      "operation": "validate"
      }
     ],
     "operations": {
@@ -925,7 +931,8 @@
       {
        "id": "validate",
        "inputs": [
-        "glb.optimized"
+        "glb.optimized",
+        "glb.packed"
        ],
        "outputs": [
         "glb.validated"
@@ -1066,7 +1073,9 @@
    "produced_by": [
     "gltf-transform-pipeline"
    ],
-   "consumed_by": []
+   "consumed_by": [
+    "gltf-transform-pipeline"
+   ]
   },
   "glb.validated": {
    "description": "glTF/GLB that passes the Khronos validator",
@@ -1661,7 +1670,8 @@
     {
      "id": "validate",
      "inputs": [
-      "glb.optimized"
+      "glb.optimized",
+      "glb.packed"
      ],
      "outputs": [
       "glb.validated"
@@ -3378,6 +3388,11 @@
       "multiview-ai-texture-projection",
       "meshoptimizer",
       "gltf-transform-pipeline#validate"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
      ]
     ],
     "alternatives": {
@@ -3400,6 +3415,10 @@
      [
       "multiview-ai-texture-projection",
       "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
+      "multiview-ai-texture-projection",
       "gltf-transform-pipeline"
      ]
     ]
@@ -3605,6 +3624,10 @@
      [
       "meshoptimizer",
       "gltf-transform-pipeline#validate"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
      ]
     ],
     "alternatives": {
@@ -3623,6 +3646,9 @@
     "skills": [
      [
       "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
       "gltf-transform-pipeline"
      ]
     ]
@@ -3711,6 +3737,11 @@
       "meshoptimizer",
       "gltf-transform-pipeline#validate",
       "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
      ]
     ],
     "alternatives": {
@@ -3734,6 +3765,10 @@
     "skills": [
      [
       "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ],
+     [
       "gltf-transform-pipeline",
       "ozz-animation"
      ]
@@ -3837,6 +3872,11 @@
       "meshoptimizer",
       "gltf-transform-pipeline#validate",
       "gaussian-splat-rendering"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
      ]
     ],
     "alternatives": {
@@ -3859,6 +3899,10 @@
     "skills": [
      [
       "meshoptimizer",
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ],
+     [
       "gltf-transform-pipeline",
       "gaussian-splat-rendering"
      ]
@@ -3918,6 +3962,10 @@
      [
       "meshoptimizer",
       "gltf-transform-pipeline#validate"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
      ]
     ],
     "alternatives": {
@@ -3936,6 +3984,9 @@
     "skills": [
      [
       "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
       "gltf-transform-pipeline"
      ]
     ]
@@ -4024,6 +4075,11 @@
       "meshoptimizer",
       "gltf-transform-pipeline#validate",
       "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
      ]
     ],
     "alternatives": {
@@ -4047,6 +4103,10 @@
     "skills": [
      [
       "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ],
+     [
       "gltf-transform-pipeline",
       "ozz-animation"
      ]
@@ -4337,6 +4397,200 @@
    },
    {
     "have": "glb.optimized",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import"
+     ],
+     [
+      "gltf-transform-pipeline#validate",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "gltf-transform-pipeline#validate",
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
     "need": "web.scene",
     "outcome": "skill",
     "chains": [

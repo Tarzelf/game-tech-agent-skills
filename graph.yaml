@@ -430,7 +430,7 @@ skills:
         inputs: [mesh.textured, splat]
         outputs: [glb.packed]
       - id: validate
-        inputs: [glb.optimized]
+        inputs: [glb.optimized, glb.packed]
         outputs: [glb.validated]
         terminal: true
     edges:

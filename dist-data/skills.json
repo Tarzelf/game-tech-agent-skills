@@ -570,7 +570,8 @@
     {
      "id": "validate",
      "inputs": [
-      "glb.optimized"
+      "glb.optimized",
+      "glb.packed"
      ],
      "outputs": [
       "glb.validated"

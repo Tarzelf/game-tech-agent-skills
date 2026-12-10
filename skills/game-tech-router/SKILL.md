@@ -101,6 +101,7 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [godot-asset-import](../godot-asset-import/SKILL.md) | `scene.engine`, `mesh.collision` |
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [unity-gltfast-import](../unity-gltfast-import/SKILL.md) | `scene.engine` |
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [the-forge](../the-forge/SKILL.md) | `renderer.app` |
+| `glb.packed` (glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (validate) | `glb.validated` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [godot-asset-import](../godot-asset-import/SKILL.md) | `scene.engine`, `mesh.collision` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [unity-gltfast-import](../unity-gltfast-import/SKILL.md) | `scene.engine` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [ozz-animation](../ozz-animation/SKILL.md) | `anim.runtime` |

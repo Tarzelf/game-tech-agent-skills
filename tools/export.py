@@ -191,7 +191,7 @@ def agents_md(graph, exs):
          "(`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while "
          "the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → "
          "validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured "
-         "or splat → glb.packed) and validate (glb.optimized → glb.validated, terminal: validation inspects the file and "
+         "or splat → glb.packed) and validate (glb.optimized or glb.packed → glb.validated, terminal: validation inspects the file and "
          "never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, "
          "stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the "
          "request, not an artifact.",
@@ -510,7 +510,19 @@ def step_flow(graph):
         for p in p_steps:
             for c in c_steps:
                 links.append((p, art, c))
-    # operations of one skill are separate steps; no link inside a skill
+    # Operations of one skill are separate steps. A forward handoff inside a skill links them when
+    # one operation produces an artifact another operation of the same skill takes (pack -> validate).
+    for s in graph["skills"]:
+        ops = operations_of(s)
+        for a_op in ops:
+            for b_op in ops:
+                if a_op is b_op or _truthy(a_op.get("terminal")):
+                    continue
+                for art in a_op.get("outputs") or []:
+                    if art in (b_op.get("inputs") or []):
+                        link = ((s["name"], a_op["id"]), art, (s["name"], b_op["id"]))
+                        if link not in links:
+                            links.append(link)
     return links
 
 
