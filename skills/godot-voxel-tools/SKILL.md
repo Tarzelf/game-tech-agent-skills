@@ -1,6 +1,6 @@
 ---
 name: godot-voxel-tools
-description: Use when a Godot 4 game needs editable volumetric terrain (caves, tunnels, overhangs, digging/destruction, Minecraft-style blocky worlds, smooth Transvoxel LOD terrain, infinite streamed worlds) via Zylann's Voxel Tools module or GDExtension.
+description: Use when a Godot 4 game needs diggable voxel terrain, caves, Minecraft-style blocks or Transvoxel LOD via Zylann's Voxel Tools (VoxelTerrain, VoxelTool). Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).
 ---
 
 # Voxel Tools for Godot
@@ -149,6 +149,34 @@ Assign it with `terrain.generator = preload("my_generator.gd").new()`. Node-base
 - Demos: https://github.com/Zylann/voxelgame
 - Releases: https://github.com/Zylann/godot_voxel/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Let players dig spherical holes in smooth terrain" → VoxelLodTerrain + VoxelTool in MODE_REMOVE with do_sphere on CHANNEL_SDF.
+- "Nothing generates when I run the game" → add a VoxelViewer under the camera.
+
+Worked examples: [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [fastnoise2](../fastnoise2/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `noise.field`: Noise output such as a heightmap, SDF volume or mask
+
+**Produces:**
+
+- `terrain.voxel`: Editable voxel terrain
+
+**Where to go next, and when:**
+
+- **Comes from** [fastnoise2](../fastnoise2/SKILL.md): the noise drives voxel SDF volumes (the module edition includes FastNoise2).
+- **Instead** [terrain3d](../terrain3d/SKILL.md): terrain is a heightmap with no overhangs or player edits; faster and simpler.
+- **Instead** [godot-asset-import](../godot-asset-import/SKILL.md): caves players can't edit; model them and ship meshes with static colliders.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

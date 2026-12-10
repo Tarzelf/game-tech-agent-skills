@@ -1,6 +1,6 @@
 ---
 name: recast-navigation
-description: Use when a C++ game/engine/tool needs navmesh generation from level geometry, pathfinding queries, dynamic obstacles/tile streaming, or crowd steering with local avoidance via Recast & Detour.
+description: Use when a custom C++ engine or server needs navmesh baking (Recast), path queries (Detour), tile cache obstacles or crowds, incl. empty navmeshes from bad winding or up-axis. Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).
 ---
 
 # Recast Navigation (Recast & Detour)
@@ -197,6 +197,36 @@ Check every `dtStatus` with `dtStatusFailed()` / `dtStatusSucceed()`.
 - Detour query header: https://github.com/recastnavigation/recastnavigation/blob/main/Detour/Include/DetourNavMeshQuery.h
 - Docs site: https://recastnav.com
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Headless C++ server needs paths and crowd steering for many agents" → bake with Recast, query with dtNavMeshQuery, steer with dtCrowd.
+- "My navmesh bakes empty" → check winding and up-axis (convert to Y-up, clockwise) and log pmesh->npolys.
+
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [jolt-physics](../jolt-physics/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [godot-voxel-tools](../godot-voxel-tools/SKILL.md), [the-forge](../the-forge/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.collision`: Collision geometry such as convex proxies or static trimesh
+- `physics.shapes`: Physics bodies and shapes in a running simulation
+
+**Produces:**
+
+- `navmesh`: Navigation mesh plus path queries
+
+**Where to go next, and when:**
+
+- **Comes from** [jolt-physics](../jolt-physics/SKILL.md): bodies exist and a custom engine needs a navmesh from walkable collision geometry.
+- **Built into Godot:** Godot navigation is built on Recast; use NavigationRegion3D and NavigationAgent3D.
+- **Built into Unity:** use Unity's AI Navigation package.
+- **Built into Unreal:** use Unreal's built-in navigation (it is built on Recast).
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

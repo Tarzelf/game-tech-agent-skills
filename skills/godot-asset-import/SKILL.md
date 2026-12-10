@@ -1,6 +1,6 @@
 ---
 name: godot-asset-import
-description: Use when bringing glTF/GLB models into a Godot 4 project, either through the editor importer (node-name suffixes for colliders, navmesh, occluders), headless batch import in CI, or runtime loading with GLTFDocument/GLTFState, and when choosing glTF compression settings Godot can actually read.
+description: Use when glTF/GLB goes into Godot 4 via the importer (-col, -convcolonly, -navmesh suffixes), headless import or GLTFDocument, or fails with "required extension is not supported" (Meshopt, Draco). Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).
 ---
 
 # Godot 4: glTF asset import (editor, headless CI, runtime)
@@ -103,6 +103,39 @@ Always confirm on your version with `print(GLTFDocument.get_supported_gltf_exten
 - GLTFDocument (4.7.2 source): https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gltf/gltf_document.cpp
 - GLTFDocument class docs: https://docs.godotengine.org/en/stable/classes/class_gltfdocument.html
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Godot says: required extension 'EXT_meshopt_compression' is not supported" → re-export with gltfpack -noq (no -c) or gltf-transform optimize --compress false.
+- "Give this level GLB colliders and a navmesh on import" → name nodes with -colonly / -convcolonly and -navmesh suffixes, then reimport.
+
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). Next: [jolt-physics](../jolt-physics/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [effekseer](../effekseer/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `glb.optimized`: Simplified or compressed glTF/GLB
+- `glb.validated`: glTF/GLB that passes the Khronos validator
+
+**Produces:**
+
+- `scene.engine`: Model imported into a Godot or Unity scene
+- `mesh.collision`: Collision geometry such as convex proxies or static trimesh
+
+**Where to go next, and when:**
+
+- **Comes from** [meshoptimizer](../meshoptimizer/SKILL.md): target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF).
+- **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): the GLB validates; for Godot use optimize --compress false.
+- **Next** [effekseer](../effekseer/SKILL.md): the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0).
+- **Instead** [unity-gltfast-import](../unity-gltfast-import/SKILL.md): the project is Unity, not Godot.
+- **Instead** [terrain3d](../terrain3d/SKILL.md): the ground is a large heightmap terrain, not a modelled mesh.
+- **Instead** [godot-voxel-tools](../godot-voxel-tools/SKILL.md): players must edit the volume (dig, build, destroy).
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

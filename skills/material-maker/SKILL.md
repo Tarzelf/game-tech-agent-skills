@@ -1,6 +1,6 @@
 ---
 name: material-maker
-description: Use when a project needs procedural PBR materials/textures (albedo, normal, roughness, metallic, AO, height) authored as node graphs, or 3D texture painting, and exported to Godot, Unity, Unreal, Blender or glTF, including batch export of .ptex files from the command line.
+description: Use when you need tileable procedural PBR materials from node graphs, or batch .ptex export (material_maker --export-material) to Godot .tres, Unity .mat or Unreal. Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).
 ---
 
 # Material Maker
@@ -119,6 +119,34 @@ $MeshInstance3D.material_override = mat
 - Argument parser: https://github.com/RodZill4/material-maker/blob/master/parse_args.gd
 - Releases: https://github.com/RodZill4/material-maker/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Batch-export my .ptex library as Godot 4 materials in CI" → material_maker --export-material --target "Godot/Godot 4 Standard" -o ... --size 2048.
+- "Export the same materials for Unity URP" → use --target "Unity/URP" (engine prefix required) and check the printed "Using target" line.
+
+Worked examples: [Tileable PBR material library for Godot and Unity, exported in CI](../../examples/10-material-library-ci.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Alternative: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md). Next: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.uv`: Mesh with a clean, non-overlapping UV0
+
+**Produces:**
+
+- `material.pbr`: PBR texture maps plus an engine material file such as .tres or .mat
+
+**Where to go next, and when:**
+
+- **Comes from** [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md): you want to paint PBR channels onto the unwrapped mesh.
+- **Instead** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): each asset needs a unique painted texture from AI views.
+- **Instead** [fastnoise2](../fastnoise2/SKILL.md): textures must be generated at runtime in the game, not authored offline.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

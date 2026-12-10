@@ -1,6 +1,6 @@
 ---
 name: ozz-animation
-description: Use when a custom C++ engine needs runtime skeletal animation (load, sample, blend, additive, IK, root motion, skinning) and an offline pipeline converting glTF/FBX skeletons and clips into compact runtime data, via ozz-animation.
+description: Use when a custom C++ engine or server needs runtime skeletal animation (blend, IK, skinning) and an offline gltf2ozz or fbx2ozz step to .ozz, incl. num_joints != num_tracks errors. Not for Godot, Unity or Unreal (use the engine built-in animation).
 ---
 
 # ozz-animation
@@ -181,6 +181,35 @@ Use one `SamplingJob::Context` per sampled animation.
 - Load howto: https://github.com/guillaumeblanc/ozz-animation/blob/master/howtos/load_from_file.cc
 - Changelog: https://github.com/guillaumeblanc/ozz-animation/blob/master/CHANGES.md
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Convert character.glb clips for my C++ engine" → gltf2ozz --file="character.glb" writes skeleton.ozz plus one .ozz per clip.
+- "Clips fail to sample: skeleton.num_joints() != animation.num_tracks()" → re-import the clip against the same skeleton.
+
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). See also: [the-forge](../the-forge/SKILL.md), [jolt-physics](../jolt-physics/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `glb.validated`: glTF/GLB that passes the Khronos validator
+
+**Produces:**
+
+- `anim.runtime`: Runtime skeleton and clip data in .ozz files
+
+**Where to go next, and when:**
+
+- **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): a validated skinned glTF feeds a custom C++ engine via gltf2ozz.
+- **Built into Godot:** Godot has AnimationTree; use the engine's animation system.
+- **Built into Unity:** Unity has Mecanim; use the engine's animation system.
+- **Built into Unreal:** Unreal has Animation Blueprints; use the engine's animation system.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

@@ -1,264 +1,263 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
+    <img src="assets/banner-light.svg" alt="game-tech-agent-skills: connected skills that help agents build games" width="100%">
+  </picture>
+</p>
+
 # Game Tech Agent Skills
 
-**The hub for game-dev agent skills: 18 source-checked skills for assets, meshes, engines, physics, worlds, animation, VFX, audio and rendering, in one repo.**
-
-![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Skills: 18](https://img.shields.io/badge/skills-18-brightgreen)
-![Last updated: December 2026](https://img.shields.io/badge/last%20updated-December%202026-informational)
-
-Point your coding agent (Claude Code, Codex, Cursor or any [Agent Skills](https://agentskills.io/specification)-compatible tool) at this repo and it gets a router plus one documented skill per library: when to use it, how to install and build it, a minimal working sample, key APIs, performance tips, pitfalls and how to verify the result.
-
-**Jump to:** [Quick start](#quick-start) · [Catalog](#catalog) · [Asset pipeline](#the-asset-pipeline) · [Pick by project type](#pick-a-skill-set-by-project-type) · [Quality bar](#quality-bar) · [Licenses](#licenses) · [Contributing](#contributing) · [Roadmap](#roadmap)
-
-## What is an agent skill?
-
-An agent skill is a folder with a `SKILL.md` file: YAML frontmatter (`name`, `description`) followed by instructions. The agent reads only the name and description up front, then loads the full instructions when a task matches the description.
-
-## Quick start
-
-The single-skill install commands below were tested against this public repo in December 2026.
-
-### Install everything
+**18 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
 
 ```bash
-git clone --depth 1 https://github.com/Tarzelf/game-tech-agent-skills.git /tmp/game-tech-agent-skills
+npx skills add Tarzelf/game-tech-agent-skills@v1.0.0
 ```
 
-Then copy the folders under `skills/` into the directory your agent reads. Keep each folder name equal to its `name:` field.
-
-#### Claude Code
+Or clone a release and run the installer from the clone (it detects Claude Code, Codex and Cursor, and says where it installed):
 
 ```bash
-# this project only
-mkdir -p .claude/skills && cp -r /tmp/game-tech-agent-skills/skills/* .claude/skills/
-# all projects
-mkdir -p ~/.claude/skills && cp -r /tmp/game-tech-agent-skills/skills/* ~/.claude/skills/
+git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-skills && ./game-tech-agent-skills/install.sh
 ```
 
-Claude Code lists each skill's `name` and `description`, and loads the full `SKILL.md` when a task matches. You can also ask for one by name ("use the jolt-physics skill").
+**Then load `game-tech-router` first.** It checks whether your engine already does the job, then sends the agent to the right skill.
 
-#### Codex
+**Works with:** Codex (an install was checked by having Codex list the skill), Claude Code (the plugin manifest passes `claude plugin validate`; a skills-folder install was not run inside Claude Code) and Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag.
+
+## Start here: I want to… → start with
+
+<!-- BEGIN GENERATED: router -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+| I want to… | Start with |
+| --- | --- |
+| An untextured mesh needs a painted, per-asset texture from an image model | [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) |
+| A mesh has no usable UVs | [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) |
+| You need tileable procedural PBR materials or painting on a UV'd mesh | [material-maker](skills/material-maker/SKILL.md) |
+| Meshes need simplification, LODs, meshlets or gltfpack compression | [meshoptimizer](skills/meshoptimizer/SKILL.md) |
+| GlTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate | [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) |
+| GlTF/GLB goes into a Godot 4 project (editor, headless CI or runtime) | [godot-asset-import](skills/godot-asset-import/SKILL.md) |
+| GlTF/GLB goes into a Unity 6 project (editor or runtime) | [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md) |
+| A custom C++ engine or tool needs rigid bodies, characters or deterministic physics | [jolt-physics](skills/jolt-physics/SKILL.md) |
+| A custom C++ engine or server needs navmesh baking, pathfinding or crowds | [recast-navigation](skills/recast-navigation/SKILL.md) |
+| You need fast SIMD noise in bulk for heightmaps, volumes or textures | [fastnoise2](skills/fastnoise2/SKILL.md) |
+| A Godot 4 level needs large sculptable, paintable heightmap terrain | [terrain3d](skills/terrain3d/SKILL.md) |
+| Godot 4 players dig, build or destroy terrain, or you need blocky worlds | [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md) |
+| A custom C++ engine needs skeletal animation sampling and blending | [ozz-animation](skills/ozz-animation/SKILL.md) |
+| Designers author particle VFX once and play them in one or more engines | [effekseer](skills/effekseer/SKILL.md) |
+| A game needs small code-defined music whose layers follow gameplay intensity | [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) |
+| You are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base | [the-forge](skills/the-forge/SKILL.md) |
+| A web/three.js scene shows Gaussian splats next to regular meshes | [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) |
+<!-- END GENERATED: router -->
+
+<details>
+<summary><b>Other install options: per agent, project or user scope, a few skills, uninstall</b></summary>
+
+| Agent | Project scope | User scope | Docs |
+| --- | --- | --- | --- |
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | [Claude Code skills](https://code.claude.com/docs/en/skills) |
+| Codex | `.agents/skills/` | `~/.agents/skills/` | [Codex skills](https://developers.openai.com/codex/skills) |
+| Cursor | `.cursor/skills/` or `.agents/skills/` | `~/.cursor/skills/` or `~/.agents/skills/` | [Cursor skills](https://cursor.com/docs/context/skills) |
+
+Cursor also reads `.claude/skills/` and `.codex/skills/`, so if you already installed for Claude Code or Codex, Cursor sees the skills without a second copy.
+
+**`skills` CLI.** The [`skills` CLI](https://github.com/vercel-labs/skills) needs Node.js. `owner/repo@ref` makes it clone that tag or branch ([source formats](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#source-formats)). It asks which agents and scope you want. For a script, name them:
 
 ```bash
-# repository scope: Codex scans .agents/skills from the working directory up to the repo root
-mkdir -p .agents/skills && cp -r /tmp/game-tech-agent-skills/skills/* .agents/skills/
-# user scope
-mkdir -p ~/.agents/skills && cp -r /tmp/game-tech-agent-skills/skills/* ~/.agents/skills/
+npx skills add Tarzelf/game-tech-agent-skills@v1.0.0 --skill '*' -a claude-code -a codex -a cursor -y
 ```
 
-See the [Codex skills docs](https://learn.chatgpt.com/docs/build-skills.md). The older `~/.codex/skills` location is still read, but same-named skills in both places show up twice.
+That puts the skills in `.agents/skills/` in the current project (Codex and Cursor read it) and links them into `.claude/skills/`. Add `-g` to install for your user, `--copy` for copies instead of links, `--list` to see the skills first, and repeat `--skill <name>` for a subset. The CLI sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
 
-#### Cursor
+**`install.sh` options** (run from the clone, `./install.sh --help`):
 
 ```bash
-mkdir -p .cursor/skills && cp -r /tmp/game-tech-agent-skills/skills/* .cursor/skills/   # or .agents/skills/
-# user scope: ~/.cursor/skills/ or ~/.agents/skills/
+./install.sh --target claude              # one host: claude, codex, cursor, agents, or a directory path
+./install.sh --target codex --project     # into ./.agents/skills instead of ~/.agents/skills
+./install.sh --skills godot-asset-import,jolt-physics   # a subset; the router is always added
+./install.sh --dry-run                    # show what would change, change nothing
+./install.sh --uninstall                  # remove only folders this installer added
 ```
 
-Cursor also reads `.claude/skills/` and `.codex/skills/` for compatibility. Type `/` in Agent chat and search a skill name to invoke one manually. See the [Cursor skills docs](https://cursor.com/docs/context/skills).
+It reads the clone it sits in and never uses the network, `sudo` or telemetry. Re-running it updates in place. It only replaces skill folders it installed itself, and skips a folder of yours with the same name. On Windows, use the `npx` command.
 
-#### Other agents
-
-Any tool that follows the [Agent Skills specification](https://agentskills.io/specification) can load these folders as they are. For tools without skill support, paste the relevant `SKILL.md` into the context or reference it from `AGENTS.md`.
-
-### Install a single skill
-
-Pick one. Swap `jolt-physics` for any skill name in the [catalog](#catalog), and `.claude/skills` for the directory your agent reads (`.agents/skills`, `.cursor/skills`).
+**Claude Code plugin.** From your shell, once this is merged to the default branch (a local clone path also works):
 
 ```bash
-# 1. git sparse checkout (needs git 2.25+; fetches only the folders you name)
-git clone --depth 1 --filter=blob:none --sparse https://github.com/Tarzelf/game-tech-agent-skills.git /tmp/gtas
-git -C /tmp/gtas sparse-checkout set skills/jolt-physics skills/game-tech-router
-mkdir -p .claude/skills && cp -r /tmp/gtas/skills/jolt-physics /tmp/gtas/skills/game-tech-router .claude/skills/
-
-# 2. degit (needs Node.js; no git history)
-npx degit Tarzelf/game-tech-agent-skills/skills/jolt-physics .claude/skills/jolt-physics
-
-# 3. skills CLI (needs Node.js; writes to the agent's skills folder and a skills-lock.json)
-npx skills add Tarzelf/game-tech-agent-skills --skill jolt-physics -a claude-code -y
-npx skills add Tarzelf/game-tech-agent-skills --skill '*' -a codex -a cursor -a claude-code -y   # all 18
+claude plugin marketplace add Tarzelf/game-tech-agent-skills
+claude plugin install game-tech-skills@game-tech-agent-skills
 ```
 
-Always install [`game-tech-router`](skills/game-tech-router/SKILL.md) alongside any skill. It tells the agent when each skill applies and how they hand off.
+Plugin skills are namespaced, for example `/game-tech-skills:game-tech-router`.
 
-## Catalog
+**Any other agent:** copy the folders under `skills/` into the directory your tool reads, keeping each folder name equal to its `name:` field, or reference the relevant `SKILL.md` from `AGENTS.md`.
 
-18 skills in 9 skill sets. Every row links to the skill. "Checked against" is the version the skill was verified against in December 2026. Full set overviews and handoff rules are in [docs/skill-sets.md](docs/skill-sets.md).
+</details>
 
-### Start here
+## How it works
 
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [game-tech-router](skills/game-tech-router/SKILL.md) | Picks the right skill for a game-dev task and chains skills into an asset pipeline | Any | (this pack, MIT) | n/a (pack-level) |
+An agent reads only each skill's `name` and `description` up front, so every description here opens with the trigger, names the real file types, engines and error messages, and says **"Not for X (use Y)"** for the nearest sibling. When a task matches, the agent loads the full `SKILL.md`: install, a minimal sample, key APIs, pitfalls, verification, two or three example calls, and a generated **Related skills** block where every link says when to follow it.
 
-### Assets & textures
+All relations live in one file, [`graph.yaml`](graph.yaml): each skill's stage, engines, input and output artifacts, and typed edges (`next`, `requires`, `alternative`, `conflicts`, `engine-builtin`), each with a one-line "when". A script generates the router tables, the Related blocks and the graph below, and CI fails if they drift.
 
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) ([standalone repo](https://github.com/Tarzelf/multiview-ai-texture-projection), [research notes](skills/multiview-ai-texture-projection/summary.md)) | Texture a mesh by painting clay views with an image model and projecting them back. **Reconstructed, untested.** | Any (Python + image model) | Technique; tools vary | n/a (technique; Nano Banana 3 is a paid API) |
-| [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) | Automatic UV atlases for baking, painting and projection | C++, Python, CLI | MIT | no tags; `master` as of 2022-07-26 (PyPI `xatlas` 0.0.11) |
-| [material-maker](skills/material-maker/SKILL.md) | Procedural PBR materials, 3D texture painting, CLI export | Godot-based app | MIT | 1.8 |
+## Skill graph
 
-### Mesh & glTF pipeline
+Solid arrows hand an artifact to the next skill. Dotted lines join alternatives: use one or the other. The router (not drawn) reaches every skill in one hop.
 
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [meshoptimizer](skills/meshoptimizer/SKILL.md) | Mesh optimization, simplification, LOD, gltfpack compression | C/C++, JS/WASM, CLI | MIT | v1.3 |
-| [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) | Scripted glTF cleanup, KTX2/WebP, Meshopt/Draco, validation | Node/JS, CLI | MIT (validator: Apache-2.0) | glTF Transform 4.5.1 |
-
-### Engine import
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [godot-asset-import](skills/godot-asset-import/SKILL.md) | glTF import in Godot: node suffixes, headless CI, runtime loading, readable compression | Godot 4 | MIT | Godot 4.7.2-stable |
-| [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md) | glTF import and runtime loading in Unity | Unity 6 (C#) | Apache-2.0 | `main` at 6.20.1-pre.1 (install the version Package Manager offers) |
-
-### Physics & navigation
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [jolt-physics](skills/jolt-physics/SKILL.md) | Rigid bodies, character controllers, vehicles, CMake integration | C++; built into Godot 4.4+ | MIT | v5.7.0 |
-| [recast-navigation](skills/recast-navigation/SKILL.md) | Navmesh bake, Detour path queries, crowds | C++ | zlib | v1.6.0 + `main` |
-
-### Worlds & terrain
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [fastnoise2](skills/fastnoise2/SKILL.md) | SIMD noise node graphs for terrain, biomes and textures | C++ (+ bindings) | MIT | v1.1.1 |
-| [terrain3d](skills/terrain3d/SKILL.md) | Large editable heightmap terrain | Godot 4 GDExtension | MIT | v1.1.0 |
-| [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md) | Voxel, destructible and infinite streamed terrain | Godot 4 module or GDExtension | MIT | v1.7 |
-
-### Animation
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [ozz-animation](skills/ozz-animation/SKILL.md) | Skeletal animation runtime: sampling, blending, IK, glTF-to-ozz conversion | C++ | MIT | 0.17.0 |
-
-### VFX & audio
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [effekseer](skills/effekseer/SKILL.md) | Particle/VFX authoring and runtime playback | Editor + Godot/Unity/Unreal/WebGL/C++ | MIT | 1.80.8 |
-| [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) | Code-defined looping music with gameplay intensity layers | JS/WASM, Rust, C | MIT (sound packs vary) | walzerjs 0.2.0 |
-
-### Rendering
-
-| Skill | What it does | Engine / language | Upstream license | Checked against |
-| --- | --- | --- | --- | --- |
-| [the-forge](skills/the-forge/SKILL.md) | Cross-platform rendering framework for custom engines | C/C++ | Apache-2.0. GitHub v1.63 covers PC, macOS/iOS, Android, Steam Deck and Quest; Codeberg 1.64 is PC/DX12 only; consoles need a commercial license | GitHub v1.63; Codeberg 1.64 |
-| [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) | Gaussian splats in three.js with LoD, plus gltfpack conversion to `KHR_gaussian_splatting` | JS / three.js | MIT | Spark 2.4.0 |
-
-## The asset pipeline
-
-This is the chain [`game-tech-router`](skills/game-tech-router/SKILL.md) walks an agent through, from an untextured AI or procedural mesh to a playable level. Solid arrows are the main chain; dashed arrows are side branches.
+<!-- BEGIN GENERATED: graph -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
 
 ```mermaid
-flowchart TD
-    A["AI or procedural mesh<br/>(GLB/OBJ, untextured)"] -->|"clean: weld, remove degenerates"| B["gltf-transform-pipeline<br/>meshoptimizer"]
-    B --> C["xatlas-uv-unwrap<br/>(skip if UV0 is clean)"]
-    C --> D["multiview-ai-texture-projection<br/>or material-maker"]
-    D --> E["meshoptimizer<br/>gltf-transform-pipeline<br/>(simplify, LOD, KTX2, validate)"]
-    E --> F{"Engine"}
-    F -->|Godot| G["godot-asset-import"]
-    F -->|Unity| H["unity-gltfast-import"]
-    F -->|Custom engine| I["the-forge + meshoptimizer"]
-    G --> J["jolt-physics<br/>(convex hulls for dynamic bodies)"]
-    H --> J
-    I --> J
-    J --> K["recast-navigation<br/>(bake from walkable collision geometry)"]
+flowchart LR
+  subgraph assets_textures["Assets & textures"]
+    n1["multiview-ai-texture-projection"]
+    n2["xatlas-uv-unwrap"]
+    n3["material-maker"]
+  end
+  subgraph mesh_gltf["Mesh & glTF pipeline"]
+    n4["meshoptimizer"]
+    n5["gltf-transform-pipeline"]
+  end
+  subgraph engine_import["Engine import"]
+    n6["godot-asset-import"]
+    n7["unity-gltfast-import"]
+  end
+  subgraph physics_nav["Physics & navigation"]
+    n8["jolt-physics"]
+    n9["recast-navigation"]
+  end
+  subgraph worlds_terrain["Worlds & terrain"]
+    n10["fastnoise2"]
+    n11["terrain3d"]
+    n12["godot-voxel-tools"]
+  end
+  subgraph animation["Animation"]
+    n13["ozz-animation"]
+  end
+  subgraph vfx_audio["VFX & audio"]
+    n14["effekseer"]
+    n15["walzer-adaptive-music"]
+  end
+  subgraph rendering["Rendering"]
+    n16["the-forge"]
+    n17["gaussian-splat-rendering"]
+  end
+  n1 -. instead .- n3
+  n1 --> n4
+  n1 --> n5
+  n1 --> n17
+  n2 --> n1
+  n2 --> n3
+  n3 -. instead .- n10
+  n4 -. instead .- n5
+  n4 --> n5
+  n4 --> n6
+  n4 --> n7
+  n4 --> n16
+  n5 --> n2
+  n5 --> n6
+  n5 --> n7
+  n5 --> n17
+  n5 --> n13
+  n6 -. instead .- n7
+  n6 -. instead .- n11
+  n6 -. instead .- n12
+  n6 --> n14
+  n7 --> n14
+  n8 --> n9
+  n10 --> n11
+  n10 --> n12
+  n11 -. instead .- n12
+  n16 --> n14
+```
+<!-- END GENERATED: graph -->
 
-    D -.->|splat output| S["gaussian-splat-rendering"]
-    I -.->|skinned characters| N["ozz-animation<br/>(custom C++ engines)"]
-    W1["fastnoise2"] -.-> W2["terrain3d / godot-voxel-tools"]
-    W2 -.-> K
-    G -.-> X["effekseer (VFX)<br/>walzer-adaptive-music (music)"]
+## Skills
+
+Artifact names (`mesh.raw`, `glb.validated`, `navmesh`…) are defined in [`graph.yaml`](graph.yaml). Versions, licenses and upstream links are in each skill and in [docs/skill-sets.md](docs/skill-sets.md).
+
+<!-- BEGIN GENERATED: skill-table -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+| Skill | Load it when | Takes | Produces |
+| --- | --- | --- | --- |
+| [game-tech-router](skills/game-tech-router/SKILL.md) | Any game-dev task in this pack's area; load it first | – | – |
+| [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) | Texture an untextured mesh by painting clay views with an image model | `mesh.uv` | `mesh.textured`, `splat` |
+| [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) | Mesh has no usable UVs; need automatic atlases for baking, painting or projection | `mesh.raw`, `mesh.clean` | `mesh.uv` |
+| [material-maker](skills/material-maker/SKILL.md) | Procedural PBR materials from node graphs, 3D painting, batch .ptex export | `mesh.uv` | `material.pbr` |
+| [meshoptimizer](skills/meshoptimizer/SKILL.md) | GPU-friendly mesh optimization, LODs, meshlets, gltfpack compression | `mesh.raw`, `mesh.textured`, `splat` | `glb.optimized` |
+| [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) | Inspect, clean, compress (Meshopt/Draco, KTX2/WebP) or validate glTF from CLI or Node | `mesh.raw`, `mesh.textured`, `glb.optimized` | `mesh.clean`, `glb.validated` |
+| [godot-asset-import](skills/godot-asset-import/SKILL.md) | glTF/GLB into Godot 4 (editor suffixes, headless CI import, runtime GLTFDocument) | `glb.optimized`, `glb.validated` | `scene.engine`, `mesh.collision` |
+| [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md) | glTF/GLB into Unity 6 with glTFast (editor import, runtime load from URL/file/bytes) | `glb.optimized`, `glb.validated` | `scene.engine` |
+| [jolt-physics](skills/jolt-physics/SKILL.md) | Rigid bodies, characters, vehicles, queries via Jolt in a C++ engine or tool | `mesh.collision` | `physics.shapes` |
+| [recast-navigation](skills/recast-navigation/SKILL.md) | Navmesh baking, Detour path queries, tile streaming, crowds in C++ | `mesh.collision`, `physics.shapes` | `navmesh` |
+| [fastnoise2](skills/fastnoise2/SKILL.md) | Fast SIMD noise graphs in bulk (heightmaps, SDF volumes, biome masks) | – | `noise.field` |
+| [terrain3d](skills/terrain3d/SKILL.md) | Large sculptable, paintable heightmap terrain in Godot 4 (Terrain3D GDExtension) | `noise.field` | `terrain.heightmap`, `navmesh` |
+| [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md) | Editable voxel terrain in Godot 4 (dig, build, caves, blocky or smooth LOD worlds) | `noise.field` | `terrain.voxel` |
+| [ozz-animation](skills/ozz-animation/SKILL.md) | Skeletal animation runtime in a custom C++ engine (sample, blend, IK) via gltf2ozz | `glb.validated` | `anim.runtime` |
+| [effekseer](skills/effekseer/SKILL.md) | Designer-authored particle VFX (.efkefc) played in Godot, Unity, Unreal, WebGL or C++ | `scene.engine`, `renderer.app` | `vfx.effect` |
+| [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) | Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C) | – | `music.adaptive` |
+| [the-forge](skills/the-forge/SKILL.md) | Cross-platform low-level renderer (DX12, Vulkan, Metal) for a custom C/C++ engine | `glb.optimized` | `renderer.app` |
+| [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) | Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) in three.js with Spark, plus gltfpack conversion | `splat`, `glb.validated` | `web.scene` |
+<!-- END GENERATED: skill-table -->
+
+## Examples
+
+Ten tasks, each from the user's sentence to the agent's first action to the finished output: the router's decision, the chain and why, commands copied from the skills, the expected output and a verification step. One is a negative example, where the right answer is "no skill, it's built in".
+
+<!-- BEGIN GENERATED: examples -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- [AI-generated GLB into Godot with colliders and a navmesh](examples/01-ai-glb-to-godot.md): `gltf-transform-pipeline` → `multiview-ai-texture-projection` → `xatlas-uv-unwrap` → `gltf-transform-pipeline` → `godot-asset-import`
+- [Unity: load a GLB from a URL at runtime](examples/02-unity-runtime-glb-from-url.md): `gltf-transform-pipeline` → `unity-gltfast-import`
+- [three.js: a captured Gaussian splat next to regular meshes](examples/03-threejs-web-splat.md): `gltf-transform-pipeline` → `gaussian-splat-rendering`
+- [Custom C++ engine: renderer, meshes, physics, navigation and animation](examples/04-custom-cpp-engine-stack.md): `the-forge` → `meshoptimizer` → `jolt-physics` → `recast-navigation` → `gltf-transform-pipeline` → `ozz-animation`
+- [Godot: destructible voxel terrain players can dig](examples/05-godot-voxel-destructible.md): `godot-voxel-tools` → `fastnoise2`
+- [Web game: music that builds up with the action](examples/06-web-adaptive-music.md): `walzer-adaptive-music`
+- [Unity: authored spell VFX with Effekseer](examples/07-unity-effekseer-vfx.md): `effekseer`
+- [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill (engine built-in)
+- [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): `fastnoise2` → `terrain3d`
+- [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): `material-maker`
+<!-- END GENERATED: examples -->
+
+## Checks
+
+```bash
+python3 tools/generate.py           # rewrite generated blocks from graph.yaml
+python3 tools/validate.py           # graph, descriptions, examples, links, eval set, hygiene
+python3 tools/eval_routing.py --help   # routing eval: right first skill from descriptions alone
 ```
 
-Validate glTF at every boundary, match compression to what the importer can read, and keep units and axes consistent. The full handoff rules are in [docs/skill-sets.md](docs/skill-sets.md#handoff-rules).
+The validator and generator need only Python 3 (standard library). CI runs both on every pull request, plus `sh -n` and `shellcheck` on the installer, and an install, re-run and uninstall smoke test on Linux and macOS runners.
 
-## Pick a skill set by project type
-
-Always load [`game-tech-router`](skills/game-tech-router/SKILL.md) first. Then, in order:
-
-**Web / three.js game**
-1. [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md): clean up, KTX2 and Meshopt, validate
-2. [meshoptimizer](skills/meshoptimizer/SKILL.md): simplify, LOD, gltfpack
-3. [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md): splat scenes beside meshes
-4. [jolt-physics](skills/jolt-physics/SKILL.md): physics (WebAssembly via JoltPhysics.js)
-5. [effekseer](skills/effekseer/SKILL.md): VFX (WebGL runtime)
-6. [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md): intensity-driven music
-
-**Godot game**
-1. [godot-asset-import](skills/godot-asset-import/SKILL.md): glTF into Godot, with colliders and navmeshes from node suffixes
-2. [terrain3d](skills/terrain3d/SKILL.md) or [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md): terrain
-3. [fastnoise2](skills/fastnoise2/SKILL.md): noise for heightmaps and voxels
-4. [material-maker](skills/material-maker/SKILL.md): procedural materials
-5. [effekseer](skills/effekseer/SKILL.md): VFX (Godot 4 plugin)
-6. [jolt-physics](skills/jolt-physics/SKILL.md): only for tuning, since Godot 4.4+ bundles it
-
-**Unity game**
-1. [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md): prepare and validate assets
-2. [meshoptimizer](skills/meshoptimizer/SKILL.md): simplify and compress
-3. [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md): import and runtime loading
-4. [material-maker](skills/material-maker/SKILL.md): PBR materials exported for Unity
-5. [effekseer](skills/effekseer/SKILL.md): VFX (Unity plugin)
-
-**Custom C++ engine**
-1. [the-forge](skills/the-forge/SKILL.md): rendering framework
-2. [meshoptimizer](skills/meshoptimizer/SKILL.md): mesh optimization and compression
-3. [jolt-physics](skills/jolt-physics/SKILL.md): physics
-4. [recast-navigation](skills/recast-navigation/SKILL.md): navmesh and crowds
-5. [ozz-animation](skills/ozz-animation/SKILL.md): skeletal animation (`gltf2ozz`)
-6. [fastnoise2](skills/fastnoise2/SKILL.md): procedural noise
-7. [effekseer](skills/effekseer/SKILL.md): VFX (C++ runtime)
-8. [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md): music (native Rust/C engine)
-
-**AI-generated asset pipeline**
-1. [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md): weld and clean the raw mesh
-2. [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md): UVs
-3. [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) or [material-maker](skills/material-maker/SKILL.md): texture
-4. [meshoptimizer](skills/meshoptimizer/SKILL.md) and [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md): optimize and validate
-5. [godot-asset-import](skills/godot-asset-import/SKILL.md) or [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md): engine import
-6. [jolt-physics](skills/jolt-physics/SKILL.md): convex-hull colliders
-7. [recast-navigation](skills/recast-navigation/SKILL.md): navmesh
+**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 48 task prompts, most of them near misses between sibling skills, each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
 
 ## Quality bar
 
-How skills in this pack are written and checked:
-
-- **Checked against upstream.** Versions, flags, API names and numbers were checked against upstream source, release tags and docs in **December 2026**. Each skill states the version it was checked against and links its sources.
-- **Unverified claims are marked.** Anything we could not confirm is marked **unverified** in the skill.
-- **Reconstructed steps are labelled.** Steps that were reconstructed rather than run (for example [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md)) say so at the top.
-- **Same layout everywhere.** Every skill follows the [skill template](docs/SKILL_TEMPLATE.md): when to use and when not to, install, a minimal sample with its source, key APIs, performance tips, pitfalls, verification, sources and related skills.
-- **Upstream wins.** Projects move fast. When a skill and the upstream docs disagree, trust upstream, and please open an issue or PR.
+- **Checked against upstream.** Versions, flags, API names and numbers were checked against upstream source, release tags and docs in December 2026. Each skill states the version it was checked against and links its sources.
+- **Unverified claims are marked.** Anything we could not confirm is marked **unverified** in the skill. Steps that were reconstructed rather than run (for example [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md)) say so at the top.
+- **No invented commands in examples.** CI checks that every code line in `examples/` appears in a `SKILL.md`.
+- **Upstream wins.** When a skill and the upstream docs disagree, trust upstream, and please open an issue or PR.
 - **No secrets or personal details** in any skill.
+
+## Contributing
+
+New skills, fixes for newer upstream versions and corrections are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). The short version:
+
+1. One skill per folder, `skills/<kebab-case-name>/SKILL.md`, from the [skill template](docs/SKILL_TEMPLATE.md). Cite upstream sources.
+2. Write the description for routing: trigger first, real file types, engines and error messages, and a "Not for X (use Y)" clause.
+3. Add the skill to [`graph.yaml`](graph.yaml) with its artifacts and edges, then run `python3 tools/generate.py` and `python3 tools/validate.py`.
+4. Use it in at least one [example](examples/README.md), and add a routing case to `evals/routing.yaml` if it has a near-miss sibling.
 
 ## Licenses
 
 - The skill text and documentation in this repository are released under the [MIT License](LICENSE), © 2026 Tarzelf.
-- **Every upstream library, engine, tool and asset keeps its own license.** This MIT license covers only the skill text and documentation in this repository, and code samples quoted from upstream projects remain under their upstream licenses. The catalog above lists the license of each project as checked in December 2026. Check the upstream repository before you ship, because licenses can change and some projects mix licenses (e.g. The Forge's console support, Walzer's opt-in sound packs, Firewheel's MPL-2.0 dependency).
-- Code samples in the skills are short excerpts or condensations of upstream examples, credited in each skill's Sources section, and remain under their upstream licenses.
+- **Every upstream library, engine, tool and asset keeps its own license.** This MIT license covers only the skill text and documentation here. Code samples quoted from upstream projects stay under their upstream licenses and are credited in each skill's Sources section. Check the upstream repository before you ship, because licenses can change and some projects mix licenses (e.g. The Forge's console support, Walzer's opt-in sound packs, Firewheel's MPL-2.0 dependency).
 - This pack does not redistribute any upstream code, binaries or media.
-
-## Contributing
-
-Contributions are welcome: new skills, fixes against newer upstream versions, and corrections. The short version:
-
-- One skill per folder: `skills/<kebab-case-name>/SKILL.md`, with `name` equal to the folder name and a `description` that starts with "Use when".
-- Follow the [skill template](docs/SKILL_TEMPLATE.md) and cite upstream sources. Mark anything you could not confirm as **unverified**.
-- Check your PR against the checklist in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Roadmap
 
-These are **candidates**, not commitments. Open an issue to vote or to claim one.
-
-- Blender asset prep (GPL: would document the workflow without bundling anything)
-- Unreal Engine glTF and Effekseer import
-- Bevy / Rust game stack
-- Texture compression (KTX2 / Basis Universal toolchain)
-- Audio middleware alternatives (e.g. miniaudio, SoLoud)
-- three.js scene optimization and loaders
-- Behavior trees and AI decision-making libraries
+Candidates, not commitments. Open an issue to vote or to claim one: Blender asset prep (GPL, workflow only), Unreal Engine glTF and Effekseer import, a Bevy/Rust stack, a KTX2/Basis Universal toolchain, miniaudio or SoLoud audio, three.js scene optimization and loaders, behavior trees.
 
 ## Credits
 

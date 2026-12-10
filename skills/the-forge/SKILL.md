@@ -1,6 +1,6 @@
 ---
 name: the-forge
-description: Use when building or porting a custom C/C++ engine that needs a cross-platform low-level rendering framework (DirectX 12, Vulkan, Metal) with resource loading, shader translation (FSL), UI, input, filesystem and ozz-based animation, via The Forge. Read the platform/licensing notes first.
+description: Use when building or porting a custom C/C++ engine on The Forge cross-platform renderer (DirectX 12, Vulkan, Metal, FSL shaders). Read its licensing notes first (GitHub v1.63 vs Codeberg 1.64). Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).
 ---
 
 # The Forge
@@ -149,6 +149,33 @@ The real file fills in the descriptor structs; copy it as your template instead 
 - 01_Transformations: https://github.com/ConfettiFX/The-Forge/blob/master/Examples_3/Unit_Tests/src/01_Transformations/01_Transformations.cpp
 - Releases: https://github.com/ConfettiFX/The-Forge/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Start a DX12 renderer for my own engine" → clone Codeberg 1.64, run PRE_BUILD.bat, build the 01_Transformations unit test.
+- "I need open-source macOS, Android or Steam Deck back-ends" → use the GitHub v1.63 snapshot (Codeberg 1.64 is PC/DX12 only).
+
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-See also: [meshoptimizer](../meshoptimizer/SKILL.md), [ozz-animation](../ozz-animation/SKILL.md), [jolt-physics](../jolt-physics/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [effekseer](../effekseer/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `glb.optimized`: Simplified or compressed glTF/GLB
+
+**Produces:**
+
+- `renderer.app`: Custom-engine renderer app
+
+**Where to go next, and when:**
+
+- **Comes from** [meshoptimizer](../meshoptimizer/SKILL.md): a custom C++ engine on The Forge renders the optimized meshes.
+- **Next** [effekseer](../effekseer/SKILL.md): the custom renderer needs authored VFX via the Effekseer C++ runtime.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

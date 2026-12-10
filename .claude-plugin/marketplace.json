@@ -1,0 +1,14 @@
+{
+  "name": "game-tech-agent-skills",
+  "description": "Game-dev agent skills for Claude Code, Codex and Cursor",
+  "owner": {
+    "name": "Tarzelf"
+  },
+  "plugins": [
+    {
+      "name": "game-tech-skills",
+      "source": "./",
+      "description": "Router plus 17 source-checked game-tech skills"
+    }
+  ]
+}

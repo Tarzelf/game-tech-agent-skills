@@ -1,6 +1,6 @@
 ---
 name: multiview-ai-texture-projection
-description: Use when you need to texture an existing 3D mesh (or make animated texture frames like blinks) by painting clay renders from many camera angles with an image model such as Nano Banana 3 and projecting the painted views back onto the mesh.
+description: Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
 ---
 
 # Multi-view AI texture projection ("clay views → image model → photogrammetry-style projection")
@@ -110,6 +110,37 @@ Don't use it to create or fix geometry. The author: "the nano banana part doesn'
 - Ink Studio (author's renderer, MIT): https://github.com/siliconjungle/shapeshift-labs-ink-studio
 - Blender projection painting: https://www.versluis.com/2021/10/blender-projection-painting/
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Texture this AI-generated creature GLB in the style of my concept art" → render clay views, paint each with the image model, check alignment, project into UV space.
+- "Make a 3-frame blink for the character's eyes" → Procedure B (animated texture) on a crop of the finished texture.
+
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Alternative: [material-maker](../material-maker/SKILL.md). Next: [meshoptimizer](../meshoptimizer/SKILL.md), [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md). See also: [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md) for splat output.
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.uv`: Mesh with a clean, non-overlapping UV0
+
+**Produces:**
+
+- `mesh.textured`: Textured GLB with a baked UV texture
+- `splat`: Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG
+
+**Where to go next, and when:**
+
+- **Requires** [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md): the mesh has no UV layout; a mesh texture output needs UVs first.
+- **Next** [meshoptimizer](../meshoptimizer/SKILL.md): the textured GLB is ready and needs simplification, LODs or gltfpack.
+- **Next** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): the textured GLB needs texture resizing, KTX2/WebP or validation.
+- **Next** [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md): you chose splat output and show it on the web with three.js.
+- **Instead** [material-maker](../material-maker/SKILL.md): you want tileable procedural PBR instead of a unique painted texture.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

@@ -1,6 +1,6 @@
 ---
 name: unity-gltfast-import
-description: Use when a Unity 6 project needs to import glTF/GLB assets in the Editor or load them at runtime (from URL, file or bytes) with Unity glTFast, including Draco, KTX2/Basis and Meshopt decompression and shader-variant setup for builds.
+description: Use when a Unity 6 project imports glTF/GLB or loads it at runtime from URL or bytes with glTFast, incl. Draco, KTX2 and Meshopt packages, pink materials in builds or "Multiple scripted importers" errors. Not for Godot (use godot-asset-import) or working FBX pipelines.
 ---
 
 # Unity glTFast: glTF import and runtime loading for Unity
@@ -98,6 +98,36 @@ Lifecycle: create `GltfImport` → `Load(...)` / `LoadFile` / `LoadStream` / `Lo
 - Runtime loading source doc: https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/ImportRuntime.md
 - Project setup (shader variants): https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/ProjectSetup.md
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Load user GLBs from a URL at runtime in Unity 6" → GltfImport.Load, then InstantiateMainSceneAsync; check the logger, not just the bool.
+- "Runtime-loaded models render pink in the player build" → save a ShaderVariantCollection and add it to Preloaded Shaders.
+
+Worked examples: [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). See also: [material-maker](../material-maker/SKILL.md), [effekseer](../effekseer/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `glb.optimized`: Simplified or compressed glTF/GLB
+- `glb.validated`: glTF/GLB that passes the Khronos validator
+
+**Produces:**
+
+- `scene.engine`: Model imported into a Godot or Unity scene
+
+**Where to go next, and when:**
+
+- **Comes from** [meshoptimizer](../meshoptimizer/SKILL.md): target is Unity; install glTFast's Meshopt and KTX packages for compressed files.
+- **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): the GLB validates and goes into Unity.
+- **Next** [effekseer](../effekseer/SKILL.md): the imported scene needs authored VFX through the Effekseer Unity plugin.
+- **Instead** [godot-asset-import](../godot-asset-import/SKILL.md): the project is Godot, not Unity.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

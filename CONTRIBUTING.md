@@ -12,35 +12,47 @@ Open an issue first for a new skill, so two people don't write the same one.
 
 ## Adding a skill
 
-1. Create `skills/<kebab-case-name>/SKILL.md` using the [skill template](docs/SKILL_TEMPLATE.md). The folder name must equal the `name:` field.
-2. Write the `description` so it starts with "Use when" and says when the agent should load the skill.
+1. Create `skills/<kebab-case-name>/SKILL.md` from the [skill template](docs/SKILL_TEMPLATE.md). The folder name must equal the `name:` field.
+2. Write the `description` for routing, because agents pick a skill from it alone:
+   - open with the trigger ("Use when …");
+   - name the real file types, engines and error messages an agent will see;
+   - end with a "Not for X (use Y)" clause naming the nearest sibling skill or "the engine built-in";
+   - keep it a plain YAML value: no `: ` or ` #`, and **300 characters at most** (CI fails above that), with one "Not for X (use Y)" line.
 3. Check every version, flag, API name, license and number against upstream source, a release tag or the docs. Link the source. Mark what you could not confirm as **unverified**, and label reconstructed steps as reconstructed.
-4. Run the install and sample yourself where you can, and say in the skill what you ran.
-5. Add the skill to the catalog and project-type lists in [README.md](README.md), to its set in [docs/skill-sets.md](docs/skill-sets.md), and to the "Related skills" line of its neighbours. Update the skill count badge.
-6. Keep the license rule: this repo's MIT license covers skill text only. Record the upstream license in the skill and the catalog.
+4. Add the skill to [`graph.yaml`](graph.yaml): its stage, engines, `inputs` and `outputs` artifacts, a short `trigger`, two `calls` (prompt → action), and typed `edges`, each with a `when` of 120 characters or fewer:
+   - `next` / `requires`: an artifact one skill outputs must be an input of the other;
+   - `alternative` / `conflicts`: add the edge on both skills;
+   - `engine-builtin`: target `engine:godot`, `engine:unity` or `engine:unreal` when the engine already covers it.
+   Also add a `next` edge from `game-tech-router`.
+5. Use the skill in at least one [example](examples/README.md). Copy commands from the skill: CI checks that every code line in an example appears in a `SKILL.md`.
+6. If the skill has a near-miss sibling, add a case to [`evals/routing.yaml`](evals/routing.yaml).
+7. Run the generator and the validator, and commit what the generator wrote:
+
+   ```bash
+   python3 tools/generate.py
+   python3 tools/validate.py
+   ```
+
+8. Keep the license rule: this repo's MIT license covers skill text only. Record the upstream license in the skill.
 
 ## PR checklist
 
-- [ ] Folder name equals `name:`, and `description` starts with "Use when"
-- [ ] Follows the [skill template](docs/SKILL_TEMPLATE.md), ending with a "Related skills" section
+- [ ] `python3 tools/validate.py` passes (it also runs the generator check)
+- [ ] Description opens with the trigger and has a "Not for X (use Y)" clause
 - [ ] Versions and APIs checked against upstream, with sources linked; unverified claims marked
 - [ ] Upstream license recorded; no upstream code, binaries or media copied in (short cited excerpts only)
-- [ ] No secrets, API keys or personal details
-- [ ] Every relative link resolves and external links return 200
-- [ ] No unfinished placeholder markers (the lint below finds them)
-- [ ] README catalog row, skill-set entry and badge count updated, and the row matches the skill's own facts table
-- [ ] Mermaid diagram (if edited) renders
+- [ ] No secrets, API keys, private paths or personal details; example calls use placeholders such as `<YOUR_API_KEY>`
+- [ ] External links return 200
+- [ ] If you changed relations: `graph.yaml` edited, not the generated blocks
 
-## Quick lint before you open a PR
+## Routing eval (by hand, before a release)
 
 ```bash
-# frontmatter: name matches folder, description starts with "Use when"
-for d in skills/*/; do n=$(basename "$d"); grep -q "^name: $n$" "$d/SKILL.md" || echo "name mismatch: $n"; grep -q '^description: Use ' "$d/SKILL.md" || echo "description should start with 'Use when': $n"; done
-# placeholders
-grep -rnE 'TOD[O]|FIXM[E]' --include='*.md' . || true
-# diagram
-npx -p @mermaid-js/mermaid-cli mmdc -i diagram.mmd -o /tmp/diagram.svg   # after copying the mermaid block into diagram.mmd
+python3 tools/eval_routing.py --ref origin/main --cmd "claude -p" --out /tmp/baseline.json
+python3 tools/eval_routing.py --ref HEAD --cmd "claude -p" --out /tmp/candidate.json
 ```
+
+Any CLI that reads a prompt on stdin and prints a reply works as `--cmd`. The script runs it in an empty temporary folder so the model can't read the expected answers. Report both scores in the PR.
 
 ## Style
 

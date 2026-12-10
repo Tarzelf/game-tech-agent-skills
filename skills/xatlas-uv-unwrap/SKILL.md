@@ -1,6 +1,6 @@
 ---
 name: xatlas-uv-unwrap
-description: Use when a mesh (often AI-generated or procedural) has no usable UVs and you need automatic unique UV atlases for lightmap baking, texture painting or texture projection, via xatlas in C++, Python (xatlas pip package) or glTF Transform's unwrap command.
+description: Use when a GLB/OBJ mesh has no UVs or overlapping, broken UVs and needs unique atlases for baking, painting or projection, via xatlas (C++, Python) or gltf-transform unwrap. Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.
 ---
 
 # xatlas: automatic UV atlas generation
@@ -121,6 +121,37 @@ xatlas.export("output.obj", mesh.vertices[vmapping], indices, uvs)
 - Python bindings: https://github.com/mworchel/xatlas-python
 - WASM bindings: https://github.com/toji/watlas
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "This Meshy export has garbage UVs and I need to bake a texture" → weld first, then xatlas (C++, the xatlas pip package, or gltf-transform unwrap).
+- "Pack these five UV'd props into one atlas" → AddUvMesh for each mesh, then PackCharts.
+
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (weld and clean). Next: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [material-maker](../material-maker/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.raw`: Untextured or uncleaned GLB/OBJ mesh, often AI-generated
+- `mesh.clean`: Welded mesh with degenerates removed
+
+**Produces:**
+
+- `mesh.uv`: Mesh with a clean, non-overlapping UV0
+
+**Where to go next, and when:**
+
+- **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): after welding the mesh still lacks usable UVs (or run gltf-transform unwrap).
+- **Next** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): you want a unique painted texture projected into the new UVs.
+- **Next** [material-maker](../material-maker/SKILL.md): you want to paint PBR channels onto the unwrapped mesh.
+- **Built into Godot:** only lightmap UVs needed; Godot generates UV2 at import (it uses xatlas).
+- **Built into Unity:** only lightmap UVs needed; use Unity's "Generate Lightmap UVs".
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

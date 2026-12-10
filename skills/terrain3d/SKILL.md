@@ -1,6 +1,6 @@
 ---
 name: terrain3d
-description: Use when a Godot 4 project needs large editable heightmap terrain (sculpting, texture painting, heightmap import, foliage instancing, collision, navmesh baking) via the Terrain3D GDExtension.
+description: Use when a Godot 4 project needs large sculptable heightmap terrain (World Machine or Gaea import, texture painting, foliage) via Terrain3D, or sees "Unable to load addon script". Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).
 ---
 
 # Terrain3D (Godot 4)
@@ -165,6 +165,35 @@ Open `addons/terrain_3d/tools/importer.tscn` and use the Inspector as the import
 - Demo code: https://github.com/TokisanGames/Terrain3D/blob/main/project/demo/src/CodeGenerated.gd
 - Releases: https://github.com/TokisanGames/Terrain3D/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Import a World Machine heightmap into my Godot open world" → install the binary release, add a Terrain3D node, import the heightmap.
+- "Godot says: Unable to load addon script from path" → you installed the source zip; install the binary release into res://addons/terrain_3d/.
+
+Worked examples: [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [fastnoise2](../fastnoise2/SKILL.md). See also: [godot-voxel-tools](../godot-voxel-tools/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `noise.field`: Noise output such as a heightmap, SDF volume or mask
+
+**Produces:**
+
+- `terrain.heightmap`: Heightmap terrain with collision and navmesh
+- `navmesh`: Navigation mesh plus path queries
+
+**Where to go next, and when:**
+
+- **Comes from** [fastnoise2](../fastnoise2/SKILL.md): the noise becomes a heightmap you import into Terrain3D.
+- **Instead** [godot-voxel-tools](../godot-voxel-tools/SKILL.md): you need caves, overhangs, or ground players can dig or destroy.
+- **Instead** [godot-asset-import](../godot-asset-import/SKILL.md): the level is small and hand-modelled; a mesh with a trimesh collider is simpler.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->
