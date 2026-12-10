@@ -75,3 +75,7 @@ Side branches:
 
 - Godot Jolt: https://docs.godotengine.org/en/stable/tutorials/physics/using_jolt_physics.html
 - glTF 2.0 spec (units, axes): https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
+
+## Related skills
+
+Every skill in this pack is reachable from here; see the [skill sets index](../../docs/skill-sets.md). Typical first steps: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md), [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md), [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md).

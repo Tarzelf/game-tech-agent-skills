@@ -138,3 +138,7 @@ Always generate from the **root** node (here `warp`), and set every source befor
 - Compiling: https://github.com/Auburn/FastNoise2/wiki/Compiling-FastNoise2
 - FAQ: https://github.com/Auburn/FastNoise2/wiki/FAQ
 - Releases: https://github.com/Auburn/FastNoise2/releases
+
+## Related skills
+
+Next: [terrain3d](../terrain3d/SKILL.md), [godot-voxel-tools](../godot-voxel-tools/SKILL.md). See also: [material-maker](../material-maker/SKILL.md).

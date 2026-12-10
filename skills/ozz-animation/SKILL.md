@@ -180,3 +180,7 @@ Use one `SamplingJob::Context` per sampled animation.
 - Blend sample: https://github.com/guillaumeblanc/ozz-animation/blob/master/samples/blend/sample_blend.cc
 - Load howto: https://github.com/guillaumeblanc/ozz-animation/blob/master/howtos/load_from_file.cc
 - Changelog: https://github.com/guillaumeblanc/ozz-animation/blob/master/CHANGES.md
+
+## Related skills
+
+Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). See also: [the-forge](../the-forge/SKILL.md), [jolt-physics](../jolt-physics/SKILL.md).

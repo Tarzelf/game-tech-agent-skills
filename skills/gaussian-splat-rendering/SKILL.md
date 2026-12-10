@@ -110,3 +110,7 @@ Input must be `.ply` (ASCII or binary) in COLMAP (RDF) coordinates with sRGB sph
 - gltfpack splat support: https://github.com/zeux/meshoptimizer/blob/master/gltf/README.md
 - KHR_gaussian_splatting: https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_gaussian_splatting/README.md
 - GaussianSplats3D (older): https://github.com/mkkellogg/GaussianSplats3D
+
+## Related skills
+
+Before: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md).

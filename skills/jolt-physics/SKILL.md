@@ -217,3 +217,7 @@ Copy the three layer filter classes and the optional `TraceImpl` / `AssertFailed
 - CMake FetchContent example: https://github.com/jrouwe/JoltPhysicsHelloWorld
 - Release notes: https://github.com/jrouwe/JoltPhysics/blob/master/Docs/ReleaseNotes.md
 - Samples source: https://github.com/jrouwe/JoltPhysics/tree/master/Samples/Tests
+
+## Related skills
+
+Before: [godot-asset-import](../godot-asset-import/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). Next: [recast-navigation](../recast-navigation/SKILL.md). See also: [ozz-animation](../ozz-animation/SKILL.md), [the-forge](../the-forge/SKILL.md).

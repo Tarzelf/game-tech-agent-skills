@@ -125,3 +125,7 @@ CLI form: `gltf_validator [-o] [-r] <input>` writes `<asset>.report.json` and ex
 - glTF-Validator: https://github.com/KhronosGroup/glTF-Validator
 - gltf-validator npm: https://www.npmjs.com/package/gltf-validator
 - KTX-Software: https://github.com/KhronosGroup/KTX-Software
+
+## Related skills
+
+Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Next: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).

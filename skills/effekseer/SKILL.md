@@ -172,3 +172,7 @@ Flags are read from source; this CLI isn't documented in the README, so treat it
 - Godot 4 plugin: https://github.com/effekseer/EffekseerForGodot4
 - Godot 4 help: https://effekseer.github.io/Help_Godot/v4/en/how-to-use.html and https://effekseer.github.io/Help_Godot/v4/en/api-reference.html
 - Releases: https://github.com/effekseer/Effekseer/releases
+
+## Related skills
+
+Before: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md). See also: [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md), [the-forge](../the-forge/SKILL.md).

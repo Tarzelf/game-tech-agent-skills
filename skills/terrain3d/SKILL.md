@@ -164,3 +164,7 @@ Open `addons/terrain_3d/tools/importer.tscn` and use the Inspector as the import
 - Troubleshooting: https://terrain3d.readthedocs.io/en/stable/docs/troubleshooting.html
 - Demo code: https://github.com/TokisanGames/Terrain3D/blob/main/project/demo/src/CodeGenerated.gd
 - Releases: https://github.com/TokisanGames/Terrain3D/releases
+
+## Related skills
+
+Before: [fastnoise2](../fastnoise2/SKILL.md). See also: [godot-voxel-tools](../godot-voxel-tools/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md).

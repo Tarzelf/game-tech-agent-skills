@@ -148,3 +148,7 @@ Assign it with `terrain.generator = preload("my_generator.gd").new()`. Node-base
 - Performance: https://voxel-tools.readthedocs.io/en/latest/performance/
 - Demos: https://github.com/Zylann/voxelgame
 - Releases: https://github.com/Zylann/godot_voxel/releases
+
+## Related skills
+
+Before: [fastnoise2](../fastnoise2/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md).

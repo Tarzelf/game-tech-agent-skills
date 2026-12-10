@@ -148,3 +148,7 @@ The real file fills in the descriptor structs; copy it as your template instead 
 - FSL guide: https://github.com/ConfettiFX/The-Forge/wiki/FSL-Programming-Guide
 - 01_Transformations: https://github.com/ConfettiFX/The-Forge/blob/master/Examples_3/Unit_Tests/src/01_Transformations/01_Transformations.cpp
 - Releases: https://github.com/ConfettiFX/The-Forge/releases
+
+## Related skills
+
+See also: [meshoptimizer](../meshoptimizer/SKILL.md), [ozz-animation](../ozz-animation/SKILL.md), [jolt-physics](../jolt-physics/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md), [effekseer](../effekseer/SKILL.md).

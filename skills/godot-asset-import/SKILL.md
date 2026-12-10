@@ -102,3 +102,7 @@ Always confirm on your version with `print(GLTFDocument.get_supported_gltf_exten
 - Runtime loading: https://docs.godotengine.org/en/stable/tutorials/io/runtime_file_loading_and_saving.html
 - GLTFDocument (4.7.2 source): https://github.com/godotengine/godot/blob/4.7.2-stable/modules/gltf/gltf_document.cpp
 - GLTFDocument class docs: https://docs.godotengine.org/en/stable/classes/class_gltfdocument.html
+
+## Related skills
+
+Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). Next: [jolt-physics](../jolt-physics/SKILL.md), [recast-navigation](../recast-navigation/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [effekseer](../effekseer/SKILL.md).

@@ -97,3 +97,7 @@ Lifecycle: create `GltfImport` → `Load(...)` / `LoadFile` / `LoadStream` / `Lo
 - Docs: https://docs.unity3d.com/Packages/com.unity.cloud.gltfast@latest/
 - Runtime loading source doc: https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/ImportRuntime.md
 - Project setup (shader variants): https://github.com/Unity-Technologies/com.unity.cloud.gltfast/blob/main/Packages/com.unity.cloud.gltfast/Documentation~/ProjectSetup.md
+
+## Related skills
+
+Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). See also: [material-maker](../material-maker/SKILL.md), [effekseer](../effekseer/SKILL.md).

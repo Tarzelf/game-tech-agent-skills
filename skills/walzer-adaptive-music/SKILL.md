@@ -156,3 +156,7 @@ From Walzer's [`docs/LICENSING.md`](https://github.com/DominikScholz/walzer/blob
 - Licensing: https://github.com/DominikScholz/walzer/blob/main/docs/LICENSING.md
 - Changelog: https://github.com/DominikScholz/walzer/blob/main/CHANGELOG.md
 - npm: https://www.npmjs.com/package/walzerjs
+
+## Related skills
+
+See also: [effekseer](../effekseer/SKILL.md), [the-forge](../the-forge/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).

@@ -109,3 +109,7 @@ Don't use it to create or fix geometry. The author: "the nano banana part doesn'
 - Multi-view back-projection math: https://arxiv.org/html/2311.12891 · https://doi.org/10.1109/tvcg.2026.3673926
 - Ink Studio (author's renderer, MIT): https://github.com/siliconjungle/shapeshift-labs-ink-studio
 - Blender projection painting: https://www.versluis.com/2021/10/blender-projection-painting/
+
+## Related skills
+
+Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Alternative: [material-maker](../material-maker/SKILL.md). Next: [meshoptimizer](../meshoptimizer/SKILL.md), [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md). See also: [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md) for splat output.

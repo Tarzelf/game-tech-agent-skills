@@ -118,3 +118,7 @@ $MeshInstance3D.material_override = mat
 - Export doc: https://github.com/RodZill4/material-maker/blob/master/material_maker/doc/export.rst
 - Argument parser: https://github.com/RodZill4/material-maker/blob/master/parse_args.gd
 - Releases: https://github.com/RodZill4/material-maker/releases
+
+## Related skills
+
+Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Alternative: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md). Next: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md).

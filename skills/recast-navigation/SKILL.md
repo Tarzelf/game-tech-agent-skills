@@ -196,3 +196,7 @@ Check every `dtStatus` with `dtStatusFailed()` / `dtStatusSucceed()`.
 - Solo mesh sample: https://github.com/recastnavigation/recastnavigation/blob/main/RecastDemo/Source/Sample_SoloMesh.cpp
 - Detour query header: https://github.com/recastnavigation/recastnavigation/blob/main/Detour/Include/DetourNavMeshQuery.h
 - Docs site: https://recastnav.com
+
+## Related skills
+
+Before: [jolt-physics](../jolt-physics/SKILL.md), [godot-asset-import](../godot-asset-import/SKILL.md). See also: [terrain3d](../terrain3d/SKILL.md), [godot-voxel-tools](../godot-voxel-tools/SKILL.md), [the-forge](../the-forge/SKILL.md).

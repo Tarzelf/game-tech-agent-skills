@@ -148,3 +148,7 @@ Other steps from the README: quantization (`meshopt_quantizeSnorm`, `meshopt_qua
 - Header (API): https://github.com/zeux/meshoptimizer/blob/master/src/meshoptimizer.h
 - Releases: https://github.com/zeux/meshoptimizer/releases
 - EXT_meshopt_compression: https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md
+
+## Related skills
+
+Before: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [material-maker](../material-maker/SKILL.md). Next: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md), [the-forge](../the-forge/SKILL.md). See also: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).

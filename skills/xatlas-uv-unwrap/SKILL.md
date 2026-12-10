@@ -120,3 +120,7 @@ xatlas.export("output.obj", mesh.vertices[vmapping], indices, uvs)
 - Example: https://github.com/jpcy/xatlas/blob/master/source/examples/example.cpp
 - Python bindings: https://github.com/mworchel/xatlas-python
 - WASM bindings: https://github.com/toji/watlas
+
+## Related skills
+
+Before: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (weld and clean). Next: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [material-maker](../material-maker/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md).
