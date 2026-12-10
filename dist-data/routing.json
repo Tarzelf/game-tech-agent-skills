@@ -550,6 +550,361 @@
       "web"
      ]
     }
+   ],
+   "next_handoffs": [
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "meshoptimizer",
+     "artifacts": [
+      "mesh.textured",
+      "splat"
+     ],
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+    },
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "gltf-transform-pipeline",
+     "artifacts": [
+      "mesh.textured"
+     ],
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+    },
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "gaussian-splat-rendering",
+     "artifacts": [
+      "splat"
+     ],
+     "when": "you chose splat output and show it on the web with three.js"
+    },
+    {
+     "from": "xatlas-uv-unwrap",
+     "to": "multiview-ai-texture-projection",
+     "artifacts": [
+      "mesh.uv"
+     ],
+     "when": "you want a unique painted texture projected into the new UVs"
+    },
+    {
+     "from": "xatlas-uv-unwrap",
+     "to": "material-maker",
+     "artifacts": [
+      "mesh.uv"
+     ],
+     "when": "you want to paint PBR channels onto the unwrapped mesh"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "gltf-transform-pipeline",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "validate the gltfpack output before any engine import"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "godot-asset-import",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "unity-gltfast-import",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "the-forge",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "xatlas-uv-unwrap",
+     "artifacts": [
+      "mesh.clean"
+     ],
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "godot-asset-import",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "the GLB validates; for Godot use optimize --compress false"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "unity-gltfast-import",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "the GLB validates and goes into Unity"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "gaussian-splat-rendering",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "validated meshes share a three.js scene with splats"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "ozz-animation",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+    },
+    {
+     "from": "godot-asset-import",
+     "to": "effekseer",
+     "artifacts": [
+      "scene.engine"
+     ],
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+    },
+    {
+     "from": "unity-gltfast-import",
+     "to": "effekseer",
+     "artifacts": [
+      "scene.engine"
+     ],
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+    },
+    {
+     "from": "jolt-physics",
+     "to": "recast-navigation",
+     "artifacts": [
+      "physics.shapes"
+     ],
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+    },
+    {
+     "from": "fastnoise2",
+     "to": "terrain3d",
+     "artifacts": [
+      "noise.field"
+     ],
+     "when": "the noise becomes a heightmap you import into Terrain3D"
+    },
+    {
+     "from": "fastnoise2",
+     "to": "godot-voxel-tools",
+     "artifacts": [
+      "noise.field"
+     ],
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+    },
+    {
+     "from": "the-forge",
+     "to": "effekseer",
+     "artifacts": [
+      "renderer.app"
+     ],
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    }
+   ],
+   "artifact_stages": {
+    "nodes": [
+     "anim.runtime",
+     "glb.optimized",
+     "glb.validated",
+     "material.pbr",
+     "mesh.clean",
+     "mesh.collision",
+     "mesh.textured",
+     "mesh.uv",
+     "navmesh",
+     "noise.field",
+     "physics.shapes",
+     "renderer.app",
+     "scene.engine",
+     "splat",
+     "terrain.heightmap",
+     "terrain.voxel",
+     "vfx.effect",
+     "web.scene"
+    ],
+    "edges": [
+     {
+      "from": "mesh.textured",
+      "to": "glb.optimized",
+      "via": "meshoptimizer",
+      "from_skill": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "splat",
+      "to": "glb.optimized",
+      "via": "meshoptimizer",
+      "from_skill": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "mesh.textured",
+      "to": "mesh.clean",
+      "via": "gltf-transform-pipeline",
+      "from_skill": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "mesh.textured",
+      "to": "glb.validated",
+      "via": "gltf-transform-pipeline",
+      "from_skill": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "splat",
+      "to": "web.scene",
+      "via": "gaussian-splat-rendering",
+      "from_skill": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "mesh.textured",
+      "via": "multiview-ai-texture-projection",
+      "from_skill": "xatlas-uv-unwrap"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "splat",
+      "via": "multiview-ai-texture-projection",
+      "from_skill": "xatlas-uv-unwrap"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "material.pbr",
+      "via": "material-maker",
+      "from_skill": "xatlas-uv-unwrap"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "mesh.clean",
+      "via": "gltf-transform-pipeline",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "glb.validated",
+      "via": "gltf-transform-pipeline",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "scene.engine",
+      "via": "godot-asset-import",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "mesh.collision",
+      "via": "godot-asset-import",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "scene.engine",
+      "via": "unity-gltfast-import",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "renderer.app",
+      "via": "the-forge",
+      "from_skill": "meshoptimizer"
+     },
+     {
+      "from": "mesh.clean",
+      "to": "mesh.uv",
+      "via": "xatlas-uv-unwrap",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "glb.validated",
+      "to": "scene.engine",
+      "via": "godot-asset-import",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "glb.validated",
+      "to": "mesh.collision",
+      "via": "godot-asset-import",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "glb.validated",
+      "to": "scene.engine",
+      "via": "unity-gltfast-import",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "glb.validated",
+      "to": "web.scene",
+      "via": "gaussian-splat-rendering",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "glb.validated",
+      "to": "anim.runtime",
+      "via": "ozz-animation",
+      "from_skill": "gltf-transform-pipeline"
+     },
+     {
+      "from": "scene.engine",
+      "to": "vfx.effect",
+      "via": "effekseer",
+      "from_skill": "godot-asset-import"
+     },
+     {
+      "from": "scene.engine",
+      "to": "vfx.effect",
+      "via": "effekseer",
+      "from_skill": "unity-gltfast-import"
+     },
+     {
+      "from": "physics.shapes",
+      "to": "navmesh",
+      "via": "recast-navigation",
+      "from_skill": "jolt-physics"
+     },
+     {
+      "from": "noise.field",
+      "to": "terrain.heightmap",
+      "via": "terrain3d",
+      "from_skill": "fastnoise2"
+     },
+     {
+      "from": "noise.field",
+      "to": "navmesh",
+      "via": "terrain3d",
+      "from_skill": "fastnoise2"
+     },
+     {
+      "from": "noise.field",
+      "to": "terrain.voxel",
+      "via": "godot-voxel-tools",
+      "from_skill": "fastnoise2"
+     },
+     {
+      "from": "renderer.app",
+      "to": "vfx.effect",
+      "via": "effekseer",
+      "from_skill": "the-forge"
+     }
+    ],
+    "rule": "Nodes are artifact stages. An edge means a next edge hands over the 'from' artifact and the receiving skill produces the 'to' artifact. Self-loops (same artifact) are left out. This graph must be a DAG."
+   },
+   "artifact_stage_cycles": [
+    "glb.optimized -> mesh.clean -> mesh.uv -> mesh.textured -> glb.optimized",
+    "glb.optimized -> mesh.clean -> mesh.uv -> mesh.textured -> mesh.clean",
+    "glb.optimized -> mesh.clean -> mesh.uv -> splat -> glb.optimized"
    ]
   }
  },

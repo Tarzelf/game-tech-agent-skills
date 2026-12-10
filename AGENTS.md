@@ -16,6 +16,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 8. **Verify outputs** with the skill's verify step at every boundary (for glTF, `gltf-transform validate` after each tool that writes it).
 9. **On failure,** use the skill's pitfalls section first, then its `alternative` edge. Report what failed and what you tried.
 10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks unverified or reconstructed stays marked in your answer.
+12. **Don't loop on the same artifact.** Every `next` edge names the artifact it hands over. The skills may loop (a textured mesh can go back to cleanup), but the artifact must move forward through the stage order raw mesh → clean mesh → unwrapped mesh → textured mesh → optimized GLB. If the next skill would give you an artifact you already had at the same stage, stop and report instead of chaining again.
 11. **Cite the skill** by name and path for each step you take.
 
 ## Router steps

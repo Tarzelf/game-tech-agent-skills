@@ -175,6 +175,10 @@ def agents_md(graph, exs):
          "and what you tried.",
          "10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks "
          "unverified or reconstructed stays marked in your answer.",
+         "12. **Don't loop on the same artifact.** Every `next` edge names the artifact it hands over. The skills "
+         "may loop (a textured mesh can go back to cleanup), but the artifact must move forward through the stage "
+         "order raw mesh → clean mesh → unwrapped mesh → textured mesh → optimized GLB. If the next skill would "
+         "give you an artifact you already had at the same stage, stop and report instead of chaining again.",
          "11. **Cite the skill** by name and path for each step you take.", "",
          "## Router steps", ""]
     for i, st in enumerate(graph["router_steps"]):
@@ -290,6 +294,9 @@ def statechart(graph):
             cards.append({"state": s["id"], "outcome": s["outcome"], "card": OUTCOME_CARDS[s["outcome"]]})
     sc["outcome_cards"] = cards
     sc["noskill_cases"] = noskill_cases(graph)
+    sc["next_handoffs"] = next_handoffs(graph)
+    sc["artifact_stages"] = stage_export(graph)
+    sc["artifact_stage_cycles"] = [" -> ".join(c) for c in stage_cycles(graph)]
     return sc
 
 
@@ -681,3 +688,67 @@ def skills_json(graph):
     data = {"schema_version": SCHEMA_VERSION, "generated_by": "tools/generate.py from graph.yaml and skills/*/SKILL.md",
             "stages": graph["stages"], "engines": graph["engines"], "skills": skills}
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+
+
+# ---------------------------------------------------------------- next-edge artifacts and stage DAG (AC-GT30)
+
+def artifact_list(value):
+    if value is None:
+        return []
+    return list(value) if isinstance(value, list) else [value]
+
+
+def next_handoffs(graph):
+    """Skill-to-skill next edges with the artifact(s) they hand over."""
+    out = []
+    for s in graph["skills"]:
+        if s["name"] == gtas.ROUTER:
+            continue
+        for e in s["edges"] or []:
+            if e["type"] == "next" and e["target"] != gtas.ROUTER:
+                out.append({"from": s["name"], "to": e["target"],
+                            "artifacts": artifact_list(e.get("artifact")), "when": e["when"]})
+    return out
+
+
+def stage_graph(graph):
+    """Nodes are artifact stages. Each skill-to-skill next edge joins the artifact it hands over to
+    each artifact the receiving skill produces, but only when that is a different artifact."""
+    by = index_skills(graph)
+    nodes, edges = set(), []
+    for h in next_handoffs(graph):
+        for a in h["artifacts"]:
+            nodes.add(a)
+            for o in by[h["to"]]["outputs"]:
+                if o != a:
+                    nodes.add(o)
+                    e = {"from": a, "to": o, "via": h["to"], "from_skill": h["from"]}
+                    if e not in edges:
+                        edges.append(e)
+    return sorted(nodes), edges
+
+
+def stage_cycles(graph):
+    nodes, edges = stage_graph(graph)
+    adj = collections_defaultdict(list)
+    for e in edges:
+        adj[e["from"]].append(e["to"])
+    color, found = {}, []
+    def dfs(u, path):
+        color[u] = 1
+        for v in adj[u]:
+            if color.get(v) == 1:
+                found.append(path + [u, v])
+            elif not color.get(v):
+                dfs(v, path + [u])
+        color[u] = 2
+    for n in list(nodes) + list(adj):
+        if not color.get(n):
+            dfs(n, [])
+    return found
+
+
+def stage_export(graph):
+    nodes, edges = stage_graph(graph)
+    return {"nodes": nodes, "edges": edges,
+            "rule": "Nodes are artifact stages. An edge means a next edge hands over the 'from' artifact and the receiving skill produces the 'to' artifact. Self-loops (same artifact) are left out. This graph must be a DAG."}

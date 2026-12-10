@@ -545,8 +545,14 @@ def _routing_docs():
     # GT30: statechart structure, and every eval prompt reaches exactly one outcome.
     for msg in export.statechart_check(graph):
         fail("AC-GT30", msg)
-    # Graph-level cycles in next edges are NOT failed: the pipeline graph has one by design
-    # (gltf-transform -> xatlas when a welded mesh still lacks UVs). Per-request chains are checked.
+    # GT30: every skill-to-skill next edge declares the artifact it hands over, and the artifact-stage
+    # graph built from those handoffs must be a DAG.
+    for h in export.next_handoffs(graph):
+        if not h["artifacts"]:
+            fail("AC-GT30", f"next edge {h['from']} -> {h['to']} declares no artifact")
+    for c in export.stage_cycles(graph):
+        fail("AC-GT30", "artifact-stage graph has a cycle: " + " -> ".join(c))
+    # Per-request chains are also checked.
     for c in cases.values():
         chain = c.get("chain") or []
         if len(chain) != len(set(chain)):
