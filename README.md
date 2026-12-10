@@ -96,6 +96,8 @@ Plugin skills are namespaced, for example `/game-tech-skills:game-tech-router`.
 
 ## How it works
 
+**For agents:** [AGENTS.md](AGENTS.md) is the usage protocol: load the router, check built-ins, match trigger and artifact, follow the chain, verify, and stop when no skill fits. [llms.txt](llms.txt) indexes the repo, and [`dist-data/routing.json`](dist-data/routing.json) has the whole graph plus the eval results as JSON ([schema](dist-data/README.md)).
+
 An agent reads only each skill's `name` and `description` up front, so every description here opens with the trigger, names the real file types, engines and error messages, and says **"Not for X (use Y)"** for the nearest sibling. When a task matches, the agent loads the full `SKILL.md`: install, a minimal sample, key APIs, pitfalls, verification, two or three example calls, and a generated **Related skills** block where every link says when to follow it.
 
 All relations live in one file, [`graph.yaml`](graph.yaml): each skill's stage, engines, input and output artifacts, and typed edges (`next`, `requires`, `alternative`, `conflicts`, `engine-builtin`), each with a one-line "when". A script generates the router tables, the Related blocks and the graph below, and CI fails if they drift.
@@ -230,7 +232,7 @@ python3 tools/eval_routing.py --help   # routing eval: right first skill from de
 
 The validator and generator need only Python 3 (standard library). CI runs both on every pull request, plus `sh -n` and `shellcheck` on the installer, and an install, re-run and uninstall smoke test on Linux and macOS runners.
 
-**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 48 task prompts, most of them near misses between sibling skills, each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
+**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 57 task prompts (49 routing prompts, most of them near misses between sibling skills, plus 8 that start from an error message), each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
 
 ## Quality bar
 

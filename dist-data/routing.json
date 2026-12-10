@@ -1,0 +1,6255 @@
+{
+ "schema_version": 1,
+ "generated_by": "tools/generate.py from graph.yaml, skills/*/SKILL.md, examples/, evals/routing.yaml and evals/results.json",
+ "router": {
+  "name": "game-tech-router",
+  "path": "skills/game-tech-router/SKILL.md",
+  "steps": [
+   {
+    "id": "builtin",
+    "title": "Built-in check",
+    "ask": "Does the engine already do this job?",
+    "do": "If a Step 0 row in the router matches, use the engine feature and load no skill"
+   },
+   {
+    "id": "goal",
+    "title": "Goal",
+    "ask": "Which artifact do you have, and which one do you need?",
+    "do": "Look up the artifact pair in the router's I have X, I need Y table"
+   },
+   {
+    "id": "engine",
+    "title": "Engine",
+    "ask": "Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine?",
+    "do": "Drop skills whose engines list has neither your engine nor any"
+   },
+   {
+    "id": "constraint",
+    "title": "Constraint",
+    "ask": "What can the next step read, must it be editable at runtime, and what about licence and platform?",
+    "do": "Pick between alternatives with their when line, then follow next edges"
+   }
+  ],
+  "builtin": [
+   {
+    "engine": "godot",
+    "skill": "effekseer",
+    "use_instead": "simple dust or sparks; Godot's GPUParticles3D is enough"
+   },
+   {
+    "engine": "godot",
+    "skill": "fastnoise2",
+    "use_instead": "a few samples per frame; Godot's built-in FastNoiseLite is enough"
+   },
+   {
+    "engine": "godot",
+    "skill": "gaussian-splat-rendering",
+    "use_instead": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+   },
+   {
+    "engine": "godot",
+    "skill": "jolt-physics",
+    "use_instead": "Godot 4.4+ ships Jolt; pick it in Project Settings > Physics > 3D > Physics Engine"
+   },
+   {
+    "engine": "godot",
+    "skill": "ozz-animation",
+    "use_instead": "Godot has AnimationTree; use the engine's animation system"
+   },
+   {
+    "engine": "godot",
+    "skill": "recast-navigation",
+    "use_instead": "Godot navigation is built on Recast; use NavigationRegion3D and NavigationAgent3D"
+   },
+   {
+    "engine": "godot",
+    "skill": "walzer-adaptive-music",
+    "use_instead": "you have licensed, mastered tracks; stream them with Godot's own audio system"
+   },
+   {
+    "engine": "godot",
+    "skill": "xatlas-uv-unwrap",
+    "use_instead": "only lightmap UVs needed; Godot generates UV2 at import (it uses xatlas)"
+   },
+   {
+    "engine": "unity",
+    "skill": "effekseer",
+    "use_instead": "simple effects; Unity's VFX Graph or Shuriken is enough"
+   },
+   {
+    "engine": "unity",
+    "skill": "gaussian-splat-rendering",
+    "use_instead": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+   },
+   {
+    "engine": "unity",
+    "skill": "jolt-physics",
+    "use_instead": "Unity's built-in PhysX is fine unless you need a custom server or deterministic sim"
+   },
+   {
+    "engine": "unity",
+    "skill": "ozz-animation",
+    "use_instead": "Unity has Mecanim; use the engine's animation system"
+   },
+   {
+    "engine": "unity",
+    "skill": "recast-navigation",
+    "use_instead": "use Unity's AI Navigation package"
+   },
+   {
+    "engine": "unity",
+    "skill": "walzer-adaptive-music",
+    "use_instead": "you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it"
+   },
+   {
+    "engine": "unity",
+    "skill": "xatlas-uv-unwrap",
+    "use_instead": "only lightmap UVs needed; use Unity's \"Generate Lightmap UVs\""
+   },
+   {
+    "engine": "unreal",
+    "skill": "effekseer",
+    "use_instead": "simple effects; Niagara is enough"
+   },
+   {
+    "engine": "unreal",
+    "skill": "jolt-physics",
+    "use_instead": "Unreal's built-in Chaos is fine; Unreal Jolt plugins are third-party"
+   },
+   {
+    "engine": "unreal",
+    "skill": "meshoptimizer",
+    "use_instead": "Unreal Nanite already handles LOD and compression for imported meshes, so gains are smaller"
+   },
+   {
+    "engine": "unreal",
+    "skill": "ozz-animation",
+    "use_instead": "Unreal has Animation Blueprints; use the engine's animation system"
+   },
+   {
+    "engine": "unreal",
+    "skill": "recast-navigation",
+    "use_instead": "use Unreal's built-in navigation (it is built on Recast)"
+   },
+   {
+    "engine": "unreal",
+    "skill": "walzer-adaptive-music",
+    "use_instead": "you have licensed, mastered tracks or a Wwise pipeline; keep using it"
+   }
+  ],
+  "statechart": {
+   "max_decisions_to_outcome": 4,
+   "start": "start",
+   "states": [
+    {
+     "id": "start",
+     "label": "Start",
+     "kind": "start"
+    },
+    {
+     "id": "builtin",
+     "label": "Built-in check",
+     "kind": "decision"
+    },
+    {
+     "id": "goal",
+     "label": "Goal",
+     "kind": "decision"
+    },
+    {
+     "id": "engine",
+     "label": "Engine",
+     "kind": "decision"
+    },
+    {
+     "id": "constraint",
+     "label": "Constraint",
+     "kind": "decision"
+    },
+    {
+     "id": "alternative",
+     "label": "Alternative",
+     "kind": "branch"
+    },
+    {
+     "id": "skill",
+     "label": "Skill",
+     "kind": "outcome",
+     "outcome": "skill"
+    },
+    {
+     "id": "engine-feature",
+     "label": "EngineFeature",
+     "kind": "outcome",
+     "outcome": "engine-feature"
+    },
+    {
+     "id": "no-skill",
+     "label": "NoSkill",
+     "kind": "outcome",
+     "outcome": "no-skill"
+    },
+    {
+     "id": "next",
+     "label": "Next",
+     "kind": "end"
+    },
+    {
+     "id": "done",
+     "label": "Done",
+     "kind": "end"
+    }
+   ],
+   "transitions": [
+    {
+     "from": "start",
+     "to": "builtin",
+     "when": "router.steps[0]"
+    },
+    {
+     "from": "builtin",
+     "to": "engine-feature",
+     "when": "a Step 0 row matches"
+    },
+    {
+     "from": "builtin",
+     "to": "goal",
+     "when": "no Step 0 row matches"
+    },
+    {
+     "from": "goal",
+     "to": "engine",
+     "when": "an I have X / I need Y pair is found"
+    },
+    {
+     "from": "goal",
+     "to": "no-skill",
+     "when": "no pair is found"
+    },
+    {
+     "from": "engine",
+     "to": "constraint",
+     "when": "skills filtered by engines (any matches every engine)"
+    },
+    {
+     "from": "engine",
+     "to": "no-skill",
+     "when": "the engine filter leaves zero skills"
+    },
+    {
+     "from": "constraint",
+     "to": "skill",
+     "when": "one skill is left"
+    },
+    {
+     "from": "constraint",
+     "to": "no-skill",
+     "when": "zero skills are left after the constraint"
+    },
+    {
+     "from": "constraint",
+     "to": "alternative",
+     "when": "an alternative.when matches"
+    },
+    {
+     "from": "alternative",
+     "to": "skill",
+     "when": "the alternative is chosen"
+    },
+    {
+     "from": "skill",
+     "to": "next",
+     "when": "a next.when matches the output artifact"
+    },
+    {
+     "from": "skill",
+     "to": "done",
+     "when": "no next edge"
+    },
+    {
+     "from": "next",
+     "to": "skill",
+     "when": "follow the next edge (a chain, not a new decision)"
+    },
+    {
+     "from": "engine-feature",
+     "to": "done",
+     "when": "use the engine feature and load no skill"
+    },
+    {
+     "from": "no-skill",
+     "to": "done",
+     "when": "say no skill applies"
+    }
+   ],
+   "outcome_cards": [
+    {
+     "state": "skill",
+     "outcome": "skill",
+     "card": "Load this skill: {skill}"
+    },
+    {
+     "state": "engine-feature",
+     "outcome": "engine-feature",
+     "card": "Your engine already does this: load no skill"
+    },
+    {
+     "state": "no-skill",
+     "outcome": "no-skill",
+     "card": "No skill in this pack fits. Closest skill: {closest_skill} (engines: {closest_skill_engines})"
+    }
+   ],
+   "noskill_cases": [
+    {
+     "engine": "godot",
+     "artifact": "anim.runtime",
+     "closest_skill": "ozz-animation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "godot",
+     "artifact": "music.adaptive",
+     "closest_skill": "walzer-adaptive-music",
+     "closest_skill_engines": [
+      "web",
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "godot",
+     "artifact": "web.scene",
+     "closest_skill": "gaussian-splat-rendering",
+     "closest_skill_engines": [
+      "web"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "mesh.collision",
+     "closest_skill": "godot-asset-import",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "physics.shapes",
+     "closest_skill": "jolt-physics",
+     "closest_skill_engines": [
+      "custom-cpp",
+      "godot"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "navmesh",
+     "closest_skill": "recast-navigation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "noise.field",
+     "closest_skill": "fastnoise2",
+     "closest_skill_engines": [
+      "custom-cpp",
+      "godot",
+      "unreal"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "terrain.heightmap",
+     "closest_skill": "terrain3d",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "terrain.voxel",
+     "closest_skill": "godot-voxel-tools",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "anim.runtime",
+     "closest_skill": "ozz-animation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "music.adaptive",
+     "closest_skill": "walzer-adaptive-music",
+     "closest_skill_engines": [
+      "web",
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unity",
+     "artifact": "web.scene",
+     "closest_skill": "gaussian-splat-rendering",
+     "closest_skill_engines": [
+      "web"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "mesh.collision",
+     "closest_skill": "godot-asset-import",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "physics.shapes",
+     "closest_skill": "jolt-physics",
+     "closest_skill_engines": [
+      "custom-cpp",
+      "godot"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "navmesh",
+     "closest_skill": "recast-navigation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "terrain.heightmap",
+     "closest_skill": "terrain3d",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "terrain.voxel",
+     "closest_skill": "godot-voxel-tools",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "anim.runtime",
+     "closest_skill": "ozz-animation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "music.adaptive",
+     "closest_skill": "walzer-adaptive-music",
+     "closest_skill_engines": [
+      "web",
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "unreal",
+     "artifact": "web.scene",
+     "closest_skill": "gaussian-splat-rendering",
+     "closest_skill_engines": [
+      "web"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "mesh.collision",
+     "closest_skill": "godot-asset-import",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "physics.shapes",
+     "closest_skill": "jolt-physics",
+     "closest_skill_engines": [
+      "custom-cpp",
+      "godot"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "navmesh",
+     "closest_skill": "recast-navigation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "noise.field",
+     "closest_skill": "fastnoise2",
+     "closest_skill_engines": [
+      "custom-cpp",
+      "godot",
+      "unreal"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "terrain.heightmap",
+     "closest_skill": "terrain3d",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "terrain.voxel",
+     "closest_skill": "godot-voxel-tools",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "web",
+     "artifact": "anim.runtime",
+     "closest_skill": "ozz-animation",
+     "closest_skill_engines": [
+      "custom-cpp"
+     ]
+    },
+    {
+     "engine": "custom-cpp",
+     "artifact": "terrain.heightmap",
+     "closest_skill": "terrain3d",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "custom-cpp",
+     "artifact": "terrain.voxel",
+     "closest_skill": "godot-voxel-tools",
+     "closest_skill_engines": [
+      "godot"
+     ]
+    },
+    {
+     "engine": "custom-cpp",
+     "artifact": "web.scene",
+     "closest_skill": "gaussian-splat-rendering",
+     "closest_skill_engines": [
+      "web"
+     ]
+    }
+   ],
+   "next_handoffs": [
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "meshoptimizer",
+     "artifacts": [
+      "mesh.textured",
+      "splat"
+     ],
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+    },
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "gltf-transform-pipeline",
+     "artifacts": [
+      "mesh.textured"
+     ],
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation",
+     "operation": "pack"
+    },
+    {
+     "from": "multiview-ai-texture-projection",
+     "to": "gaussian-splat-rendering",
+     "artifacts": [
+      "splat"
+     ],
+     "when": "you chose splat output and show it on the web with three.js"
+    },
+    {
+     "from": "xatlas-uv-unwrap",
+     "to": "multiview-ai-texture-projection",
+     "artifacts": [
+      "mesh.uv"
+     ],
+     "when": "you want a unique painted texture projected into the new UVs"
+    },
+    {
+     "from": "xatlas-uv-unwrap",
+     "to": "material-maker",
+     "artifacts": [
+      "mesh.uv"
+     ],
+     "when": "you want to paint PBR channels onto the unwrapped mesh"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "gltf-transform-pipeline",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "validate the gltfpack output before any engine import",
+     "operation": "validate"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "godot-asset-import",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "unity-gltfast-import",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+    },
+    {
+     "from": "meshoptimizer",
+     "to": "the-forge",
+     "artifacts": [
+      "glb.optimized"
+     ],
+     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "xatlas-uv-unwrap",
+     "artifacts": [
+      "mesh.clean"
+     ],
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "godot-asset-import",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "the GLB validates; for Godot use optimize --compress false"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "unity-gltfast-import",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "the GLB validates and goes into Unity"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "gaussian-splat-rendering",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "validated meshes share a three.js scene with splats"
+    },
+    {
+     "from": "gltf-transform-pipeline",
+     "to": "ozz-animation",
+     "artifacts": [
+      "glb.validated"
+     ],
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+    },
+    {
+     "from": "godot-asset-import",
+     "to": "effekseer",
+     "artifacts": [
+      "scene.engine"
+     ],
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+    },
+    {
+     "from": "unity-gltfast-import",
+     "to": "effekseer",
+     "artifacts": [
+      "scene.engine"
+     ],
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+    },
+    {
+     "from": "jolt-physics",
+     "to": "recast-navigation",
+     "artifacts": [
+      "physics.shapes"
+     ],
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+    },
+    {
+     "from": "fastnoise2",
+     "to": "terrain3d",
+     "artifacts": [
+      "noise.field"
+     ],
+     "when": "the noise becomes a heightmap you import into Terrain3D"
+    },
+    {
+     "from": "fastnoise2",
+     "to": "godot-voxel-tools",
+     "artifacts": [
+      "noise.field"
+     ],
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+    },
+    {
+     "from": "the-forge",
+     "to": "effekseer",
+     "artifacts": [
+      "renderer.app"
+     ],
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    }
+   ],
+   "artifact_stages": {
+    "nodes": [
+     "anim.runtime",
+     "glb.optimized",
+     "glb.packed",
+     "glb.validated",
+     "gltf-transform-pipeline#clean",
+     "gltf-transform-pipeline#pack",
+     "gltf-transform-pipeline#validate",
+     "material.pbr",
+     "mesh.clean",
+     "mesh.collision",
+     "mesh.raw",
+     "mesh.textured",
+     "mesh.uv",
+     "navmesh",
+     "noise.field",
+     "physics.shapes",
+     "renderer.app",
+     "scene.engine",
+     "splat",
+     "terrain.heightmap",
+     "terrain.voxel",
+     "vfx.effect",
+     "web.scene"
+    ],
+    "edges": [
+     {
+      "from": "mesh.textured",
+      "to": "glb.optimized",
+      "via": "meshoptimizer"
+     },
+     {
+      "from": "splat",
+      "to": "glb.optimized",
+      "via": "meshoptimizer"
+     },
+     {
+      "from": "mesh.textured",
+      "to": "gltf-transform-pipeline#pack",
+      "via": "gltf-transform-pipeline",
+      "operation": "pack"
+     },
+     {
+      "from": "gltf-transform-pipeline#pack",
+      "to": "glb.packed",
+      "via": "gltf-transform-pipeline",
+      "operation": "pack",
+      "terminal": false
+     },
+     {
+      "from": "splat",
+      "to": "web.scene",
+      "via": "gaussian-splat-rendering"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "mesh.textured",
+      "via": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "splat",
+      "via": "multiview-ai-texture-projection"
+     },
+     {
+      "from": "mesh.uv",
+      "to": "material.pbr",
+      "via": "material-maker"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "gltf-transform-pipeline#validate",
+      "via": "gltf-transform-pipeline",
+      "operation": "validate"
+     },
+     {
+      "from": "gltf-transform-pipeline#validate",
+      "to": "glb.validated",
+      "via": "gltf-transform-pipeline",
+      "operation": "validate",
+      "terminal": true
+     },
+     {
+      "from": "glb.optimized",
+      "to": "scene.engine",
+      "via": "godot-asset-import"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "mesh.collision",
+      "via": "godot-asset-import"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "scene.engine",
+      "via": "unity-gltfast-import"
+     },
+     {
+      "from": "glb.optimized",
+      "to": "renderer.app",
+      "via": "the-forge"
+     },
+     {
+      "from": "mesh.clean",
+      "to": "mesh.uv",
+      "via": "xatlas-uv-unwrap"
+     },
+     {
+      "from": "glb.validated",
+      "to": "scene.engine",
+      "via": "godot-asset-import"
+     },
+     {
+      "from": "glb.validated",
+      "to": "mesh.collision",
+      "via": "godot-asset-import"
+     },
+     {
+      "from": "glb.validated",
+      "to": "scene.engine",
+      "via": "unity-gltfast-import"
+     },
+     {
+      "from": "glb.validated",
+      "to": "web.scene",
+      "via": "gaussian-splat-rendering"
+     },
+     {
+      "from": "glb.validated",
+      "to": "anim.runtime",
+      "via": "ozz-animation"
+     },
+     {
+      "from": "scene.engine",
+      "to": "vfx.effect",
+      "via": "effekseer"
+     },
+     {
+      "from": "physics.shapes",
+      "to": "navmesh",
+      "via": "recast-navigation"
+     },
+     {
+      "from": "noise.field",
+      "to": "terrain.heightmap",
+      "via": "terrain3d"
+     },
+     {
+      "from": "noise.field",
+      "to": "navmesh",
+      "via": "terrain3d"
+     },
+     {
+      "from": "noise.field",
+      "to": "terrain.voxel",
+      "via": "godot-voxel-tools"
+     },
+     {
+      "from": "renderer.app",
+      "to": "vfx.effect",
+      "via": "effekseer"
+     },
+     {
+      "from": "mesh.raw",
+      "to": "gltf-transform-pipeline#clean",
+      "via": "gltf-transform-pipeline",
+      "operation": "clean"
+     },
+     {
+      "from": "gltf-transform-pipeline#clean",
+      "to": "mesh.clean",
+      "via": "gltf-transform-pipeline",
+      "operation": "clean",
+      "terminal": false
+     },
+     {
+      "from": "splat",
+      "to": "gltf-transform-pipeline#pack",
+      "via": "gltf-transform-pipeline",
+      "operation": "pack"
+     },
+     {
+      "from": "glb.packed",
+      "to": "gltf-transform-pipeline#validate",
+      "via": "gltf-transform-pipeline",
+      "operation": "validate"
+     }
+    ],
+    "operations": {
+     "gltf-transform-pipeline": [
+      {
+       "id": "clean",
+       "inputs": [
+        "mesh.raw"
+       ],
+       "outputs": [
+        "mesh.clean"
+       ],
+       "terminal": false
+      },
+      {
+       "id": "pack",
+       "inputs": [
+        "mesh.textured",
+        "splat"
+       ],
+       "outputs": [
+        "glb.packed"
+       ],
+       "terminal": false
+      },
+      {
+       "id": "validate",
+       "inputs": [
+        "glb.optimized",
+        "glb.packed"
+       ],
+       "outputs": [
+        "glb.validated"
+       ],
+       "terminal": true
+      }
+     ]
+    },
+    "rule": "Nodes are artifacts plus skill#operation for skills modelled per operation. An edge means a next edge hands over an artifact and the receiving skill (or its named operation) produces the next one. A terminal operation such as validate inspects the file and writes it as glb.validated; it never produces an earlier artifact. Edges that keep the same artifact are not stage changes. This graph must be a DAG. Router-to-skill next edges are not part of it: they carry the request, not an artifact."
+   },
+   "artifact_stage_cycles": []
+  }
+ },
+ "edge_types": {
+  "requires": "run the target before this skill; its output is an input here (before)",
+  "next": "run the target after this skill; an output here is an input there (after)",
+  "alternative": "use the target instead of this skill in the stated case (symmetric)",
+  "conflicts": "don't combine with the target in the stated case (symmetric)",
+  "engine-builtin": "the named engine already covers this; target is engine:<name>"
+ },
+ "engines": [
+  "godot",
+  "unity",
+  "unreal",
+  "web",
+  "custom-cpp",
+  "any"
+ ],
+ "stages": [
+  {
+   "id": "start-here",
+   "title": "Start here"
+  },
+  {
+   "id": "assets-textures",
+   "title": "Assets & textures"
+  },
+  {
+   "id": "mesh-gltf",
+   "title": "Mesh & glTF pipeline"
+  },
+  {
+   "id": "engine-import",
+   "title": "Engine import"
+  },
+  {
+   "id": "physics-nav",
+   "title": "Physics & navigation"
+  },
+  {
+   "id": "worlds-terrain",
+   "title": "Worlds & terrain"
+  },
+  {
+   "id": "animation",
+   "title": "Animation"
+  },
+  {
+   "id": "vfx-audio",
+   "title": "VFX & audio"
+  },
+  {
+   "id": "rendering",
+   "title": "Rendering"
+  }
+ ],
+ "artifacts": {
+  "mesh.raw": {
+   "description": "Untextured or uncleaned GLB/OBJ mesh, often AI-generated",
+   "produced_by": [],
+   "consumed_by": [
+    "xatlas-uv-unwrap",
+    "meshoptimizer",
+    "gltf-transform-pipeline"
+   ]
+  },
+  "mesh.clean": {
+   "description": "Welded mesh with degenerates removed",
+   "produced_by": [
+    "gltf-transform-pipeline"
+   ],
+   "consumed_by": [
+    "xatlas-uv-unwrap"
+   ]
+  },
+  "mesh.uv": {
+   "description": "Mesh with a clean, non-overlapping UV0",
+   "produced_by": [
+    "xatlas-uv-unwrap"
+   ],
+   "consumed_by": [
+    "multiview-ai-texture-projection",
+    "material-maker"
+   ]
+  },
+  "mesh.textured": {
+   "description": "Textured GLB with a baked UV texture",
+   "produced_by": [
+    "multiview-ai-texture-projection"
+   ],
+   "consumed_by": [
+    "meshoptimizer",
+    "gltf-transform-pipeline"
+   ]
+  },
+  "material.pbr": {
+   "description": "PBR texture maps plus an engine material file such as .tres or .mat",
+   "produced_by": [
+    "material-maker"
+   ],
+   "consumed_by": []
+  },
+  "splat": {
+   "description": "Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG",
+   "produced_by": [
+    "multiview-ai-texture-projection"
+   ],
+   "consumed_by": [
+    "meshoptimizer",
+    "gltf-transform-pipeline",
+    "gaussian-splat-rendering"
+   ]
+  },
+  "glb.optimized": {
+   "description": "Simplified or compressed glTF/GLB",
+   "produced_by": [
+    "meshoptimizer"
+   ],
+   "consumed_by": [
+    "gltf-transform-pipeline",
+    "godot-asset-import",
+    "unity-gltfast-import",
+    "the-forge"
+   ]
+  },
+  "glb.packed": {
+   "description": "glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization",
+   "produced_by": [
+    "gltf-transform-pipeline"
+   ],
+   "consumed_by": [
+    "gltf-transform-pipeline"
+   ]
+  },
+  "glb.validated": {
+   "description": "glTF/GLB that passes the Khronos validator",
+   "produced_by": [
+    "gltf-transform-pipeline"
+   ],
+   "consumed_by": [
+    "godot-asset-import",
+    "unity-gltfast-import",
+    "ozz-animation",
+    "gaussian-splat-rendering"
+   ]
+  },
+  "scene.engine": {
+   "description": "Model imported into a Godot or Unity scene",
+   "produced_by": [
+    "godot-asset-import",
+    "unity-gltfast-import"
+   ],
+   "consumed_by": [
+    "effekseer"
+   ]
+  },
+  "mesh.collision": {
+   "description": "Collision geometry such as convex proxies or static trimesh",
+   "produced_by": [
+    "godot-asset-import"
+   ],
+   "consumed_by": [
+    "jolt-physics",
+    "recast-navigation"
+   ]
+  },
+  "physics.shapes": {
+   "description": "Physics bodies and shapes in a running simulation",
+   "produced_by": [
+    "jolt-physics"
+   ],
+   "consumed_by": [
+    "recast-navigation"
+   ]
+  },
+  "navmesh": {
+   "description": "Navigation mesh plus path queries",
+   "produced_by": [
+    "recast-navigation",
+    "terrain3d"
+   ],
+   "consumed_by": []
+  },
+  "noise.field": {
+   "description": "Noise output such as a heightmap, SDF volume or mask",
+   "produced_by": [
+    "fastnoise2"
+   ],
+   "consumed_by": [
+    "terrain3d",
+    "godot-voxel-tools"
+   ]
+  },
+  "terrain.heightmap": {
+   "description": "Heightmap terrain with collision and navmesh",
+   "produced_by": [
+    "terrain3d"
+   ],
+   "consumed_by": []
+  },
+  "terrain.voxel": {
+   "description": "Editable voxel terrain",
+   "produced_by": [
+    "godot-voxel-tools"
+   ],
+   "consumed_by": []
+  },
+  "anim.runtime": {
+   "description": "Runtime skeleton and clip data in .ozz files",
+   "produced_by": [
+    "ozz-animation"
+   ],
+   "consumed_by": []
+  },
+  "renderer.app": {
+   "description": "Custom-engine renderer app",
+   "produced_by": [
+    "the-forge"
+   ],
+   "consumed_by": [
+    "effekseer"
+   ]
+  },
+  "vfx.effect": {
+   "description": "Authored .efkefc effect played at runtime",
+   "produced_by": [
+    "effekseer"
+   ],
+   "consumed_by": []
+  },
+  "music.adaptive": {
+   "description": "Adaptive music score with intensity layers",
+   "produced_by": [
+    "walzer-adaptive-music"
+   ],
+   "consumed_by": []
+  },
+  "web.scene": {
+   "description": "three.js scene with splats and meshes",
+   "produced_by": [
+    "gaussian-splat-rendering"
+   ],
+   "consumed_by": []
+  }
+ },
+ "skills": [
+  {
+   "name": "game-tech-router",
+   "path": "skills/game-tech-router/SKILL.md",
+   "stage": "start-here",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Any game-dev task in this pack's area; load it first",
+   "description": "Use first for any game-dev task on 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, noise, animation, VFX, music, splats or rendering. Picks the skill and checks the engine built-in first. Not for engine-only questions (use the engine built-in docs).",
+   "not_for": "Not for engine-only questions (use the engine built-in docs).",
+   "not_for_use": [
+    "the engine built-in docs"
+   ],
+   "inputs": [],
+   "outputs": [],
+   "edges": [
+    {
+     "type": "next",
+     "target": "multiview-ai-texture-projection",
+     "when": "an untextured mesh needs a painted, per-asset texture from an image model"
+    },
+    {
+     "type": "next",
+     "target": "xatlas-uv-unwrap",
+     "when": "a mesh has no usable UVs"
+    },
+    {
+     "type": "next",
+     "target": "material-maker",
+     "when": "you need tileable procedural PBR materials or painting on a UV'd mesh"
+    },
+    {
+     "type": "next",
+     "target": "meshoptimizer",
+     "when": "meshes need simplification, LODs, meshlets or gltfpack compression"
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "glTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "glTF/GLB goes into a Godot 4 project (editor, headless CI or runtime)"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "glTF/GLB goes into a Unity 6 project (editor or runtime)"
+    },
+    {
+     "type": "next",
+     "target": "jolt-physics",
+     "when": "a custom C++ engine or tool needs rigid bodies, characters or deterministic physics"
+    },
+    {
+     "type": "next",
+     "target": "recast-navigation",
+     "when": "a custom C++ engine or server needs navmesh baking, pathfinding or crowds"
+    },
+    {
+     "type": "next",
+     "target": "fastnoise2",
+     "when": "you need fast SIMD noise in bulk for heightmaps, volumes or textures"
+    },
+    {
+     "type": "next",
+     "target": "terrain3d",
+     "when": "a Godot 4 level needs large sculptable, paintable heightmap terrain"
+    },
+    {
+     "type": "next",
+     "target": "godot-voxel-tools",
+     "when": "Godot 4 players dig, build or destroy terrain, or you need blocky worlds"
+    },
+    {
+     "type": "next",
+     "target": "ozz-animation",
+     "when": "a custom C++ engine needs skeletal animation sampling and blending"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "designers author particle VFX once and play them in one or more engines"
+    },
+    {
+     "type": "next",
+     "target": "walzer-adaptive-music",
+     "when": "a game needs small code-defined music whose layers follow gameplay intensity"
+    },
+    {
+     "type": "next",
+     "target": "the-forge",
+     "when": "you are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    }
+   ],
+   "incoming": [],
+   "calls": [],
+   "examples": []
+  },
+  {
+   "name": "multiview-ai-texture-projection",
+   "path": "skills/multiview-ai-texture-projection/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Texture an untextured mesh by painting clay views with an image model",
+   "description": "Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "not_for": "Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "not_for_use": [
+    "xatlas-uv-unwrap first",
+    "material-maker"
+   ],
+   "inputs": [
+    "mesh.uv"
+   ],
+   "outputs": [
+    "mesh.textured",
+    "splat"
+   ],
+   "fallback": "material-maker",
+   "edges": [
+    {
+     "type": "requires",
+     "target": "xatlas-uv-unwrap",
+     "when": "the mesh has no UV layout; a mesh texture output needs UVs first"
+    },
+    {
+     "type": "alternative",
+     "target": "material-maker",
+     "when": "you want tileable procedural PBR instead of a unique painted texture"
+    },
+    {
+     "type": "next",
+     "target": "meshoptimizer",
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack",
+     "artifact": [
+      "mesh.textured",
+      "splat"
+     ]
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation",
+     "artifact": "mesh.textured",
+     "operation": "pack"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "you chose splat output and show it on the web with three.js",
+     "artifact": "splat"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "an untextured mesh needs a painted, per-asset texture from an image model"
+    },
+    {
+     "type": "next",
+     "source": "xatlas-uv-unwrap",
+     "when": "you want a unique painted texture projected into the new UVs"
+    },
+    {
+     "type": "alternative",
+     "source": "material-maker",
+     "when": "each asset needs a unique painted texture from AI views"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Texture this AI-generated creature GLB in the style of my concept art",
+     "action": "render clay views, paint each with the image model, check alignment, project into UV space"
+    },
+    {
+     "prompt": "Make a 3-frame blink for the character's eyes",
+     "action": "Procedure B (animated texture) on a crop of the finished texture"
+    }
+   ],
+   "examples": [
+    "examples/01-ai-glb-to-godot.md"
+   ]
+  },
+  {
+   "name": "xatlas-uv-unwrap",
+   "path": "skills/xatlas-uv-unwrap/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Mesh has no usable UVs; need automatic atlases for baking, painting or projection",
+   "description": "Use when a GLB/OBJ mesh has no UVs or overlapping, broken UVs and needs unique atlases for baking, painting or projection, via xatlas (C++, Python) or gltf-transform unwrap. Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.",
+   "not_for": "Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.",
+   "not_for_use": [
+    "the engine built-in import option"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.clean"
+   ],
+   "outputs": [
+    "mesh.uv"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "next",
+     "target": "multiview-ai-texture-projection",
+     "when": "you want a unique painted texture projected into the new UVs",
+     "artifact": "mesh.uv"
+    },
+    {
+     "type": "next",
+     "target": "material-maker",
+     "when": "you want to paint PBR channels onto the unwrapped mesh",
+     "artifact": "mesh.uv"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "only lightmap UVs needed; Godot generates UV2 at import (it uses xatlas)"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "only lightmap UVs needed; use Unity's \"Generate Lightmap UVs\""
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a mesh has no usable UVs"
+    },
+    {
+     "type": "requires",
+     "source": "multiview-ai-texture-projection",
+     "when": "the mesh has no UV layout; a mesh texture output needs UVs first"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "This Meshy export has garbage UVs and I need to bake a texture",
+     "action": "weld first, then xatlas (C++, the xatlas pip package, or gltf-transform unwrap)"
+    },
+    {
+     "prompt": "Pack these five UV'd props into one atlas",
+     "action": "AddUvMesh for each mesh, then PackCharts"
+    }
+   ],
+   "examples": [
+    "examples/01-ai-glb-to-godot.md"
+   ]
+  },
+  {
+   "name": "material-maker",
+   "path": "skills/material-maker/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "godot",
+    "unity",
+    "unreal",
+    "any"
+   ],
+   "trigger": "Procedural PBR materials from node graphs, 3D painting, batch .ptex export",
+   "description": "Use when you need tileable procedural PBR materials from node graphs, or batch .ptex export (material_maker --export-material) to Godot .tres, Unity .mat or Unreal. Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).",
+   "not_for": "Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).",
+   "not_for_use": [
+    "multiview-ai-texture-projection",
+    "fastnoise2"
+   ],
+   "inputs": [
+    "mesh.uv"
+   ],
+   "outputs": [
+    "material.pbr"
+   ],
+   "fallback": "multiview-ai-texture-projection",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "multiview-ai-texture-projection",
+     "when": "each asset needs a unique painted texture from AI views"
+    },
+    {
+     "type": "alternative",
+     "target": "fastnoise2",
+     "when": "textures must be generated at runtime in the game, not authored offline"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you need tileable procedural PBR materials or painting on a UV'd mesh"
+    },
+    {
+     "type": "alternative",
+     "source": "multiview-ai-texture-projection",
+     "when": "you want tileable procedural PBR instead of a unique painted texture"
+    },
+    {
+     "type": "next",
+     "source": "xatlas-uv-unwrap",
+     "when": "you want to paint PBR channels onto the unwrapped mesh"
+    },
+    {
+     "type": "alternative",
+     "source": "fastnoise2",
+     "when": "you want authored, tileable PBR materials rather than runtime noise"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Batch-export my .ptex library as Godot 4 materials in CI",
+     "action": "material_maker --export-material --target \"Godot/Godot 4 Standard\" -o ... --size 2048"
+    },
+    {
+     "prompt": "Export the same materials for Unity URP",
+     "action": "use --target \"Unity/URP\" (engine prefix required) and check the printed \"Using target\" line"
+    }
+   ],
+   "examples": [
+    "examples/10-material-library-ci.md"
+   ]
+  },
+  {
+   "name": "meshoptimizer",
+   "path": "skills/meshoptimizer/SKILL.md",
+   "stage": "mesh-gltf",
+   "engines": [
+    "any",
+    "custom-cpp",
+    "web"
+   ],
+   "trigger": "GPU-friendly mesh optimization, LODs, meshlets, gltfpack compression",
+   "description": "Use when meshes (GLB, OBJ, splat PLY) need native optimization, LOD simplification, meshlets or compression via meshoptimizer or gltfpack (-si, -cc, -noq) in one step. Not for Draco or scripted, validated pipelines (use gltf-transform-pipeline) or retopology.",
+   "not_for": "Not for Draco or scripted, validated pipelines (use gltf-transform-pipeline) or retopology.",
+   "not_for_use": [
+    "gltf-transform-pipeline"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.textured",
+    "splat"
+   ],
+   "outputs": [
+    "glb.optimized"
+   ],
+   "fallback": "engine:unreal",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "gltf-transform-pipeline",
+     "when": "you need Draco, scripted repeatable steps, or a validation gate"
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "validate the gltfpack output before any engine import",
+     "artifact": "glb.optimized",
+     "operation": "validate"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)",
+     "artifact": "glb.optimized"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files",
+     "artifact": "glb.optimized"
+    },
+    {
+     "type": "next",
+     "target": "the-forge",
+     "when": "a custom C++ engine on The Forge renders the optimized meshes",
+     "artifact": "glb.optimized"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal Nanite already handles LOD and compression for imported meshes, so gains are smaller"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "meshes need simplification, LODs, meshlets or gltfpack compression"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+    },
+    {
+     "type": "alternative",
+     "source": "gltf-transform-pipeline",
+     "when": "you want maximum compression in one native step with the fewest dependencies (gltfpack)"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Shrink this GLB for a mobile web game",
+     "action": "gltfpack -i scene.glb -o scene.min.glb -cc -tc"
+    },
+    {
+     "prompt": "Build a 25% LOD of the hero mesh",
+     "action": "gltfpack -i hero.glb -o hero_lod.glb -si 0.25"
+    }
+   ],
+   "examples": [
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "gltf-transform-pipeline",
+   "path": "skills/gltf-transform-pipeline/SKILL.md",
+   "stage": "mesh-gltf",
+   "engines": [
+    "any",
+    "web"
+   ],
+   "trigger": "Inspect, clean, compress (Meshopt/Draco, KTX2/WebP) or validate glTF from CLI or Node",
+   "description": "Use when glTF/GLB needs scripted inspect, weld, prune, KTX2 or WebP textures, Meshopt or Draco, xatlas unwrap or glTF-Validator before import, via gltf-transform. Not for one-step native compression (use meshoptimizer) or FBX/OBJ input (convert first).",
+   "not_for": "Not for one-step native compression (use meshoptimizer) or FBX/OBJ input (convert first).",
+   "not_for_use": [
+    "meshoptimizer"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.textured",
+    "glb.optimized"
+   ],
+   "outputs": [
+    "mesh.clean",
+    "glb.validated"
+   ],
+   "operations": [
+    {
+     "id": "clean",
+     "inputs": [
+      "mesh.raw"
+     ],
+     "outputs": [
+      "mesh.clean"
+     ],
+     "terminal": false
+    },
+    {
+     "id": "pack",
+     "inputs": [
+      "mesh.textured",
+      "splat"
+     ],
+     "outputs": [
+      "glb.packed"
+     ],
+     "terminal": false
+    },
+    {
+     "id": "validate",
+     "inputs": [
+      "glb.optimized",
+      "glb.packed"
+     ],
+     "outputs": [
+      "glb.validated"
+     ],
+     "terminal": true
+    }
+   ],
+   "fallback": "meshoptimizer",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "meshoptimizer",
+     "when": "you want maximum compression in one native step with the fewest dependencies (gltfpack)"
+    },
+    {
+     "type": "next",
+     "target": "xatlas-uv-unwrap",
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)",
+     "artifact": "mesh.clean"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "the GLB validates; for Godot use optimize --compress false",
+     "artifact": "glb.validated"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "the GLB validates and goes into Unity",
+     "artifact": "glb.validated"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "validated meshes share a three.js scene with splats",
+     "artifact": "glb.validated"
+    },
+    {
+     "type": "next",
+     "target": "ozz-animation",
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz",
+     "artifact": "glb.validated"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+    },
+    {
+     "type": "alternative",
+     "source": "meshoptimizer",
+     "when": "you need Draco, scripted repeatable steps, or a validation gate"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "validate the gltfpack output before any engine import"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Gate every GLB in CI before import",
+     "action": "gltf-transform validate in.glb, and fail the job on errors"
+    },
+    {
+     "prompt": "KTX2 textures capped at 1024 with Meshopt geometry",
+     "action": "gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 1024"
+    }
+   ],
+   "examples": [
+    "examples/01-ai-glb-to-godot.md",
+    "examples/02-unity-runtime-glb-from-url.md",
+    "examples/03-threejs-web-splat.md",
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "godot-asset-import",
+   "path": "skills/godot-asset-import/SKILL.md",
+   "stage": "engine-import",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "glTF/GLB into Godot 4 (editor suffixes, headless CI import, runtime GLTFDocument)",
+   "description": "Use when glTF/GLB goes into Godot 4 via the importer (-col, -convcolonly, -navmesh suffixes), headless import or GLTFDocument, or fails with \"required extension is not supported\" (Meshopt, Draco). Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).",
+   "not_for": "Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).",
+   "not_for_use": [
+    "unity-gltfast-import",
+    "terrain3d"
+   ],
+   "inputs": [
+    "glb.optimized",
+    "glb.validated"
+   ],
+   "outputs": [
+    "scene.engine",
+    "mesh.collision"
+   ],
+   "fallback": "unity-gltfast-import",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "unity-gltfast-import",
+     "when": "the project is Unity, not Godot"
+    },
+    {
+     "type": "alternative",
+     "target": "terrain3d",
+     "when": "the ground is a large heightmap terrain, not a modelled mesh"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-voxel-tools",
+     "when": "players must edit the volume (dig, build, destroy)"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)",
+     "artifact": "scene.engine"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF/GLB goes into a Godot 4 project (editor, headless CI or runtime)"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "the GLB validates; for Godot use optimize --compress false"
+    },
+    {
+     "type": "alternative",
+     "source": "unity-gltfast-import",
+     "when": "the project is Godot, not Unity"
+    },
+    {
+     "type": "alternative",
+     "source": "terrain3d",
+     "when": "the level is small and hand-modelled; a mesh with a trimesh collider is simpler"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-voxel-tools",
+     "when": "caves players can't edit; model them and ship meshes with static colliders"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Godot says: required extension 'EXT_meshopt_compression' is not supported",
+     "action": "re-export with gltfpack -noq (no -c) or gltf-transform optimize --compress false"
+    },
+    {
+     "prompt": "Give this level GLB colliders and a navmesh on import",
+     "action": "name nodes with -colonly / -convcolonly and -navmesh suffixes, then reimport"
+    }
+   ],
+   "examples": [
+    "examples/01-ai-glb-to-godot.md"
+   ]
+  },
+  {
+   "name": "unity-gltfast-import",
+   "path": "skills/unity-gltfast-import/SKILL.md",
+   "stage": "engine-import",
+   "engines": [
+    "unity"
+   ],
+   "trigger": "glTF/GLB into Unity 6 with glTFast (editor import, runtime load from URL/file/bytes)",
+   "description": "Use when a Unity 6 project imports glTF/GLB or loads it at runtime from URL or bytes with glTFast, incl. Draco, KTX2 and Meshopt packages, pink materials in builds or \"Multiple scripted importers\" errors. Not for Godot (use godot-asset-import) or working FBX pipelines.",
+   "not_for": "Not for Godot (use godot-asset-import) or working FBX pipelines.",
+   "not_for_use": [
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "glb.optimized",
+    "glb.validated"
+   ],
+   "outputs": [
+    "scene.engine"
+   ],
+   "fallback": "godot-asset-import",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "the project is Godot, not Unity"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin",
+     "artifact": "scene.engine"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF/GLB goes into a Unity 6 project (editor or runtime)"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "the GLB validates and goes into Unity"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "the project is Unity, not Godot"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Load user GLBs from a URL at runtime in Unity 6",
+     "action": "GltfImport.Load, then InstantiateMainSceneAsync; check the logger, not just the bool"
+    },
+    {
+     "prompt": "Runtime-loaded models render pink in the player build",
+     "action": "save a ShaderVariantCollection and add it to Preloaded Shaders"
+    }
+   ],
+   "examples": [
+    "examples/02-unity-runtime-glb-from-url.md"
+   ]
+  },
+  {
+   "name": "jolt-physics",
+   "path": "skills/jolt-physics/SKILL.md",
+   "stage": "physics-nav",
+   "engines": [
+    "custom-cpp",
+    "godot"
+   ],
+   "trigger": "Rigid bodies, characters, vehicles, queries via Jolt in a C++ engine or tool",
+   "description": "Use when a custom C++ engine or server needs rigid bodies, character controllers, vehicles, ragdolls or deterministic physics via Jolt Physics (CMake), including LTO link errors. Not for Godot, Unity or Unreal (use the engine built-in physics; Godot 4.4+ ships Jolt) or 2D.",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in physics; Godot 4.4+ ships Jolt) or 2D.",
+   "not_for_use": [
+    "the engine built-in physics; Godot 4.4+ ships Jolt"
+   ],
+   "inputs": [
+    "mesh.collision"
+   ],
+   "outputs": [
+    "physics.shapes"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "next",
+     "target": "recast-navigation",
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry",
+     "artifact": "physics.shapes"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot 4.4+ ships Jolt; pick it in Project Settings > Physics > 3D > Physics Engine"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "Unity's built-in PhysX is fine unless you need a custom server or deterministic sim"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal's built-in Chaos is fine; Unreal Jolt plugins are third-party"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine or tool needs rigid bodies, characters or deterministic physics"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Deterministic rollback physics for my C++ fighting game",
+     "action": "build Jolt via CMake FetchContent at v5.7.0 and follow the HelloWorld setup"
+    },
+    {
+     "prompt": "Link fails with: libJolt.a: error adding symbols: file format not recognized",
+     "action": "enable IPO on your target too, or set INTERPROCEDURAL_OPTIMIZATION OFF"
+    }
+   ],
+   "examples": [
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "recast-navigation",
+   "path": "skills/recast-navigation/SKILL.md",
+   "stage": "physics-nav",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Navmesh baking, Detour path queries, tile streaming, crowds in C++",
+   "description": "Use when a custom C++ engine or server needs navmesh baking (Recast), path queries (Detour), tile cache obstacles or crowds, incl. empty navmeshes from bad winding or up-axis. Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).",
+   "not_for_use": [
+    "the engine built-in navigation",
+    "plain A*"
+   ],
+   "inputs": [
+    "mesh.collision",
+    "physics.shapes"
+   ],
+   "outputs": [
+    "navmesh"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot navigation is built on Recast; use NavigationRegion3D and NavigationAgent3D"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "use Unity's AI Navigation package"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "use Unreal's built-in navigation (it is built on Recast)"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine or server needs navmesh baking, pathfinding or crowds"
+    },
+    {
+     "type": "next",
+     "source": "jolt-physics",
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Headless C++ server needs paths and crowd steering for many agents",
+     "action": "bake with Recast, query with dtNavMeshQuery, steer with dtCrowd"
+    },
+    {
+     "prompt": "My navmesh bakes empty",
+     "action": "check winding and up-axis (convert to Y-up, clockwise) and log pmesh->npolys"
+    }
+   ],
+   "examples": [
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "fastnoise2",
+   "path": "skills/fastnoise2/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "custom-cpp",
+    "godot",
+    "unreal"
+   ],
+   "trigger": "Fast SIMD noise graphs in bulk (heightmaps, SDF volumes, biome masks)",
+   "description": "Use when a C++, C#, Rust or Unreal project needs bulk SIMD noise (Perlin, cellular, domain warp) for heightmaps, voxel SDFs or masks from a FastNoise2 node tree. Not for a few samples per frame in Godot (use the engine built-in FastNoiseLite).",
+   "not_for": "Not for a few samples per frame in Godot (use the engine built-in FastNoiseLite).",
+   "not_for_use": [
+    "the engine built-in FastNoiseLite"
+   ],
+   "inputs": [],
+   "outputs": [
+    "noise.field"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "next",
+     "target": "terrain3d",
+     "when": "the noise becomes a heightmap you import into Terrain3D",
+     "artifact": "noise.field"
+    },
+    {
+     "type": "next",
+     "target": "godot-voxel-tools",
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)",
+     "artifact": "noise.field"
+    },
+    {
+     "type": "alternative",
+     "target": "material-maker",
+     "when": "you want authored, tileable PBR materials rather than runtime noise"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "a few samples per frame; Godot's built-in FastNoiseLite is enough"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you need fast SIMD noise in bulk for heightmaps, volumes or textures"
+    },
+    {
+     "type": "alternative",
+     "source": "material-maker",
+     "when": "textures must be generated at runtime in the game, not authored offline"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Generate 4k x 4k heightmaps fast in C++ from a designer's noise graph",
+     "action": "design in the Node Editor, load the encoded node tree, call GenUniformGrid2D"
+    },
+    {
+     "prompt": "Linking fails with LNK2001 ... SmartNodeManager::DecReference",
+     "action": "define FASTNOISE_STATIC_LIB (CMake does this for you)"
+    }
+   ],
+   "examples": [
+    "examples/05-godot-voxel-destructible.md",
+    "examples/09-godot-noise-heightmap-terrain.md"
+   ]
+  },
+  {
+   "name": "terrain3d",
+   "path": "skills/terrain3d/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "Large sculptable, paintable heightmap terrain in Godot 4 (Terrain3D GDExtension)",
+   "description": "Use when a Godot 4 project needs large sculptable heightmap terrain (World Machine or Gaea import, texture painting, foliage) via Terrain3D, or sees \"Unable to load addon script\". Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).",
+   "not_for": "Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).",
+   "not_for_use": [
+    "godot-voxel-tools",
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "noise.field"
+   ],
+   "outputs": [
+    "terrain.heightmap",
+    "navmesh"
+   ],
+   "fallback": "godot-voxel-tools",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "godot-voxel-tools",
+     "when": "you need caves, overhangs, or ground players can dig or destroy"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "the level is small and hand-modelled; a mesh with a trimesh collider is simpler"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a Godot 4 level needs large sculptable, paintable heightmap terrain"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "the ground is a large heightmap terrain, not a modelled mesh"
+    },
+    {
+     "type": "next",
+     "source": "fastnoise2",
+     "when": "the noise becomes a heightmap you import into Terrain3D"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-voxel-tools",
+     "when": "terrain is a heightmap with no overhangs or player edits; faster and simpler"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Import a World Machine heightmap into my Godot open world",
+     "action": "install the binary release, add a Terrain3D node, import the heightmap"
+    },
+    {
+     "prompt": "Godot says: Unable to load addon script from path",
+     "action": "you installed the source zip; install the binary release into res://addons/terrain_3d/"
+    }
+   ],
+   "examples": [
+    "examples/09-godot-noise-heightmap-terrain.md"
+   ]
+  },
+  {
+   "name": "godot-voxel-tools",
+   "path": "skills/godot-voxel-tools/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "Editable voxel terrain in Godot 4 (dig, build, caves, blocky or smooth LOD worlds)",
+   "description": "Use when a Godot 4 game needs diggable voxel terrain, caves, Minecraft-style blocks or Transvoxel LOD via Zylann's Voxel Tools (VoxelTerrain, VoxelTool). Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).",
+   "not_for": "Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).",
+   "not_for_use": [
+    "terrain3d",
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "noise.field"
+   ],
+   "outputs": [
+    "terrain.voxel"
+   ],
+   "fallback": "terrain3d",
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "terrain3d",
+     "when": "terrain is a heightmap with no overhangs or player edits; faster and simpler"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "caves players can't edit; model them and ship meshes with static colliders"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "Godot 4 players dig, build or destroy terrain, or you need blocky worlds"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "players must edit the volume (dig, build, destroy)"
+    },
+    {
+     "type": "next",
+     "source": "fastnoise2",
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+    },
+    {
+     "type": "alternative",
+     "source": "terrain3d",
+     "when": "you need caves, overhangs, or ground players can dig or destroy"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Let players dig spherical holes in smooth terrain",
+     "action": "VoxelLodTerrain + VoxelTool in MODE_REMOVE with do_sphere on CHANNEL_SDF"
+    },
+    {
+     "prompt": "Nothing generates when I run the game",
+     "action": "add a VoxelViewer under the camera"
+    }
+   ],
+   "examples": [
+    "examples/05-godot-voxel-destructible.md"
+   ]
+  },
+  {
+   "name": "ozz-animation",
+   "path": "skills/ozz-animation/SKILL.md",
+   "stage": "animation",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Skeletal animation runtime in a custom C++ engine (sample, blend, IK) via gltf2ozz",
+   "description": "Use when a custom C++ engine or server needs runtime skeletal animation (blend, IK, skinning) and an offline gltf2ozz or fbx2ozz step to .ozz, incl. num_joints != num_tracks errors. Not for Godot, Unity or Unreal (use the engine built-in animation).",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in animation).",
+   "not_for_use": [
+    "the engine built-in animation"
+   ],
+   "inputs": [
+    "glb.validated"
+   ],
+   "outputs": [
+    "anim.runtime"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot has AnimationTree; use the engine's animation system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "Unity has Mecanim; use the engine's animation system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal has Animation Blueprints; use the engine's animation system"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine needs skeletal animation sampling and blending"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Convert character.glb clips for my C++ engine",
+     "action": "gltf2ozz --file=\"character.glb\" writes skeleton.ozz plus one .ozz per clip"
+    },
+    {
+     "prompt": "Clips fail to sample: skeleton.num_joints() != animation.num_tracks()",
+     "action": "re-import the clip against the same skeleton"
+    }
+   ],
+   "examples": [
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "effekseer",
+   "path": "skills/effekseer/SKILL.md",
+   "stage": "vfx-audio",
+   "engines": [
+    "godot",
+    "unity",
+    "unreal",
+    "web",
+    "custom-cpp"
+   ],
+   "trigger": "Designer-authored particle VFX (.efkefc) played in Godot, Unity, Unreal, WebGL or C++",
+   "description": "Use when a game needs designer-authored particle VFX (.efkefc from the Effekseer editor) played in Godot 4, Unity, Unreal, WebGL or custom C++, or baked to sprites. Not for simple dust or sparks (use the engine built-in particles).",
+   "not_for": "Not for simple dust or sparks (use the engine built-in particles).",
+   "not_for_use": [
+    "the engine built-in particles"
+   ],
+   "inputs": [
+    "scene.engine",
+    "renderer.app"
+   ],
+   "outputs": [
+    "vfx.effect"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "simple dust or sparks; Godot's GPUParticles3D is enough"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "simple effects; Unity's VFX Graph or Shuriken is enough"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "simple effects; Niagara is enough"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "designers author particle VFX once and play them in one or more engines"
+    },
+    {
+     "type": "next",
+     "source": "godot-asset-import",
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+    },
+    {
+     "type": "next",
+     "source": "unity-gltfast-import",
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+    },
+    {
+     "type": "next",
+     "source": "the-forge",
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Play the same spell effect in Unity and our C++ renderer",
+     "action": "author once in the Effekseer editor; use the Unity plugin and the C++ runtime"
+    },
+    {
+     "prompt": "The effect imports into Godot with missing textures",
+     "action": "copy the whole effect folder, not just the .efkefc, then reimport"
+    }
+   ],
+   "examples": [
+    "examples/07-unity-effekseer-vfx.md"
+   ]
+  },
+  {
+   "name": "walzer-adaptive-music",
+   "path": "skills/walzer-adaptive-music/SKILL.md",
+   "stage": "vfx-audio",
+   "engines": [
+    "web",
+    "custom-cpp"
+   ],
+   "trigger": "Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C)",
+   "description": "Use when a web or native game needs small code-defined looping music whose layers fade with gameplay (setIntensity), written as Walzer songs and played by walzerjs WASM or Rust/C. Not for mastered tracks or FMOD/Wwise setups (use the engine built-in audio or that middleware).",
+   "not_for": "Not for mastered tracks or FMOD/Wwise setups (use the engine built-in audio or that middleware).",
+   "not_for_use": [
+    "the engine built-in audio or that middleware"
+   ],
+   "inputs": [],
+   "outputs": [
+    "music.adaptive"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "you have licensed, mastered tracks; stream them with Godot's own audio system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "you have licensed, mastered tracks or a Wwise pipeline; keep using it"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a game needs small code-defined music whose layers follow gameplay intensity"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Music in my web game should build up as enemies close in",
+     "action": "write a song with intensity thresholds, play() it, call setIntensity from gameplay"
+    },
+    {
+     "prompt": "Compose and check a loop headlessly",
+     "action": "evaluate, compileProgram and validateScore, then npm run render -- song.music.js --wasm"
+    }
+   ],
+   "examples": [
+    "examples/06-web-adaptive-music.md"
+   ]
+  },
+  {
+   "name": "the-forge",
+   "path": "skills/the-forge/SKILL.md",
+   "stage": "rendering",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Cross-platform low-level renderer (DX12, Vulkan, Metal) for a custom C/C++ engine",
+   "description": "Use when building or porting a custom C/C++ engine on The Forge cross-platform renderer (DirectX 12, Vulkan, Metal, FSL shaders). Read its licensing notes first (GitHub v1.63 vs Codeberg 1.64). Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).",
+   "not_for": "Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).",
+   "not_for_use": [
+    "Godot or Unity with godot-asset-import or unity-gltfast-import"
+   ],
+   "inputs": [
+    "glb.optimized"
+   ],
+   "outputs": [
+    "renderer.app"
+   ],
+   "fallback": "godot-asset-import",
+   "edges": [
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime",
+     "artifact": "renderer.app"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Start a DX12 renderer for my own engine",
+     "action": "clone Codeberg 1.64, run PRE_BUILD.bat, build the 01_Transformations unit test"
+    },
+    {
+     "prompt": "I need open-source macOS, Android or Steam Deck back-ends",
+     "action": "use the GitHub v1.63 snapshot (Codeberg 1.64 is PC/DX12 only)"
+    }
+   ],
+   "examples": [
+    "examples/04-custom-cpp-engine-stack.md"
+   ]
+  },
+  {
+   "name": "gaussian-splat-rendering",
+   "path": "skills/gaussian-splat-rendering/SKILL.md",
+   "stage": "rendering",
+   "engines": [
+    "web"
+   ],
+   "trigger": "Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) in three.js with Spark, plus gltfpack conversion",
+   "description": "Use when a web or three.js game shows Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) beside meshes with Spark, or converts splat PLY to KHR_gaussian_splatting. Not for splat collision (use jolt-physics on a proxy mesh) or native engines (use their splat plugins).",
+   "not_for": "Not for splat collision (use jolt-physics on a proxy mesh) or native engines (use their splat plugins).",
+   "not_for_use": [
+    "jolt-physics on a proxy mesh",
+    "their splat plugins"
+   ],
+   "inputs": [
+    "splat",
+    "glb.validated"
+   ],
+   "outputs": [
+    "web.scene"
+   ],
+   "fallback": "engine:godot",
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "you chose splat output and show it on the web with three.js"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "validated meshes share a three.js scene with splats"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Show a captured .spz scan next to my three.js meshes",
+     "action": "npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh"
+    },
+    {
+     "prompt": "The splat looks striped far from the origin",
+     "action": "use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats"
+    }
+   ],
+   "examples": [
+    "examples/03-threejs-web-splat.md"
+   ]
+  }
+ ],
+ "lookup": {
+  "about": "Precomputed artifact chains from the next edges. The page's Have X / Need Y lookup reads this.",
+  "pairs": [
+   {
+    "have": "mesh.raw",
+    "need": "mesh.clean",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#clean"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "mesh.uv",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "mesh.textured",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "material.pbr",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ],
+    "alternatives": {
+     "material-maker": [
+      "fastnoise2",
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ],
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "mesh.uv",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "mesh.textured",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "material.pbr",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ],
+    "alternatives": {
+     "material-maker": [
+      "fastnoise2",
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "mesh.textured",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "material.pbr",
+    "outcome": "skill",
+    "chains": [
+     [
+      "material-maker"
+     ]
+    ],
+    "alternatives": {
+     "material-maker": [
+      "fastnoise2",
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "material-maker"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ],
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline#pack",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "the-forge"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {},
+    "skills": [
+     [
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "glb.optimized",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import"
+     ],
+     [
+      "gltf-transform-pipeline#validate",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "gltf-transform-pipeline#validate",
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "glb.packed",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "glb.validated",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.validated",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "glb.validated",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "glb.validated",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "glb.validated",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "scene.engine",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "effekseer"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.collision",
+    "need": "physics.shapes",
+    "outcome": "skill",
+    "chains": [
+     [
+      "jolt-physics"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "jolt-physics": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "jolt-physics"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.collision",
+    "need": "navmesh",
+    "outcome": "skill",
+    "chains": [
+     [
+      "recast-navigation"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "recast-navigation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "recast-navigation"
+     ]
+    ]
+   },
+   {
+    "have": "physics.shapes",
+    "need": "navmesh",
+    "outcome": "skill",
+    "chains": [
+     [
+      "recast-navigation"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "recast-navigation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "recast-navigation"
+     ]
+    ]
+   },
+   {
+    "have": "noise.field",
+    "need": "navmesh",
+    "outcome": "skill",
+    "chains": [
+     [
+      "terrain3d"
+     ]
+    ],
+    "alternatives": {
+     "terrain3d": [
+      "godot-asset-import",
+      "godot-voxel-tools"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "terrain3d"
+     ]
+    ]
+   },
+   {
+    "have": "noise.field",
+    "need": "terrain.heightmap",
+    "outcome": "skill",
+    "chains": [
+     [
+      "terrain3d"
+     ]
+    ],
+    "alternatives": {
+     "terrain3d": [
+      "godot-asset-import",
+      "godot-voxel-tools"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "terrain3d"
+     ]
+    ]
+   },
+   {
+    "have": "noise.field",
+    "need": "terrain.voxel",
+    "outcome": "skill",
+    "chains": [
+     [
+      "godot-voxel-tools"
+     ]
+    ],
+    "alternatives": {
+     "godot-voxel-tools": [
+      "godot-asset-import",
+      "terrain3d"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-voxel-tools"
+     ]
+    ]
+   },
+   {
+    "have": "renderer.app",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "effekseer"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "effekseer"
+     ]
+    ]
+   }
+  ]
+ },
+ "near_miss_pairs": [
+  {
+   "eval_id": "r06",
+   "expected": "meshoptimizer",
+   "near_miss": "gltf-transform-pipeline",
+   "why": "One native step with the gltfpack binary and maximum compression, versus a scripted multi-step pipeline with Draco or a validation gate."
+  },
+  {
+   "eval_id": "r07",
+   "expected": "gltf-transform-pipeline",
+   "near_miss": "meshoptimizer",
+   "why": "Draco compression and a validator gate in a Node script point to gltf-transform; meshoptimizer is the native one-step route."
+  },
+  {
+   "eval_id": "r08",
+   "expected": "godot-voxel-tools",
+   "near_miss": "terrain3d",
+   "why": "Digging tunnels and caves needs volumetric voxels; Terrain3D is heightmap terrain without overhangs."
+  },
+  {
+   "eval_id": "r09",
+   "expected": "terrain3d",
+   "near_miss": "godot-voxel-tools",
+   "why": "A World Machine heightmap, painting and a navmesh on a heightmap point to Terrain3D; voxel tools are for diggable ground."
+  },
+  {
+   "eval_id": "r03",
+   "expected": "xatlas-uv-unwrap",
+   "near_miss": "material-maker",
+   "why": "The mesh has no UVs, so it must be unwrapped before any painting; material-maker needs a mesh with clean UVs."
+  }
+ ],
+ "stop_rules": [
+  {
+   "topic": "license",
+   "rule": "a library, asset or sound pack has unclear or mixed licensing"
+  },
+  {
+   "topic": "paid asset",
+   "rule": "the step needs a paid model, asset or service"
+  },
+  {
+   "topic": "destructive file ops",
+   "rule": "overwriting or deleting project files, scenes or sources the user did not name"
+  }
+ ],
+ "examples": [
+  {
+   "path": "examples/01-ai-glb-to-godot.md",
+   "title": "AI-generated GLB into Godot with colliders and a navmesh",
+   "type": "positive",
+   "skills": [
+    "gltf-transform-pipeline",
+    "multiview-ai-texture-projection",
+    "xatlas-uv-unwrap",
+    "gltf-transform-pipeline",
+    "godot-asset-import"
+   ]
+  },
+  {
+   "path": "examples/02-unity-runtime-glb-from-url.md",
+   "title": "Unity: load a GLB from a URL at runtime",
+   "type": "positive",
+   "skills": [
+    "gltf-transform-pipeline",
+    "unity-gltfast-import"
+   ]
+  },
+  {
+   "path": "examples/03-threejs-web-splat.md",
+   "title": "three.js: a captured Gaussian splat next to regular meshes",
+   "type": "positive",
+   "skills": [
+    "gltf-transform-pipeline",
+    "gaussian-splat-rendering"
+   ]
+  },
+  {
+   "path": "examples/04-custom-cpp-engine-stack.md",
+   "title": "Custom C++ engine: renderer, meshes, physics, navigation and animation",
+   "type": "positive",
+   "skills": [
+    "the-forge",
+    "meshoptimizer",
+    "jolt-physics",
+    "recast-navigation",
+    "gltf-transform-pipeline",
+    "ozz-animation"
+   ]
+  },
+  {
+   "path": "examples/05-godot-voxel-destructible.md",
+   "title": "Godot: destructible voxel terrain players can dig",
+   "type": "positive",
+   "skills": [
+    "godot-voxel-tools",
+    "fastnoise2"
+   ]
+  },
+  {
+   "path": "examples/06-web-adaptive-music.md",
+   "title": "Web game: music that builds up with the action",
+   "type": "positive",
+   "skills": [
+    "walzer-adaptive-music"
+   ]
+  },
+  {
+   "path": "examples/07-unity-effekseer-vfx.md",
+   "title": "Unity: authored spell VFX with Effekseer",
+   "type": "positive",
+   "skills": [
+    "effekseer"
+   ]
+  },
+  {
+   "path": "examples/08-godot-physics-no-skill.md",
+   "title": "Godot 4.4+ physics: no skill needed",
+   "type": "negative",
+   "skills": []
+  },
+  {
+   "path": "examples/09-godot-noise-heightmap-terrain.md",
+   "title": "Godot open world: noise heightmap into Terrain3D",
+   "type": "positive",
+   "skills": [
+    "fastnoise2",
+    "terrain3d"
+   ]
+  },
+  {
+   "path": "examples/10-material-library-ci.md",
+   "title": "Tileable PBR material library for Godot and Unity, exported in CI",
+   "type": "positive",
+   "skills": [
+    "material-maker"
+   ]
+  }
+ ],
+ "eval": {
+  "about": "Recorded routing eval runs. Each run gives one model only the router and every skill description at that commit and records its first pick per case. Re-record when evals/routing.yaml changes; tools/validate.py checks prompt_set_sha256.",
+  "cli": "codex exec --skip-git-repo-check -s read-only -",
+  "scoring": "first pick equals the case's 'first'",
+  "date": "2026-12-09",
+  "prompt_set_sha256": "b4c41b206a3e1fdbda64049ff022333dcee5df3d00c447d6655b94fe01df4d43",
+  "cases": [
+   {
+    "id": "r01",
+    "prompt": "Stacked crates jitter in my Godot 4.5 game. Do I need to integrate the Jolt library myself?",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "jolt-physics",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r02",
+    "prompt": "Importing a GLB into Godot fails with: required extension 'EXT_meshopt_compression' is not supported.",
+    "expected_first": "godot-asset-import",
+    "expected_chain": [
+     "godot-asset-import",
+     "gltf-transform-pipeline"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r03",
+    "prompt": "I have an OBJ from an AI mesh generator with no UVs and want to hand-paint PBR channels on it in a node-based tool.",
+    "expected_first": "xatlas-uv-unwrap",
+    "expected_chain": [
+     "xatlas-uv-unwrap",
+     "material-maker"
+    ],
+    "near_miss": "material-maker",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r04",
+    "prompt": "We keep stone and metal materials as .ptex node graphs; re-export them as Godot 4 .tres materials in CI.",
+    "expected_first": "material-maker",
+    "expected_chain": [
+     "material-maker"
+    ],
+    "near_miss": "godot-asset-import",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r05",
+    "prompt": "Unity 6 game must download player-made GLB models from a URL at runtime, and they render pink in the build.",
+    "expected_first": "unity-gltfast-import",
+    "expected_chain": [
+     "unity-gltfast-import"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r06",
+    "prompt": "Shrink a 40 MB GLB for a mobile web game with a single native binary, including KTX2 textures.",
+    "expected_first": "meshoptimizer",
+    "expected_chain": [
+     "meshoptimizer",
+     "gltf-transform-pipeline"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r07",
+    "prompt": "Our Node build script must Draco-compress every glTF and fail the build if any file is invalid.",
+    "expected_first": "gltf-transform-pipeline",
+    "expected_chain": [
+     "gltf-transform-pipeline"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r08",
+    "prompt": "Players should be able to dig tunnels and caves into the ground of my Godot 4 game.",
+    "expected_first": "godot-voxel-tools",
+    "expected_chain": [
+     "godot-voxel-tools"
+    ],
+    "near_miss": "terrain3d",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r09",
+    "prompt": "Open-world Godot 4 level: import a World Machine heightmap, paint grass and rock, then bake a navmesh.",
+    "expected_first": "terrain3d",
+    "expected_chain": [
+     "terrain3d"
+    ],
+    "near_miss": "godot-voxel-tools",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r10",
+    "prompt": "My Unity game needs NPCs to pathfind around obstacles on a baked navmesh.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "recast-navigation",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r11",
+    "prompt": "A headless C++ game server needs pathfinding and crowd avoidance for 500 agents.",
+    "expected_first": "recast-navigation",
+    "expected_chain": [
+     "recast-navigation"
+    ],
+    "near_miss": "jolt-physics",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r12",
+    "prompt": "Custom C++ engine: sampling my glTF character's clips fails because skeleton.num_joints() != animation.num_tracks().",
+    "expected_first": "ozz-animation",
+    "expected_chain": [
+     "ozz-animation"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r13",
+    "prompt": "Show a captured .spz scan of a courtyard next to my three.js meshes in the browser.",
+    "expected_first": "gaussian-splat-rendering",
+    "expected_chain": [
+     "gaussian-splat-rendering"
+    ],
+    "near_miss": "multiview-ai-texture-projection",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r14",
+    "prompt": "Generate 4k heightmaps and biome masks fast in C++ from a noise graph my designer edits visually.",
+    "expected_first": "fastnoise2",
+    "expected_chain": [
+     "fastnoise2"
+    ],
+    "near_miss": "material-maker",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r15",
+    "prompt": "Spell and explosion effects authored once by our designer, played in Unity and in our C++ level editor.",
+    "expected_first": "effekseer",
+    "expected_chain": [
+     "effekseer"
+    ],
+    "near_miss": "the-forge",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r16",
+    "prompt": "I just want a small dust puff when the player lands in my Godot 4 game.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "effekseer",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r17",
+    "prompt": "My HTML5 game should have music whose drum and lead layers come in as enemies get closer, without big audio files.",
+    "expected_first": "walzer-adaptive-music",
+    "expected_chain": [
+     "walzer-adaptive-music"
+    ],
+    "near_miss": "effekseer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r18",
+    "prompt": "I'm writing my own engine: DX12 now, Vulkan and Metal later. I need the low-level rendering foundation.",
+    "expected_first": "the-forge",
+    "expected_chain": [
+     "the-forge"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r19",
+    "prompt": "Texture an AI-generated creature by rendering grey clay views from 24 cameras and painting them with an image model.",
+    "expected_first": "multiview-ai-texture-projection",
+    "expected_chain": [
+     "multiview-ai-texture-projection"
+    ],
+    "near_miss": "material-maker",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r20",
+    "prompt": "Deterministic rollback netcode for my custom C++ fighting game needs rigid bodies and a character controller.",
+    "expected_first": "jolt-physics",
+    "expected_chain": [
+     "jolt-physics"
+    ],
+    "near_miss": "recast-navigation",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r21",
+    "prompt": "Godot imports my GLB, but I need a convex collider and a walkable navmesh generated from node names in the scene.",
+    "expected_first": "godot-asset-import",
+    "expected_chain": [
+     "godot-asset-import"
+    ],
+    "near_miss": "recast-navigation",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r22",
+    "prompt": "A 3M-triangle GLB scan needs LODs and the smallest possible file in one native command with gltfpack.",
+    "expected_first": "meshoptimizer",
+    "expected_chain": [
+     "meshoptimizer"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r23",
+    "prompt": "In CI I need to resize textures, convert them to KTX2, Draco-compress the meshes and run the Khronos validator on every GLB.",
+    "expected_first": "gltf-transform-pipeline",
+    "expected_chain": [
+     "gltf-transform-pipeline"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r24",
+    "prompt": "Our Unity 6 project already imports FBX characters fine with the native importer. Should we add a glTF loader?",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "unity-gltfast-import",
+    "subset": "routing",
+    "outcome": "no-skill"
+   },
+   {
+    "id": "r25",
+    "prompt": "My Unity 6 player build shows pink materials on glTF models that look fine in the editor.",
+    "expected_first": "unity-gltfast-import",
+    "expected_chain": [
+     "unity-gltfast-import"
+    ],
+    "near_miss": "godot-asset-import",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r26",
+    "prompt": "Godot says: Unable to load addon script from path, right after I installed Terrain3D.",
+    "expected_first": "terrain3d",
+    "expected_chain": [
+     "terrain3d"
+    ],
+    "near_miss": "godot-voxel-tools",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r27",
+    "prompt": "Players in my Godot 4 game need to tunnel through a mountain and build caves with a pickaxe.",
+    "expected_first": "godot-voxel-tools",
+    "expected_chain": [
+     "godot-voxel-tools"
+    ],
+    "near_miss": "terrain3d",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r28",
+    "prompt": "I modelled a fixed cave level in Blender and need it in Godot 4 with collision.",
+    "expected_first": "godot-asset-import",
+    "expected_chain": [
+     "godot-asset-import"
+    ],
+    "near_miss": "godot-voxel-tools",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r29",
+    "prompt": "Generate a 4096 by 4096 heightmap from layered simplex noise and domain warp in C++, as fast as possible with SIMD.",
+    "expected_first": "fastnoise2",
+    "expected_chain": [
+     "fastnoise2"
+    ],
+    "near_miss": "terrain3d",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r30",
+    "prompt": "In Godot I need a handful of noise samples per frame to make a torch flicker.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "fastnoise2",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r31",
+    "prompt": "Our custom C++ server loads level geometry but the baked navmesh comes out empty.",
+    "expected_first": "recast-navigation",
+    "expected_chain": [
+     "recast-navigation"
+    ],
+    "near_miss": "jolt-physics",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r32",
+    "prompt": "Unreal Engine NPCs need to path around obstacles in my level.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "recast-navigation",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r33",
+    "prompt": "My custom C++ engine needs a character controller and ragdolls, and the LTO link fails against the physics library.",
+    "expected_first": "jolt-physics",
+    "expected_chain": [
+     "jolt-physics"
+    ],
+    "near_miss": "recast-navigation",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r34",
+    "prompt": "I'm making a 2D platformer in Godot and need rigid body physics.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "jolt-physics",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r35",
+    "prompt": "In my custom C++ engine, skeleton.num_joints() doesn't match animation.num_tracks().",
+    "expected_first": "ozz-animation",
+    "expected_chain": [
+     "ozz-animation"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r36",
+    "prompt": "I need a blend tree for character animation in my Unity 6 game.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "ozz-animation",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r37",
+    "prompt": "A designer authors spell effects once in an editor, and we play the .efkefc files in Unreal and in a WebGL build.",
+    "expected_first": "effekseer",
+    "expected_chain": [
+     "effekseer"
+    ],
+    "near_miss": "none",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r38",
+    "prompt": "We have a mastered, licensed soundtrack and want it routed through FMOD in Unity.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "walzer-adaptive-music",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r39",
+    "prompt": "My web game has a tiny download budget, so write the music as JavaScript code with layers that fade in as danger rises.",
+    "expected_first": "walzer-adaptive-music",
+    "expected_chain": [
+     "walzer-adaptive-music"
+    ],
+    "near_miss": "none",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r40",
+    "prompt": "Show a captured .spz courtyard scan next to our GLB props in a three.js scene on mobile.",
+    "expected_first": "gaussian-splat-rendering",
+    "expected_chain": [
+     "gaussian-splat-rendering"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r41",
+    "prompt": "Can I render Gaussian splats natively in my Unity project?",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "gaussian-splat-rendering",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r42",
+    "prompt": "Convert a splat PLY into glTF with KHR_gaussian_splatting using gltfpack.",
+    "expected_first": "gaussian-splat-rendering",
+    "expected_chain": [
+     "gaussian-splat-rendering"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r43",
+    "prompt": "My generated mesh has overlapping, garbage UVs. Repack all the parts into one clean atlas for baking.",
+    "expected_first": "xatlas-uv-unwrap",
+    "expected_chain": [
+     "xatlas-uv-unwrap"
+    ],
+    "near_miss": "multiview-ai-texture-projection",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r44",
+    "prompt": "I only need lightmap UV2 for baked lighting in Godot.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "xatlas-uv-unwrap",
+    "subset": "routing",
+    "outcome": "engine-feature"
+   },
+   {
+    "id": "r45",
+    "prompt": "Batch-export every .ptex material from the command line to Unreal-ready textures.",
+    "expected_first": "material-maker",
+    "expected_chain": [
+     "material-maker"
+    ],
+    "near_miss": "fastnoise2",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r46",
+    "prompt": "Re-texture a generated sword so it looks hand-painted: render grey clay views, paint them with an image model and project them onto its existing UVs.",
+    "expected_first": "multiview-ai-texture-projection",
+    "expected_chain": [
+     "multiview-ai-texture-projection"
+    ],
+    "near_miss": "material-maker",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r47",
+    "prompt": "I'm porting my own C++ engine to DirectX 12, Vulkan and Metal and need a renderer base with shader translation.",
+    "expected_first": "the-forge",
+    "expected_chain": [
+     "the-forge"
+    ],
+    "near_miss": "none",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r48",
+    "prompt": "I'm building an indie 3D game and need a renderer. Should I write one on DirectX 12?",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "the-forge",
+    "subset": "routing",
+    "outcome": "no-skill"
+   },
+   {
+    "id": "r49",
+    "prompt": "Godot 4.7 console: glTF: Can't import file 'rock.glb', required extension 'EXT_meshopt_compression' is not supported. Are you missing a GLTFDocumentExtension plugin?",
+    "expected_first": "godot-asset-import",
+    "expected_chain": [
+     "godot-asset-import",
+     "gltf-transform-pipeline"
+    ],
+    "near_miss": "meshoptimizer",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r50",
+    "prompt": "Godot 4 says: Unable to load addon script from path 'res://addons/terrain_3d/terrain_3d.gd'",
+    "expected_first": "terrain3d",
+    "expected_chain": [
+     "terrain3d"
+    ],
+    "near_miss": "godot-voxel-tools",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r51",
+    "prompt": "Unity 6 player build: my glTFast-imported models render wrong or pink, but they look fine in the Editor.",
+    "expected_first": "unity-gltfast-import",
+    "expected_chain": [
+     "unity-gltfast-import"
+    ],
+    "near_miss": "godot-asset-import",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r52",
+    "prompt": "ozz sample: skeleton.num_joints() != animation.num_tracks() when I load my walk clip in my custom C++ engine",
+    "expected_first": "ozz-animation",
+    "expected_chain": [
+     "ozz-animation"
+    ],
+    "near_miss": "none",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r53",
+    "prompt": "Linker: libJolt.a: error adding symbols: file format not recognized",
+    "expected_first": "jolt-physics",
+    "expected_chain": [
+     "jolt-physics"
+    ],
+    "near_miss": "recast-navigation",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r54",
+    "prompt": "My Recast bake finishes, but the navmesh is empty or sits on the ceilings of my level.",
+    "expected_first": "recast-navigation",
+    "expected_chain": [
+     "recast-navigation"
+    ],
+    "near_miss": "jolt-physics",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r55",
+    "prompt": "Unity 6: Multiple scripted importers are set to import files of type .glb",
+    "expected_first": "unity-gltfast-import",
+    "expected_chain": [
+     "unity-gltfast-import"
+    ],
+    "near_miss": "gltf-transform-pipeline",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r56",
+    "prompt": "Custom C++ engine build: error LNK2001: unresolved external symbol SmartNodeManager::DecReference after adding FastNoise2",
+    "expected_first": "fastnoise2",
+    "expected_chain": [
+     "fastnoise2"
+    ],
+    "near_miss": "material-maker",
+    "subset": "error-start",
+    "outcome": "skill"
+   },
+   {
+    "id": "r57",
+    "prompt": "In Unity 6 I want a large sculptable heightmap terrain that I can paint and bake a navmesh on.",
+    "expected_first": "none",
+    "expected_chain": [],
+    "near_miss": "terrain3d",
+    "subset": "routing",
+    "outcome": "no-skill"
+   }
+  ],
+  "results": {
+   "main": {
+    "commit": "daceb7878c857f20cf3c524587a301018088d98a",
+    "runs": [
+     {
+      "run": 1,
+      "score": 56,
+      "total": 57,
+      "near_miss_score": 52,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 48,
+       "total": 49
+      },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 44,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r48",
+        "got": "the-forge"
+       }
+      ]
+     },
+     {
+      "run": 2,
+      "score": 54,
+      "total": 57,
+      "near_miss_score": 50,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 46,
+       "total": 49
+      },
+      "original_48": {
+       "score": 45,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 42,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r02",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r48",
+        "got": "the-forge"
+       }
+      ]
+     },
+     {
+      "run": 3,
+      "score": 54,
+      "total": 57,
+      "near_miss_score": 50,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 46,
+       "total": 49
+      },
+      "original_48": {
+       "score": 45,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 42,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r02",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r48",
+        "got": "the-forge"
+       }
+      ]
+     }
+    ]
+   },
+   "v2": {
+    "commit": "88c77325363197a9bc52ae9a6b2015b43f6d89c1",
+    "runs": [
+     {
+      "run": 1,
+      "score": 56,
+      "total": 57,
+      "near_miss_score": 52,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 48,
+       "total": 49
+      },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 44,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r42",
+        "got": "meshoptimizer"
+       }
+      ]
+     },
+     {
+      "run": 2,
+      "score": 57,
+      "total": 57,
+      "near_miss_score": 53,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 49,
+       "total": 49
+      },
+      "original_48": {
+       "score": 48,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 45,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": []
+     },
+     {
+      "run": 3,
+      "score": 56,
+      "total": 57,
+      "near_miss_score": 52,
+      "near_miss_total": 53,
+      "routing": {
+       "score": 48,
+       "total": 49
+      },
+      "original_48": {
+       "score": 47,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 44,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "picks": {
+   "main": {
+    "1": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "meshoptimizer",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    },
+    "2": {
+     "r01": "none",
+     "r02": "gltf-transform-pipeline",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    },
+    "3": {
+     "r01": "none",
+     "r02": "gltf-transform-pipeline",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    }
+   },
+   "v2": {
+    "1": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "meshoptimizer",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "meshoptimizer",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    },
+    "2": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "meshoptimizer",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    },
+    "3": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    }
+   }
+  }
+ }
+}

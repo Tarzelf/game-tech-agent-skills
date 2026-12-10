@@ -118,6 +118,9 @@ def _gt4():
 @check("AC-GT5 generated blocks match graph.yaml")
 def _gt5():
     for path, new in generate.render_all().items():
+        if not os.path.exists(path):
+            fail("AC-GT5", f"{os.path.relpath(path, gtas.ROOT)} is missing; run python3 tools/generate.py")
+            continue
         with open(path, encoding="utf-8") as fh:
             if fh.read() != new:
                 fail("AC-GT5", f"{os.path.relpath(path, gtas.ROOT)} is out of date; run python3 tools/generate.py")
@@ -241,7 +244,7 @@ def _gt9():
 
 @check("Links: every relative Markdown link resolves")
 def _links():
-    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md", "llms.txt"],
                              cwd=gtas.ROOT, capture_output=True, text=True).stdout.split()
     for rel in tracked:
         path = os.path.join(gtas.ROOT, rel)
@@ -391,6 +394,199 @@ def _banner():
     n = len(graph["skills"])
     if f"**{n} connected skills" not in readme:
         fail("AC-GT18", f"the README pitch must state the real skill count ({n})")
+
+
+@check("Agent outputs: AGENTS.md, llms.txt and dist-data/routing.json match graph.yaml and the eval set")
+def _agent_outputs():
+    import export
+    agents = read("AGENTS.md")
+    for name in dirs:
+        if name != gtas.ROUTER and f"[`{name}`](skills/{name}/SKILL.md)" not in agents:
+            fail("agents", f"AGENTS.md has no row for {name}")
+    for st in graph["router_steps"]:
+        if st["title"].lower() not in agents:
+            fail("agents", f"AGENTS.md is missing router step {st['id']}")
+    for need in ("Load the router first", "Not-for hit", "No match", "Verify outputs", "Don't invent", "Cite the skill"):
+        if need not in agents:
+            fail("agents", f"AGENTS.md protocol is missing '{need}'")
+    for link_name in ("[AGENTS.md](../../AGENTS.md)",):
+        if link_name not in read(f"skills/{gtas.ROUTER}/SKILL.md"):
+            fail("agents", "the router must link AGENTS.md")
+    if "(AGENTS.md)" not in read("README.md"):
+        fail("agents", "README must link AGENTS.md")
+
+    # llms.txt, per llmstxt.org: H1 first, then a blockquote, no other H1, H2 sections of link lists.
+    lines = read("llms.txt").lstrip("\ufeff").splitlines()
+    if not lines or not lines[0].startswith("# "):
+        fail("llms", "llms.txt must start with an H1")
+    first_block = next((ln for ln in lines[1:] if ln.strip()), "")
+    if not first_block.startswith("> "):
+        fail("llms", "llms.txt: the H1 must be followed by a blockquote summary")
+    if sum(1 for ln in lines if ln.startswith("# ")) != 1:
+        fail("llms", "llms.txt must have exactly one H1")
+    section, counts = None, {}
+    for ln in lines:
+        if ln.startswith("- [") and section:
+            counts[section] += 1
+        if ln.startswith("## "):
+            section = ln[3:]
+            counts[section] = 0
+        elif section and ln.strip() and not re.match(r"^- \[[^\]]+\]\([^)\s]+\)(: .+)?$", ln):
+            fail("llms", f"llms.txt: lines under '## {section}' must be '- [name](url): notes', got: {ln[:60]}")
+    for sec, n in counts.items():
+        if not n:
+            fail("llms", f"llms.txt: section '## {sec}' has no links")
+    for target in re.findall(r"\]\(([^)\s]+)\)", "\n".join(lines)):
+        if not re.match(r"^https?:", target) and not os.path.exists(os.path.join(gtas.ROOT, target)):
+            fail("llms", f"llms.txt: broken link {target}")
+    listed = set(re.findall(r"\(skills/([a-z0-9-]+)/SKILL\.md\)", "\n".join(lines)))
+    if listed != set(dirs):
+        fail("llms", f"llms.txt must list every skill; missing {sorted(set(dirs) - listed)}")
+
+    # routing.json: parses, has every skill, and its eval block matches evals/ exactly.
+    import json
+    try:
+        data = json.loads(read(export.ROUTING_JSON))
+    except ValueError as exc:
+        fail("routing.json", f"does not parse: {exc}")
+        return
+    for key in ("schema_version", "router", "edge_types", "artifacts", "skills", "examples", "eval"):
+        if key not in data:
+            fail("routing.json", f"missing key {key}")
+    if {s["name"] for s in data.get("skills", [])} != set(dirs):
+        fail("routing.json", "skills[] must hold exactly the skill folders")
+    for s in data.get("skills", []):
+        for k in ("trigger", "not_for", "inputs", "outputs", "edges", "calls"):
+            if k not in s:
+                fail("routing.json", f"{s.get('name')}: missing {k}")
+        if s["name"] != gtas.ROUTER and not s.get("not_for"):
+            fail("routing.json", f"{s['name']}: empty not_for")
+    cases = export.eval_cases()
+    results = export.load_results()
+    if results["prompt_set_sha256"] != export.prompt_set_hash(cases):
+        fail("routing.json", "evals/results.json was recorded on a different prompt set; re-run the eval and re-record")
+    ids = [c["id"] for c in cases]
+    for ref, r in results["refs"].items():
+        nums = [run["run"] for run in r["runs"]]
+        if len(set(nums)) < 3 or len(set(nums)) != len(nums):
+            fail("routing.json", f"evals/results.json: {ref} needs 3+ runs with unique run numbers, has {nums}")
+        for run in r["runs"]:
+            if sorted(run["picks"]) != sorted(ids):
+                fail("routing.json", f"evals/results.json: {ref} run {run['run']} doesn't cover every case")
+            bad = {p for p in run["picks"].values() if p is not None and p != "none" and p not in skills}
+            if bad:
+                fail("routing.json", f"evals/results.json: {ref} run {run['run']} has unknown picks {sorted(bad)}")
+
+
+@check("AC-GT23/24/25/27/30 routing docs, recovery, near-miss pairs, lookup, statechart")
+def _routing_docs():
+    import export
+    names = set(skills)
+
+    # GT25: every skill (router excepted) has 2+ recovery rows quoted from its own SKILL.md, and a fallback.
+    for s in graph["skills"]:
+        if s["name"] == gtas.ROUTER:
+            continue
+        rows = s.get("recovery") or []
+        if len(rows) < 2:
+            fail("AC-GT25", f"{s['name']}: needs 2+ recovery rows, has {len(rows)}")
+        text = read(f"skills/{s['name']}/SKILL.md")
+        for r in rows:
+            if r["error"] not in text:
+                fail("AC-GT25", f"{s['name']}: recovery error not found verbatim in its SKILL.md: {r['error'][:60]}")
+            t = r["then"]
+            if t not in ("fix", "human") and not t.startswith("engine:") and t not in names:
+                fail("AC-GT25", f"{s['name']}: recovery 'then' is not fix, human, engine:<x> or a skill: {t}")
+        fb = s.get("fallback")
+        if not fb:
+            fail("AC-GT25", f"{s['name']}: no fallback")
+        elif fb != "human" and not fb.startswith("engine:") and fb not in names:
+            fail("AC-GT25", f"{s['name']}: fallback is not a skill, engine:<x> or human: {fb}")
+        elif fb == s["name"]:
+            fail("AC-GT25", f"{s['name']}: fallback points at itself")
+
+    # GT24: 5+ near-miss pairs, each matching the eval label.
+    cases = export.cases_by_id()
+    pairs = graph.get("near_miss_pairs") or []
+    if len(pairs) < 5:
+        fail("AC-GT24", f"need 5+ near-miss pairs, have {len(pairs)}")
+    for p in pairs:
+        c = cases.get(p["eval_id"])
+        if not c:
+            fail("AC-GT24", f"near-miss pair names unknown eval case {p['eval_id']}")
+            continue
+        if c["first"] != p["expected"]:
+            fail("AC-GT24", f"{p['eval_id']}: pair says expected {p['expected']}, eval says {c['first']}")
+        if c.get("near_miss") != p["near_miss"]:
+            fail("AC-GT24", f"{p['eval_id']}: pair says near miss {p['near_miss']}, eval says {c.get('near_miss')}")
+    doc = read("docs/routing.md")
+    for p in pairs:
+        if f"| {p['eval_id']} |" not in doc:
+            fail("AC-GT24", f"docs/routing.md is missing near-miss pair {p['eval_id']}")
+    if "```mermaid\nstateDiagram-v2" not in doc:
+        fail("AC-GT24", "docs/routing.md has no mermaid statechart")
+
+    # GT26: 8+ error-start prompts.
+    err = [c for c in cases.values() if c.get("subset") == "error-start"]
+    if len(err) < 8:
+        fail("AC-GT26", f"need 8+ error-start prompts, have {len(err)}")
+    for c in cases.values():
+        if c.get("subset", "routing") not in ("routing", "error-start"):
+            fail("AC-GT26", f"{c['id']}: unknown subset {c['subset']}")
+        if c["first"] == "none" and c.get("none_outcome", "engine-feature") not in ("engine-feature", "no-skill"):
+            fail("AC-GT30", f"{c['id']}: none_outcome must be engine-feature or no-skill")
+        if c["first"] != "none" and "none_outcome" in c:
+            fail("AC-GT30", f"{c['id']}: none_outcome only applies when first is none")
+
+    # GT23: lookup agrees with the router's artifact table.
+    for msg in export.lookup_vs_router_table(graph):
+        fail("AC-GT23", msg)
+
+    # GT30: statechart structure (decisions to the first outcome, cycles, dead ends). The outcome label
+    # of each eval prompt is its expected label, not a simulated route through the chart.
+    for msg in export.statechart_check(graph):
+        fail("AC-GT30", msg)
+    # GT30: every skill-to-skill next edge declares the artifact it hands over, and the artifact-stage
+    # graph built from those handoffs must be a DAG.
+    for h in export.next_handoffs(graph):
+        if not h["artifacts"]:
+            fail("AC-GT30", f"next edge {h['from']} -> {h['to']} declares no artifact")
+    for c in export.stage_cycles(graph):
+        fail("AC-GT30", "artifact-stage graph has a cycle: " + " -> ".join(c))
+    for msg in export.stage_graph(graph)[2]:
+        fail("AC-GT30", msg)
+    # Per-request chains are also checked.
+    for c in cases.values():
+        chain = c.get("chain") or []
+        if len(chain) != len(set(chain)):
+            fail("AC-GT30", f"{c['id']}: expected chain repeats a skill: {chain}")
+    # GT31: NoSkill is reachable from the engine and constraint steps, and has data naming the closest skill.
+    tr = {(t["from"], t["to"]) for t in graph["statechart"]["transitions"]}
+    for src in ("engine", "constraint"):
+        if (src, "no-skill") not in tr:
+            fail("AC-GT31", f"statechart has no {src} -> no-skill transition")
+    sc = export.statechart(graph)
+    if not any(c["outcome"] == "no-skill" and "{closest_skill}" in c["card"] for c in sc["outcome_cards"]):
+        fail("AC-GT31", "the NoSkill outcome card must name the closest skill")
+    cases31 = {(r["engine"], r["artifact"]): r for r in sc["noskill_cases"]}
+    unity_terrain = cases31.get(("unity", "terrain.heightmap"))
+    if not unity_terrain or unity_terrain["closest_skill"] != "terrain3d" or "godot" not in unity_terrain["closest_skill_engines"]:
+        fail("AC-GT31", "noskill_cases must list unity + terrain.heightmap with closest skill terrain3d on godot")
+    if not any(c["first"] == "none" and c.get("none_outcome") == "no-skill" and "unity" in c["prompt"].lower()
+               and "heightmap" in c["prompt"].lower() for c in cases.values()):
+        fail("AC-GT31", "need an eval prompt for the Unity heightmap case that ends in NoSkill")
+    outcomes = {s.get("outcome") for s in graph["statechart"]["states"] if s["kind"] == "outcome"}
+    if outcomes != {"skill", "engine-feature", "no-skill"}:
+        fail("AC-GT30", f"statechart outcomes must be skill, engine-feature, no-skill; found {sorted(outcomes)}")
+    for c in cases.values():
+        if export.outcome_of(c) not in outcomes:
+            fail("AC-GT30", f"{c['id']}: outcome {export.outcome_of(c)} is not a statechart outcome")
+
+    # GT27: llms.txt lists all skills plus router (checked above) and docs.
+    llms = read("llms.txt")
+    for need in ("docs/agent-guide.md", "docs/routing.md", "dist-data/skills.json"):
+        if f"]({need})" not in llms:
+            fail("AC-GT27", f"llms.txt does not link {need}")
 
 
 @check("Hygiene: no private paths or real-looking keys in tracked text")

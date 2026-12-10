@@ -52,6 +52,8 @@ python3 tools/eval_routing.py --ref origin/main --cmd "claude -p" --out /tmp/bas
 python3 tools/eval_routing.py --ref HEAD --cmd "claude -p" --out /tmp/candidate.json
 ```
 
+When you change `evals/routing.yaml`, re-run three times per ref and record the first picks in `evals/results.json`: the validator checks that file's `prompt_set_sha256` against the prompts, and `dist-data/routing.json` is generated from it.
+
 Any CLI that reads a prompt on stdin and prints a reply works as `--cmd`. The script runs it in an empty temporary folder so the model can't read the expected answers. Report both scores in the PR.
 
 ## Style

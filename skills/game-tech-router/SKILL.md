@@ -47,6 +47,8 @@ If a row matches, use the engine feature and stop. Load the skill only for custo
 
 If nothing fits, say so and answer from the engine's own docs. Don't force a skill. See the [negative example](../../examples/08-godot-physics-no-skill.md).
 
+The full protocol for agents (preconditions, handoffs, Not-for hits, verification and fallbacks) is in [AGENTS.md](../../AGENTS.md).
+
 ## Pick a skill
 
 <!-- BEGIN GENERATED: router-table -->
@@ -86,18 +88,20 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 | --- | --- | --- |
 | `mesh.raw` (Untextured or uncleaned GLB/OBJ mesh, often AI-generated) | [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md) | `mesh.uv` |
 | `mesh.raw` (Untextured or uncleaned GLB/OBJ mesh, often AI-generated) | [meshoptimizer](../meshoptimizer/SKILL.md) | `glb.optimized` |
-| `mesh.raw` (Untextured or uncleaned GLB/OBJ mesh, often AI-generated) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) | `mesh.clean`, `glb.validated` |
+| `mesh.raw` (Untextured or uncleaned GLB/OBJ mesh, often AI-generated) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (clean) | `mesh.clean` |
 | `mesh.clean` (Welded mesh with degenerates removed) | [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md) | `mesh.uv` |
 | `mesh.uv` (Mesh with a clean, non-overlapping UV0) | [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md) | `mesh.textured`, `splat` |
 | `mesh.uv` (Mesh with a clean, non-overlapping UV0) | [material-maker](../material-maker/SKILL.md) | `material.pbr` |
 | `mesh.textured` (Textured GLB with a baked UV texture) | [meshoptimizer](../meshoptimizer/SKILL.md) | `glb.optimized` |
-| `mesh.textured` (Textured GLB with a baked UV texture) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) | `mesh.clean`, `glb.validated` |
+| `mesh.textured` (Textured GLB with a baked UV texture) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (pack) | `glb.packed` |
 | `splat` (Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG) | [meshoptimizer](../meshoptimizer/SKILL.md) | `glb.optimized` |
+| `splat` (Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (pack) | `glb.packed` |
 | `splat` (Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG) | [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md) | `web.scene` |
-| `glb.optimized` (Simplified or compressed glTF/GLB) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) | `mesh.clean`, `glb.validated` |
+| `glb.optimized` (Simplified or compressed glTF/GLB) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (validate) | `glb.validated` |
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [godot-asset-import](../godot-asset-import/SKILL.md) | `scene.engine`, `mesh.collision` |
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [unity-gltfast-import](../unity-gltfast-import/SKILL.md) | `scene.engine` |
 | `glb.optimized` (Simplified or compressed glTF/GLB) | [the-forge](../the-forge/SKILL.md) | `renderer.app` |
+| `glb.packed` (glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization) | [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md) (validate) | `glb.validated` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [godot-asset-import](../godot-asset-import/SKILL.md) | `scene.engine`, `mesh.collision` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [unity-gltfast-import](../unity-gltfast-import/SKILL.md) | `scene.engine` |
 | `glb.validated` (glTF/GLB that passes the Khronos validator) | [ozz-animation](../ozz-animation/SKILL.md) | `anim.runtime` |

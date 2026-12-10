@@ -12,7 +12,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gtas  # noqa: E402
+import gtas
+import export  # noqa: E402
 
 NOTE = "<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->"
 LABEL = {
@@ -134,10 +135,16 @@ def artifact_table(graph):
     rows = ["| I have… | Load | To get… |", "| --- | --- | --- |"]
     arts = graph["artifacts"]
     for a, desc in arts.items():
-        users = [s for s in graph["skills"] if a in s["inputs"]]
-        for s in users:
-            outs = ", ".join(f"`{o}`" for o in s["outputs"])
-            rows.append(f"| `{a}` ({desc}) | {link(s['name'])} | {outs} |")
+        for s in graph["skills"]:
+            ops = s.get("operations") or []
+            if ops:
+                for op in ops:
+                    if a in (op.get("inputs") or []):
+                        outs = ", ".join(f"`{o}`" for o in op.get("outputs") or [])
+                        rows.append(f"| `{a}` ({desc}) | {link(s['name'])} ({op['id']}) | {outs} |")
+            elif a in s["inputs"]:
+                outs = ", ".join(f"`{o}`" for o in s["outputs"])
+                rows.append(f"| `{a}` ({desc}) | {link(s['name'])} | {outs} |")
     return "\n".join([NOTE, ""] + rows)
 
 
@@ -241,6 +248,7 @@ def render_all():
     text = replace_block(text, "skill-table", readme_table(graph), readme)
     text = replace_block(text, "examples", readme_examples(exs), readme)
     outputs[readme] = text
+    outputs.update(export.render(graph, exs))
     return outputs
 
 
@@ -248,11 +256,14 @@ def main():
     check = "--check" in sys.argv
     changed = []
     for path, new in render_all().items():
-        with open(path, encoding="utf-8") as fh:
-            old = fh.read()
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                old = fh.read()
         if old != new:
             changed.append(os.path.relpath(path, gtas.ROOT))
             if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(new)
     if check and changed:
