@@ -49,6 +49,27 @@ If nothing fits, say so and answer from the engine's own docs. Don't force a ski
 
 The full protocol for agents (preconditions, handoffs, Not-for hits, verification and fallbacks) is in [AGENTS.md](../../AGENTS.md).
 
+<!-- BEGIN GENERATED: protocol -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+## Usage protocol
+
+Follow these steps in order. This is the protocol from `AGENTS.md`, compressed so it travels with the installed router.
+
+1. **Load the router first.** You are in it: don't pick a skill from memory.
+2. **Built-in check (Step 0).** If the engine already does the job (Step 0 table above), use the engine feature and load no skill.
+3. **Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing.
+4. **Check preconditions.** If an input artifact is missing, run the skill that produces it first (its `requires` edge or the artifact table below). Load the full `SKILL.md` and follow its install and version notes.
+5. **Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the artifact named in the contract, in the format the next skill reads (for example, no Meshopt or Draco into Godot).
+6. **Not-for hit.** If the request matches a skill's `Not for` line, switch to the skill in its `(use …)`. If that says engine built-in, stop and use the engine.
+7. **No match.** Say no skill applies and answer from the engine's own docs. Don't force a skill.
+8. **Verify outputs** with the skill's verify step at every boundary (for glTF, `gltf-transform validate` after each tool that writes it).
+9. **On failure,** use the skill's pitfalls section first, then its `alternative` edge. Report what failed and what you tried.
+10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks unverified or reconstructed stays marked in your answer.
+11. **Cite the skill** by name and path for each step you take.
+12. **Don't loop on the same artifact.** Follow skill-to-skill `next` edges only while the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → validated GLB. If the next skill would hand back an artifact from a stage you already passed, stop and report. The router's own `next` edges are exempt: they carry the request, not an artifact.
+<!-- END GENERATED: protocol -->
+
 ## Pick a skill
 
 <!-- BEGIN GENERATED: router-table -->

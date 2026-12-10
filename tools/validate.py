@@ -296,6 +296,52 @@ def _orphans():
             fail("orphans", f"{name} has no edges in graph.yaml (only the router points at it)")
 
 
+STEP_RE = re.compile(r"^(\d+)\. \*\*(.+?)\*\*", re.M)
+
+
+def protocol_steps(text, start, end=None):
+    """Numbered steps '**title**' between the heading `start` and the next `end` marker."""
+    i = text.find(start)
+    if i < 0:
+        return None
+    body = text[i + len(start):]
+    if end:
+        j = body.find(end)
+        if j < 0:
+            return None
+        body = body[:j]
+    else:
+        j = re.search(r"^## ", body, re.M)
+        body = body[: j.start()] if j else body
+    return [(int(n), title.strip().rstrip(":.").strip()) for n, title in STEP_RE.findall(body)]
+
+
+@check("AC-GT32 installed router carries the usage protocol, in step with AGENTS.md")
+def _router_protocol():
+    steps = graph.get("protocol") or []
+    want = [(s["n"], s["title"].strip().rstrip(":.").strip()) for s in steps]
+    if [n for n, _ in want] != list(range(1, len(want) + 1)) or len(want) < 12:
+        fail("AC-GT32", f"graph.yaml protocol must be steps 1..12 in order, got {[n for n, _ in want]}")
+    for s in steps:
+        for key in ("full", "short"):
+            m = re.match(r"\*\*(.+?)\*\*", str(s.get(key, "")))
+            if not m or m.group(1).strip().rstrip(":.").strip() != s["title"].strip().rstrip(":.").strip():
+                fail("AC-GT32", f"graph.yaml protocol step {s['n']}: `{key}` must start with **{s['title']}**")
+    agents = protocol_steps(read("AGENTS.md"), "\n## Protocol\n")
+    router_text = read(f"skills/{gtas.ROUTER}/SKILL.md")
+    router = protocol_steps(router_text, "<!-- BEGIN GENERATED: protocol -->", "<!-- END GENERATED: protocol -->")
+    if agents != want:
+        fail("AC-GT32", f"AGENTS.md protocol differs from graph.yaml protocol: {agents}")
+    if router is None:
+        fail("AC-GT32", "the router SKILL.md has no generated protocol block")
+    elif router != want:
+        fail("AC-GT32", f"the router SKILL.md protocol differs from graph.yaml protocol: {router}")
+    if router is not None:
+        block = router_text.split("<!-- BEGIN GENERATED: protocol -->", 1)[1].split("<!-- END GENERATED: protocol -->", 1)[0]
+        if re.search(r"\]\((?!#)", block):
+            fail("AC-GT32", "the router protocol block must not link to files outside the skill folder")
+
+
 @check("Router stays thin: hand-written lines are few, the rest is generated")
 def _router_thin():
     _, text, _ = gtas.read_skill(gtas.ROUTER)
