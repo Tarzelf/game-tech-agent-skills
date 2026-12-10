@@ -43,6 +43,7 @@ artifacts:
   material.pbr: PBR texture maps plus an engine material file such as .tres or .mat
   splat: Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG
   glb.optimized: Simplified or compressed glTF/GLB
+  glb.packed: glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization
   glb.validated: glTF/GLB that passes the Khronos validator
   scene.engine: Model imported into a Godot or Unity scene
   mesh.collision: Collision geometry such as convex proxies or static trimesh
@@ -285,6 +286,7 @@ skills:
         target: gltf-transform-pipeline
         when: the textured GLB needs texture resizing, KTX2/WebP or validation
         artifact: mesh.textured
+        operation: pack
       - type: next
         target: gaussian-splat-rendering
         when: you chose splat output and show it on the web with three.js
@@ -382,6 +384,7 @@ skills:
         target: gltf-transform-pipeline
         when: validate the gltfpack output before any engine import
         artifact: glb.optimized
+        operation: validate
       - type: next
         target: godot-asset-import
         when: target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)
@@ -417,6 +420,19 @@ skills:
     inputs: [mesh.raw, mesh.textured, glb.optimized]
     outputs: [mesh.clean, glb.validated]
     fallback: meshoptimizer
+    # gltf-transform is modelled per operation in the artifact-stage graph: each operation reads and
+    # writes its own artifacts, so packing or validating a file never sends it back to cleanup.
+    operations:
+      - id: clean
+        inputs: [mesh.raw]
+        outputs: [mesh.clean]
+      - id: pack
+        inputs: [mesh.textured, splat]
+        outputs: [glb.packed]
+      - id: validate
+        inputs: [glb.optimized]
+        outputs: [glb.validated]
+        terminal: true
     edges:
       - type: alternative
         target: meshoptimizer

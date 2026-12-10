@@ -542,7 +542,8 @@ def _routing_docs():
     for msg in export.lookup_vs_router_table(graph):
         fail("AC-GT23", msg)
 
-    # GT30: statechart structure, and every eval prompt reaches exactly one outcome.
+    # GT30: statechart structure (decisions to the first outcome, cycles, dead ends). The outcome label
+    # of each eval prompt is its expected label, not a simulated route through the chart.
     for msg in export.statechart_check(graph):
         fail("AC-GT30", msg)
     # GT30: every skill-to-skill next edge declares the artifact it hands over, and the artifact-stage
@@ -552,6 +553,8 @@ def _routing_docs():
             fail("AC-GT30", f"next edge {h['from']} -> {h['to']} declares no artifact")
     for c in export.stage_cycles(graph):
         fail("AC-GT30", "artifact-stage graph has a cycle: " + " -> ".join(c))
+    for msg in export.stage_graph(graph)[2]:
+        fail("AC-GT30", msg)
     # Per-request chains are also checked.
     for c in cases.values():
         chain = c.get("chain") or []

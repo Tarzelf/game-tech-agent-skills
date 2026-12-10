@@ -567,7 +567,8 @@
      "artifacts": [
       "mesh.textured"
      ],
-     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation",
+     "operation": "pack"
     },
     {
      "from": "multiview-ai-texture-projection",
@@ -599,7 +600,8 @@
      "artifacts": [
       "glb.optimized"
      ],
-     "when": "validate the gltfpack output before any engine import"
+     "when": "validate the gltfpack output before any engine import",
+     "operation": "validate"
     },
     {
      "from": "meshoptimizer",
@@ -718,10 +720,15 @@
     "nodes": [
      "anim.runtime",
      "glb.optimized",
+     "glb.packed",
      "glb.validated",
+     "gltf-transform-pipeline#clean",
+     "gltf-transform-pipeline#pack",
+     "gltf-transform-pipeline#validate",
      "material.pbr",
      "mesh.clean",
      "mesh.collision",
+     "mesh.raw",
      "mesh.textured",
      "mesh.uv",
      "navmesh",
@@ -739,173 +746,197 @@
      {
       "from": "mesh.textured",
       "to": "glb.optimized",
-      "via": "meshoptimizer",
-      "from_skill": "multiview-ai-texture-projection"
+      "via": "meshoptimizer"
      },
      {
       "from": "splat",
       "to": "glb.optimized",
-      "via": "meshoptimizer",
-      "from_skill": "multiview-ai-texture-projection"
+      "via": "meshoptimizer"
      },
      {
       "from": "mesh.textured",
-      "to": "mesh.clean",
+      "to": "gltf-transform-pipeline#pack",
       "via": "gltf-transform-pipeline",
-      "from_skill": "multiview-ai-texture-projection"
+      "operation": "pack"
      },
      {
-      "from": "mesh.textured",
-      "to": "glb.validated",
+      "from": "gltf-transform-pipeline#pack",
+      "to": "glb.packed",
       "via": "gltf-transform-pipeline",
-      "from_skill": "multiview-ai-texture-projection"
+      "operation": "pack",
+      "terminal": false
      },
      {
       "from": "splat",
       "to": "web.scene",
-      "via": "gaussian-splat-rendering",
-      "from_skill": "multiview-ai-texture-projection"
+      "via": "gaussian-splat-rendering"
      },
      {
       "from": "mesh.uv",
       "to": "mesh.textured",
-      "via": "multiview-ai-texture-projection",
-      "from_skill": "xatlas-uv-unwrap"
+      "via": "multiview-ai-texture-projection"
      },
      {
       "from": "mesh.uv",
       "to": "splat",
-      "via": "multiview-ai-texture-projection",
-      "from_skill": "xatlas-uv-unwrap"
+      "via": "multiview-ai-texture-projection"
      },
      {
       "from": "mesh.uv",
       "to": "material.pbr",
-      "via": "material-maker",
-      "from_skill": "xatlas-uv-unwrap"
+      "via": "material-maker"
      },
      {
       "from": "glb.optimized",
-      "to": "mesh.clean",
+      "to": "gltf-transform-pipeline#validate",
       "via": "gltf-transform-pipeline",
-      "from_skill": "meshoptimizer"
+      "operation": "validate"
      },
      {
-      "from": "glb.optimized",
+      "from": "gltf-transform-pipeline#validate",
       "to": "glb.validated",
       "via": "gltf-transform-pipeline",
-      "from_skill": "meshoptimizer"
+      "operation": "validate",
+      "terminal": true
      },
      {
       "from": "glb.optimized",
       "to": "scene.engine",
-      "via": "godot-asset-import",
-      "from_skill": "meshoptimizer"
+      "via": "godot-asset-import"
      },
      {
       "from": "glb.optimized",
       "to": "mesh.collision",
-      "via": "godot-asset-import",
-      "from_skill": "meshoptimizer"
+      "via": "godot-asset-import"
      },
      {
       "from": "glb.optimized",
       "to": "scene.engine",
-      "via": "unity-gltfast-import",
-      "from_skill": "meshoptimizer"
+      "via": "unity-gltfast-import"
      },
      {
       "from": "glb.optimized",
       "to": "renderer.app",
-      "via": "the-forge",
-      "from_skill": "meshoptimizer"
+      "via": "the-forge"
      },
      {
       "from": "mesh.clean",
       "to": "mesh.uv",
-      "via": "xatlas-uv-unwrap",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "xatlas-uv-unwrap"
      },
      {
       "from": "glb.validated",
       "to": "scene.engine",
-      "via": "godot-asset-import",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "godot-asset-import"
      },
      {
       "from": "glb.validated",
       "to": "mesh.collision",
-      "via": "godot-asset-import",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "godot-asset-import"
      },
      {
       "from": "glb.validated",
       "to": "scene.engine",
-      "via": "unity-gltfast-import",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "unity-gltfast-import"
      },
      {
       "from": "glb.validated",
       "to": "web.scene",
-      "via": "gaussian-splat-rendering",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "gaussian-splat-rendering"
      },
      {
       "from": "glb.validated",
       "to": "anim.runtime",
-      "via": "ozz-animation",
-      "from_skill": "gltf-transform-pipeline"
+      "via": "ozz-animation"
      },
      {
       "from": "scene.engine",
       "to": "vfx.effect",
-      "via": "effekseer",
-      "from_skill": "godot-asset-import"
-     },
-     {
-      "from": "scene.engine",
-      "to": "vfx.effect",
-      "via": "effekseer",
-      "from_skill": "unity-gltfast-import"
+      "via": "effekseer"
      },
      {
       "from": "physics.shapes",
       "to": "navmesh",
-      "via": "recast-navigation",
-      "from_skill": "jolt-physics"
+      "via": "recast-navigation"
      },
      {
       "from": "noise.field",
       "to": "terrain.heightmap",
-      "via": "terrain3d",
-      "from_skill": "fastnoise2"
+      "via": "terrain3d"
      },
      {
       "from": "noise.field",
       "to": "navmesh",
-      "via": "terrain3d",
-      "from_skill": "fastnoise2"
+      "via": "terrain3d"
      },
      {
       "from": "noise.field",
       "to": "terrain.voxel",
-      "via": "godot-voxel-tools",
-      "from_skill": "fastnoise2"
+      "via": "godot-voxel-tools"
      },
      {
       "from": "renderer.app",
       "to": "vfx.effect",
-      "via": "effekseer",
-      "from_skill": "the-forge"
+      "via": "effekseer"
+     },
+     {
+      "from": "mesh.raw",
+      "to": "gltf-transform-pipeline#clean",
+      "via": "gltf-transform-pipeline",
+      "operation": "clean"
+     },
+     {
+      "from": "gltf-transform-pipeline#clean",
+      "to": "mesh.clean",
+      "via": "gltf-transform-pipeline",
+      "operation": "clean",
+      "terminal": false
+     },
+     {
+      "from": "splat",
+      "to": "gltf-transform-pipeline#pack",
+      "via": "gltf-transform-pipeline",
+      "operation": "pack"
      }
     ],
-    "rule": "Nodes are artifact stages. An edge means a next edge hands over the 'from' artifact and the receiving skill produces the 'to' artifact. Self-loops (same artifact) are left out. This graph must be a DAG."
+    "operations": {
+     "gltf-transform-pipeline": [
+      {
+       "id": "clean",
+       "inputs": [
+        "mesh.raw"
+       ],
+       "outputs": [
+        "mesh.clean"
+       ],
+       "terminal": false
+      },
+      {
+       "id": "pack",
+       "inputs": [
+        "mesh.textured",
+        "splat"
+       ],
+       "outputs": [
+        "glb.packed"
+       ],
+       "terminal": false
+      },
+      {
+       "id": "validate",
+       "inputs": [
+        "glb.optimized"
+       ],
+       "outputs": [
+        "glb.validated"
+       ],
+       "terminal": true
+      }
+     ]
+    },
+    "rule": "Nodes are artifacts plus skill#operation for skills modelled per operation. An edge means a next edge hands over an artifact and the receiving skill (or its named operation) produces the next one. A terminal operation such as validate inspects the file and writes it as glb.validated; it never produces an earlier artifact. Edges that keep the same artifact are not stage changes. This graph must be a DAG. Router-to-skill next edges are not part of it: they carry the request, not an artifact."
    },
-   "artifact_stage_cycles": [
-    "glb.optimized -> mesh.clean -> mesh.uv -> mesh.textured -> glb.optimized",
-    "glb.optimized -> mesh.clean -> mesh.uv -> mesh.textured -> mesh.clean",
-    "glb.optimized -> mesh.clean -> mesh.uv -> splat -> glb.optimized"
-   ]
+   "artifact_stage_cycles": []
   }
  },
  "edge_types": {
@@ -1014,6 +1045,7 @@
    ],
    "consumed_by": [
     "meshoptimizer",
+    "gltf-transform-pipeline",
     "gaussian-splat-rendering"
    ]
   },
@@ -1028,6 +1060,13 @@
     "unity-gltfast-import",
     "the-forge"
    ]
+  },
+  "glb.packed": {
+   "description": "glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization",
+   "produced_by": [
+    "gltf-transform-pipeline"
+   ],
+   "consumed_by": []
   },
   "glb.validated": {
    "description": "glTF/GLB that passes the Khronos validator",
@@ -2461,7 +2500,7 @@
     "outcome": "skill",
     "chains": [
      [
-      "gltf-transform-pipeline"
+      "gltf-transform-pipeline#clean"
      ]
     ],
     "alternatives": {
@@ -2469,7 +2508,12 @@
       "meshoptimizer"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2486,7 +2530,12 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2508,7 +2557,13 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2531,7 +2586,13 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2553,7 +2614,13 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2573,7 +2640,57 @@
      "meshoptimizer": [
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ],
+     [
+      "gltf-transform-pipeline#clean",
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ],
+     [
+      "gltf-transform-pipeline",
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
@@ -2581,1086 +2698,32 @@
     "outcome": "skill",
     "chains": [
      [
-      "gltf-transform-pipeline"
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
      ]
     ],
     "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
      "gltf-transform-pipeline": [
       "meshoptimizer"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ]
+    ]
    },
    {
     "have": "mesh.raw",
-    "need": "scene.engine",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "meshoptimizer",
-      "unity-gltfast-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "unity-gltfast-import"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "unity-gltfast-import": [
-      "godot-asset-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.raw",
-    "need": "mesh.collision",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.raw",
-    "need": "anim.runtime",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "ozz-animation"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "ozz-animation": [
-      "godot",
-      "unity",
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.raw",
-    "need": "renderer.app",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "the-forge"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.raw",
-    "need": "vfx.effect",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import",
-      "effekseer"
-     ],
-     [
-      "meshoptimizer",
-      "unity-gltfast-import",
-      "effekseer"
-     ],
-     [
-      "meshoptimizer",
-      "the-forge",
-      "effekseer"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import",
-      "effekseer"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "unity-gltfast-import",
-      "effekseer"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "unity-gltfast-import": [
-      "godot-asset-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ],
-     "effekseer": [
-      "godot",
-      "unity",
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.raw",
-    "need": "web.scene",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "gaussian-splat-rendering"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "gaussian-splat-rendering": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "mesh.uv",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap"
-     ]
-    ],
-    "alternatives": {},
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "mesh.textured",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "material.pbr",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "material-maker"
-     ]
-    ],
-    "alternatives": {
-     "material-maker": [
-      "fastnoise2",
-      "multiview-ai-texture-projection"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "splat",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "glb.optimized",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection",
-      "meshoptimizer"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ],
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "glb.validated",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.clean",
-    "need": "web.scene",
-    "outcome": "skill",
-    "chains": [
-     [
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection",
-      "gaussian-splat-rendering"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ],
-     "gaussian-splat-rendering": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "mesh.clean",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.uv",
-    "need": "mesh.textured",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.uv",
-    "need": "material.pbr",
-    "outcome": "skill",
-    "chains": [
-     [
-      "material-maker"
-     ]
-    ],
-    "alternatives": {
-     "material-maker": [
-      "fastnoise2",
-      "multiview-ai-texture-projection"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.uv",
-    "need": "splat",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.uv",
-    "need": "glb.optimized",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "meshoptimizer"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "glb.validated",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.uv",
-    "need": "scene.engine",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "multiview-ai-texture-projection",
-      "meshoptimizer",
-      "unity-gltfast-import"
-     ],
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ],
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline",
-      "unity-gltfast-import"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "unity-gltfast-import": [
-      "godot-asset-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "mesh.collision",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "anim.runtime",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "gltf-transform-pipeline",
-      "ozz-animation"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "ozz-animation": [
-      "godot",
-      "unity",
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "renderer.app",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "meshoptimizer",
-      "the-forge"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ],
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.uv",
-    "need": "web.scene",
-    "outcome": "skill",
-    "chains": [
-     [
-      "multiview-ai-texture-projection",
-      "gaussian-splat-rendering"
-     ]
-    ],
-    "alternatives": {
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "gaussian-splat-rendering": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "mesh.clean",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.textured",
-    "need": "mesh.uv",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "material.pbr",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap",
-      "material-maker"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ],
-     "material-maker": [
-      "fastnoise2",
-      "multiview-ai-texture-projection"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "splat",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ],
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "glb.optimized",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "glb.validated",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {}
-   },
-   {
-    "have": "mesh.textured",
-    "need": "scene.engine",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "meshoptimizer",
-      "unity-gltfast-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "unity-gltfast-import"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "unity-gltfast-import": [
-      "godot-asset-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "mesh.collision",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "anim.runtime",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "ozz-animation"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "ozz-animation": [
-      "godot",
-      "unity",
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "renderer.app",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "the-forge"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "vfx.effect",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "godot-asset-import",
-      "effekseer"
-     ],
-     [
-      "meshoptimizer",
-      "unity-gltfast-import",
-      "effekseer"
-     ],
-     [
-      "meshoptimizer",
-      "the-forge",
-      "effekseer"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "godot-asset-import",
-      "effekseer"
-     ],
-     [
-      "gltf-transform-pipeline",
-      "unity-gltfast-import",
-      "effekseer"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "godot-asset-import": [
-      "godot-voxel-tools",
-      "terrain3d",
-      "unity-gltfast-import"
-     ],
-     "unity-gltfast-import": [
-      "godot-asset-import"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ],
-     "effekseer": [
-      "godot",
-      "unity",
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "mesh.textured",
-    "need": "web.scene",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "gaussian-splat-rendering"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "gaussian-splat-rendering": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "splat",
-    "need": "mesh.clean",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "splat",
-    "need": "mesh.uv",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ],
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "splat",
-    "need": "glb.optimized",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "splat",
-    "need": "glb.validated",
-    "outcome": "skill",
-    "chains": [
-     [
-      "meshoptimizer",
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "meshoptimizer": [
-      "gltf-transform-pipeline"
-     ],
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "meshoptimizer": [
-      "unreal"
-     ]
-    }
-   },
-   {
-    "have": "splat",
     "need": "scene.engine",
     "outcome": "skill",
     "chains": [
@@ -3690,10 +2753,20 @@
      "meshoptimizer": [
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
    },
    {
-    "have": "splat",
+    "have": "mesh.raw",
     "need": "mesh.collision",
     "outcome": "skill",
     "chains": [
@@ -3716,16 +2789,22 @@
      "meshoptimizer": [
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
    },
    {
-    "have": "splat",
+    "have": "mesh.raw",
     "need": "anim.runtime",
     "outcome": "skill",
     "chains": [
      [
       "meshoptimizer",
-      "gltf-transform-pipeline",
+      "gltf-transform-pipeline#validate",
       "ozz-animation"
      ]
     ],
@@ -3746,10 +2825,17 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
    },
    {
-    "have": "splat",
+    "have": "mesh.raw",
     "need": "renderer.app",
     "outcome": "skill",
     "chains": [
@@ -3767,10 +2853,16 @@
      "meshoptimizer": [
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
    },
    {
-    "have": "splat",
+    "have": "mesh.raw",
     "need": "vfx.effect",
     "outcome": "skill",
     "chains": [
@@ -3812,7 +2904,1179 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.raw",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ],
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ],
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "mesh.uv",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ],
+    "alternatives": {},
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "mesh.textured",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "material.pbr",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ],
+    "alternatives": {
+     "material-maker": [
+      "fastnoise2",
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "material-maker"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.clean",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "xatlas-uv-unwrap": [
+      "godot",
+      "unity"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "xatlas-uv-unwrap",
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "mesh.textured",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "material.pbr",
+    "outcome": "skill",
+    "chains": [
+     [
+      "material-maker"
+     ]
+    ],
+    "alternatives": {
+     "material-maker": [
+      "fastnoise2",
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "material-maker"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ],
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.uv",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "multiview-ai-texture-projection": [
+      "material-maker"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "multiview-ai-texture-projection",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
+   },
+   {
+    "have": "mesh.textured",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.optimized",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.packed",
+    "outcome": "skill",
+    "chains": [
+     [
+      "gltf-transform-pipeline#pack"
+     ]
+    ],
+    "alternatives": {
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "glb.validated",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "scene.engine",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "mesh.collision",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "anim.runtime",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline#validate",
+      "ozz-animation"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "gltf-transform-pipeline": [
+      "meshoptimizer"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "ozz-animation": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "renderer.app",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "the-forge"
+     ]
+    ]
+   },
+   {
+    "have": "splat",
+    "need": "vfx.effect",
+    "outcome": "skill",
+    "chains": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ],
+    "alternatives": {
+     "meshoptimizer": [
+      "gltf-transform-pipeline"
+     ],
+     "godot-asset-import": [
+      "godot-voxel-tools",
+      "terrain3d",
+      "unity-gltfast-import"
+     ],
+     "unity-gltfast-import": [
+      "godot-asset-import"
+     ]
+    },
+    "engine_builtin": {
+     "meshoptimizer": [
+      "unreal"
+     ],
+     "effekseer": [
+      "godot",
+      "unity",
+      "unreal"
+     ]
+    },
+    "skills": [
+     [
+      "meshoptimizer",
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "meshoptimizer",
+      "the-forge",
+      "effekseer"
+     ]
+    ]
    },
    {
     "have": "splat",
@@ -3829,124 +4093,12 @@
       "godot",
       "unity"
      ]
-    }
-   },
-   {
-    "have": "glb.optimized",
-    "need": "mesh.clean",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
     },
-    "engine_builtin": {}
-   },
-   {
-    "have": "glb.optimized",
-    "need": "mesh.uv",
-    "outcome": "skill",
-    "chains": [
+    "skills": [
      [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap"
+      "gaussian-splat-rendering"
      ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "glb.optimized",
-    "need": "mesh.textured",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ],
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "glb.optimized",
-    "need": "material.pbr",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap",
-      "material-maker"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ],
-     "material-maker": [
-      "fastnoise2",
-      "multiview-ai-texture-projection"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
-   },
-   {
-    "have": "glb.optimized",
-    "need": "splat",
-    "outcome": "skill",
-    "chains": [
-     [
-      "gltf-transform-pipeline",
-      "xatlas-uv-unwrap",
-      "multiview-ai-texture-projection"
-     ]
-    ],
-    "alternatives": {
-     "gltf-transform-pipeline": [
-      "meshoptimizer"
-     ],
-     "multiview-ai-texture-projection": [
-      "material-maker"
-     ]
-    },
-    "engine_builtin": {
-     "xatlas-uv-unwrap": [
-      "godot",
-      "unity"
-     ]
-    }
+    ]
    },
    {
     "have": "glb.optimized",
@@ -3954,7 +4106,7 @@
     "outcome": "skill",
     "chains": [
      [
-      "gltf-transform-pipeline"
+      "gltf-transform-pipeline#validate"
      ]
     ],
     "alternatives": {
@@ -3962,7 +4114,12 @@
       "meshoptimizer"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "gltf-transform-pipeline"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -3986,7 +4143,15 @@
       "godot-asset-import"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -4004,7 +4169,12 @@
       "unity-gltfast-import"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -4012,7 +4182,7 @@
     "outcome": "skill",
     "chains": [
      [
-      "gltf-transform-pipeline",
+      "gltf-transform-pipeline#validate",
       "ozz-animation"
      ]
     ],
@@ -4027,7 +4197,13 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "ozz-animation"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -4039,7 +4215,12 @@
      ]
     ],
     "alternatives": {},
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "the-forge"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -4075,7 +4256,21 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ],
+     [
+      "the-forge",
+      "effekseer"
+     ]
+    ]
    },
    {
     "have": "glb.optimized",
@@ -4083,7 +4278,7 @@
     "outcome": "skill",
     "chains": [
      [
-      "gltf-transform-pipeline",
+      "gltf-transform-pipeline#validate",
       "gaussian-splat-rendering"
      ]
     ],
@@ -4097,7 +4292,13 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "gltf-transform-pipeline",
+      "gaussian-splat-rendering"
+     ]
+    ]
    },
    {
     "have": "glb.validated",
@@ -4121,7 +4322,15 @@
       "godot-asset-import"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ],
+     [
+      "unity-gltfast-import"
+     ]
+    ]
    },
    {
     "have": "glb.validated",
@@ -4139,7 +4348,12 @@
       "unity-gltfast-import"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-asset-import"
+     ]
+    ]
    },
    {
     "have": "glb.validated",
@@ -4157,7 +4371,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "ozz-animation"
+     ]
+    ]
    },
    {
     "have": "glb.validated",
@@ -4189,7 +4408,17 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "godot-asset-import",
+      "effekseer"
+     ],
+     [
+      "unity-gltfast-import",
+      "effekseer"
+     ]
+    ]
    },
    {
     "have": "glb.validated",
@@ -4206,7 +4435,12 @@
       "godot",
       "unity"
      ]
-    }
+    },
+    "skills": [
+     [
+      "gaussian-splat-rendering"
+     ]
+    ]
    },
    {
     "have": "scene.engine",
@@ -4224,7 +4458,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "effekseer"
+     ]
+    ]
    },
    {
     "have": "mesh.collision",
@@ -4242,7 +4481,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "jolt-physics"
+     ]
+    ]
    },
    {
     "have": "mesh.collision",
@@ -4260,7 +4504,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "recast-navigation"
+     ]
+    ]
    },
    {
     "have": "physics.shapes",
@@ -4278,7 +4527,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "recast-navigation"
+     ]
+    ]
    },
    {
     "have": "noise.field",
@@ -4295,7 +4549,12 @@
       "godot-voxel-tools"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "terrain3d"
+     ]
+    ]
    },
    {
     "have": "noise.field",
@@ -4312,7 +4571,12 @@
       "godot-voxel-tools"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "terrain3d"
+     ]
+    ]
    },
    {
     "have": "noise.field",
@@ -4329,7 +4593,12 @@
       "terrain3d"
      ]
     },
-    "engine_builtin": {}
+    "engine_builtin": {},
+    "skills": [
+     [
+      "godot-voxel-tools"
+     ]
+    ]
    },
    {
     "have": "renderer.app",
@@ -4347,7 +4616,12 @@
       "unity",
       "unreal"
      ]
-    }
+    },
+    "skills": [
+     [
+      "effekseer"
+     ]
+    ]
    }
   ]
  },
@@ -5109,9 +5383,34 @@
     "runs": [
      {
       "run": 1,
-      "score": 46,
+      "score": 56,
       "total": 57,
-      "near_miss_score": 43,
+      "near_miss_score": 52,
+      "near_miss_total": 53,
+      "original_48": {
+       "score": 48,
+       "total": 49
+      },
+      "original_48_near_miss": {
+       "score": 45,
+       "total": 46
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r48",
+        "got": "the-forge"
+       }
+      ]
+     },
+     {
+      "run": 2,
+      "score": 54,
+      "total": 57,
+      "near_miss_score": 50,
       "near_miss_total": 53,
       "original_48": {
        "score": 46,
@@ -5122,36 +5421,7 @@
        "total": 46
       },
       "error_start": {
-       "score": 0,
-       "total": 8
-      },
-      "misses": [
-       {
-        "id": "r02",
-        "got": "gltf-transform-pipeline"
-       },
-       {
-        "id": "r48",
-        "got": "the-forge"
-       }
-      ]
-     },
-     {
-      "run": 2,
-      "score": 45,
-      "total": 57,
-      "near_miss_score": 42,
-      "near_miss_total": 53,
-      "original_48": {
-       "score": 45,
-       "total": 49
-      },
-      "original_48_near_miss": {
-       "score": 42,
-       "total": 46
-      },
-      "error_start": {
-       "score": 0,
+       "score": 8,
        "total": 8
       },
       "misses": [
@@ -5171,20 +5441,20 @@
      },
      {
       "run": 3,
-      "score": 45,
+      "score": 54,
       "total": 57,
-      "near_miss_score": 42,
+      "near_miss_score": 50,
       "near_miss_total": 53,
       "original_48": {
-       "score": 45,
+       "score": 46,
        "total": 49
       },
       "original_48_near_miss": {
-       "score": 42,
+       "score": 43,
        "total": 46
       },
       "error_start": {
-       "score": 0,
+       "score": 8,
        "total": 8
       },
       "misses": [
@@ -5209,9 +5479,9 @@
     "runs": [
      {
       "run": 1,
-      "score": 48,
+      "score": 56,
       "total": 57,
-      "near_miss_score": 45,
+      "near_miss_score": 52,
       "near_miss_total": 53,
       "original_48": {
        "score": 48,
@@ -5222,34 +5492,10 @@
        "total": 46
       },
       "error_start": {
-       "score": 0,
-       "total": 8
-      },
-      "misses": []
-     },
-     {
-      "run": 2,
-      "score": 46,
-      "total": 57,
-      "near_miss_score": 43,
-      "near_miss_total": 53,
-      "original_48": {
-       "score": 46,
-       "total": 49
-      },
-      "original_48_near_miss": {
-       "score": 43,
-       "total": 46
-      },
-      "error_start": {
-       "score": 0,
+       "score": 8,
        "total": 8
       },
       "misses": [
-       {
-        "id": "r06",
-        "got": "gltf-transform-pipeline"
-       },
        {
         "id": "r42",
         "got": "meshoptimizer"
@@ -5257,27 +5503,47 @@
       ]
      },
      {
-      "run": 3,
-      "score": 47,
+      "run": 2,
+      "score": 57,
       "total": 57,
-      "near_miss_score": 44,
+      "near_miss_score": 53,
       "near_miss_total": 53,
       "original_48": {
-       "score": 47,
+       "score": 49,
        "total": 49
       },
       "original_48_near_miss": {
-       "score": 44,
+       "score": 46,
        "total": 46
       },
       "error_start": {
-       "score": 0,
+       "score": 8,
+       "total": 8
+      },
+      "misses": []
+     },
+     {
+      "run": 3,
+      "score": 56,
+      "total": 57,
+      "near_miss_score": 52,
+      "near_miss_total": 53,
+      "original_48": {
+       "score": 48,
+       "total": 49
+      },
+      "original_48_near_miss": {
+       "score": 45,
+       "total": 46
+      },
+      "error_start": {
+       "score": 8,
        "total": 8
       },
       "misses": [
        {
-        "id": "r42",
-        "got": "meshoptimizer"
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
        }
       ]
      }
@@ -5288,7 +5554,7 @@
    "main": {
     "1": {
      "r01": "none",
-     "r02": "gltf-transform-pipeline",
+     "r02": "godot-asset-import",
      "r03": "xatlas-uv-unwrap",
      "r04": "material-maker",
      "r05": "unity-gltfast-import",
@@ -5334,7 +5600,16 @@
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "the-forge"
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
     },
     "2": {
      "r01": "none",
@@ -5384,7 +5659,16 @@
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "the-forge"
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
     },
     "3": {
      "r01": "none",
@@ -5434,7 +5718,16 @@
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "the-forge"
+     "r48": "the-forge",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
     }
    },
    "v2": {
@@ -5480,65 +5773,24 @@
      "r39": "walzer-adaptive-music",
      "r40": "gaussian-splat-rendering",
      "r41": "none",
-     "r42": "gaussian-splat-rendering",
-     "r43": "xatlas-uv-unwrap",
-     "r44": "none",
-     "r45": "material-maker",
-     "r46": "multiview-ai-texture-projection",
-     "r47": "the-forge",
-     "r48": "none"
-    },
-    "2": {
-     "r01": "none",
-     "r02": "godot-asset-import",
-     "r03": "xatlas-uv-unwrap",
-     "r04": "material-maker",
-     "r05": "unity-gltfast-import",
-     "r06": "gltf-transform-pipeline",
-     "r07": "gltf-transform-pipeline",
-     "r08": "godot-voxel-tools",
-     "r09": "terrain3d",
-     "r10": "none",
-     "r11": "recast-navigation",
-     "r12": "ozz-animation",
-     "r13": "gaussian-splat-rendering",
-     "r14": "fastnoise2",
-     "r15": "effekseer",
-     "r16": "none",
-     "r17": "walzer-adaptive-music",
-     "r18": "the-forge",
-     "r19": "multiview-ai-texture-projection",
-     "r20": "jolt-physics",
-     "r21": "godot-asset-import",
-     "r22": "meshoptimizer",
-     "r23": "gltf-transform-pipeline",
-     "r24": "none",
-     "r25": "unity-gltfast-import",
-     "r26": "terrain3d",
-     "r27": "godot-voxel-tools",
-     "r28": "godot-asset-import",
-     "r29": "fastnoise2",
-     "r30": "none",
-     "r31": "recast-navigation",
-     "r32": "none",
-     "r33": "jolt-physics",
-     "r34": "none",
-     "r35": "ozz-animation",
-     "r36": "none",
-     "r37": "effekseer",
-     "r38": "none",
-     "r39": "walzer-adaptive-music",
-     "r40": "gaussian-splat-rendering",
-     "r41": "none",
      "r42": "meshoptimizer",
      "r43": "xatlas-uv-unwrap",
      "r44": "none",
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "none"
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
     },
-    "3": {
+    "2": {
      "r01": "none",
      "r02": "godot-asset-import",
      "r03": "xatlas-uv-unwrap",
@@ -5580,13 +5832,81 @@
      "r39": "walzer-adaptive-music",
      "r40": "gaussian-splat-rendering",
      "r41": "none",
-     "r42": "meshoptimizer",
+     "r42": "gaussian-splat-rendering",
      "r43": "xatlas-uv-unwrap",
      "r44": "none",
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "none"
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
+    },
+    "3": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "gaussian-splat-rendering",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none"
     }
    }
   }

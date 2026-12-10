@@ -54,10 +54,13 @@ def load_results():
 def artifact_index(graph):
     out = {a: {"description": d, "produced_by": [], "consumed_by": []} for a, d in graph["artifacts"].items()}
     for s in graph["skills"]:
-        for a in s["outputs"]:
-            out[a]["produced_by"].append(s["name"])
-        for a in s["inputs"]:
-            out[a]["consumed_by"].append(s["name"])
+        ops = s.get("operations") or []
+        for a in list(s["outputs"]) + [o for op in ops for o in op.get("outputs") or []]:
+            if a in out and s["name"] not in out[a]["produced_by"]:
+                out[a]["produced_by"].append(s["name"])
+        for a in list(s["inputs"]) + [i for op in ops for i in op.get("inputs") or []]:
+            if a in out and s["name"] not in out[a]["consumed_by"]:
+                out[a]["consumed_by"].append(s["name"])
     return out
 
 
@@ -175,11 +178,15 @@ def agents_md(graph, exs):
          "and what you tried.",
          "10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks "
          "unverified or reconstructed stays marked in your answer.",
-         "12. **Don't loop on the same artifact.** Every `next` edge names the artifact it hands over. The skills "
-         "may loop (a textured mesh can go back to cleanup), but the artifact must move forward through the stage "
-         "order raw mesh → clean mesh → unwrapped mesh → textured mesh → optimized GLB. If the next skill would "
-         "give you an artifact you already had at the same stage, stop and report instead of chaining again.",
          "11. **Cite the skill** by name and path for each step you take.", "",
+         "12. **Don't loop on the same artifact.** Every skill-to-skill `next` edge names the artifact it hands over "
+         "(`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while "
+         "the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → "
+         "validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured "
+         "or splat → glb.packed) and validate (glb.optimized → glb.validated, terminal: validation inspects the file and "
+         "never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, "
+         "stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the "
+         "request, not an artifact.",
          "## Router steps", ""]
     for i, st in enumerate(graph["router_steps"]):
         L.append(f"- **Step {i}, {st['title'].lower()}.** {st['ask']} {st['do']}.")
@@ -263,6 +270,10 @@ OUTCOME_CARDS = {
     "engine-feature": "Your engine already does this: load no skill",
     "no-skill": "No skill in this pack fits. Closest skill: {closest_skill} (engines: {closest_skill_engines})",
 }
+
+
+def index_skills(graph):
+    return {s["name"]: s for s in graph["skills"]}
 
 
 def noskill_cases(graph):
@@ -434,89 +445,124 @@ def flow_edges(graph):
     and the artifact is an output of the producer and an input of the consumer."""
     by = index_skills(graph)
     out = []
+    declared = {(h["from"], h["to"]): h["artifacts"] for h in next_handoffs(graph)}
     for s in graph["skills"]:
         if s["name"] == gtas.ROUTER:
             continue
         for e in s["edges"] or []:
             if e["type"] == "next" and e["target"] in by and e["target"] != gtas.ROUTER:
-                for a in s["outputs"]:
-                    if a in by[e["target"]]["inputs"]:
-                        out.append((s["name"], a, e["target"], e["when"]))
+                arts = declared.get((s["name"], e["target"]))
+                if arts is None:
+                    arts = [a for a in s["outputs"] if a in by[e["target"]]["inputs"]]
+                for a in arts:
+                    out.append((s["name"], a, e["target"], e["when"]))
     return out
 
 
-def lookup(graph, have, need, max_skills=3):
-    """Chains that turn artifact `have` into artifact `need`, following the graph's `next` edges.
-    Returns {"outcome": "skill" | "no-skill" | "already-have", "chains": [...], "alternatives": {...},
-    "engine_builtin": {...}}. Chains are shortest first; parallel chains are alternatives."""
+def step_nodes(graph):
+    """Lookup steps. A skill without operations is one step (skill, None) with its inputs and outputs.
+    A skill with operations is one step per operation, (skill, operation), with that operation's
+    inputs and outputs, so packing a textured mesh never counts as cleaning it."""
+    nodes = {}
+    for s in graph["skills"]:
+        if s["name"] == gtas.ROUTER:
+            continue
+        ops = operations_of(s)
+        if ops:
+            for op in ops:
+                nodes[(s["name"], op["id"])] = (list(op.get("inputs") or []), list(op.get("outputs") or []))
+        else:
+            nodes[(s["name"], None)] = (list(s["inputs"]), list(s["outputs"]))
+    return nodes
+
+
+def step_label(node):
+    return node[0] if node[1] is None else f"{node[0]}#{node[1]}"
+
+
+def step_flow(graph):
+    """Directed links between lookup steps: (producer step, artifact handed, consumer step)."""
     by = index_skills(graph)
+    nodes = step_nodes(graph)
+    links = []
+    for prod, art, cons, _ in flow_edges(graph):
+        edge_op = None
+        for h in next_handoffs(graph):
+            if h["from"] == prod and h["to"] == cons:
+                edge_op = h.get("operation")
+        p_steps = [n for n in nodes if n[0] == prod and art in nodes[n][1]]
+        c_steps = []
+        for n in nodes:
+            if n[0] != cons:
+                continue
+            if edge_op and n[1] and n[1] != edge_op:
+                continue
+            if art in nodes[n][0]:
+                c_steps.append(n)
+        for p in p_steps:
+            for c in c_steps:
+                links.append((p, art, c))
+    # operations of one skill are separate steps; no link inside a skill
+    return links
+
+
+def lookup(graph, have, need, max_skills=3):
+    """Chains that turn artifact `have` into artifact `need`, following the graph's `next` edges and
+    the declared handoff artifacts and operations. A chain lists skill names (an operation step is
+    shown as skill#operation). Chains are shortest first; parallel chains are alternatives."""
     if have == need:
         return {"outcome": "already-have", "chains": [], "alternatives": {}, "engine_builtin": {}}
-    flow = flow_edges(graph)
-    starts = [s["name"] for s in graph["skills"]
-              if s["name"] != gtas.ROUTER and have in s["inputs"]]
+    by = index_skills(graph)
+    nodes = step_nodes(graph)
+    links = step_flow(graph)
+    starts = [n for n, (ins, _) in nodes.items() if have in ins]
     found = []
     frontier = [([s], {have}) for s in starts]
     while frontier:
         chain, seen = frontier.pop(0)
-        outs = set(by[chain[-1]]["outputs"])
+        outs = set(nodes[chain[-1]][1])
         if need in outs:
             found.append(chain)
             continue
-        if len(chain) >= max_skills:
-            continue
-        for prod, art, cons, _ in flow:
-            if prod == chain[-1] and cons not in chain and art not in seen:
-                frontier.append((chain + [cons], seen | outs))
-    best = min((len(c) for c in found), default=None)
+        for p, art, c in links:
+            if p == chain[-1] and c not in chain and art not in seen:
+                skills_after = {n[0] for n in chain} | {c[0]}
+                if len(skills_after) > max_skills:
+                    continue
+                frontier.append((chain + [c], seen | outs | {art}))
+    best = min((len({n[0] for n in c}) for c in found), default=None)
     chains = []
     for c in found:
-        if len(c) == best and c not in chains:
-            chains.append(c)
+        if len({n[0] for n in c}) == best:
+            labels = [step_label(n) for n in c]
+            if labels not in chains:
+                chains.append(labels)
     alts, builtin = {}, {}
     for c in chains:
-        for s in c:
+        for label in c:
+            s = label.split("#")[0]
             a = sorted({e["target"] for e in by[s]["edges"] or [] if e["type"] == "alternative"})
-            b = sorted({e["target"].split(":", 1)[1] for e in by[s]["edges"] or [] if e["type"] == "engine-builtin"})
+            bb = sorted({e["target"].split(":", 1)[1] for e in by[s]["edges"] or [] if e["type"] == "engine-builtin"})
             if a:
                 alts[s] = a
-            if b:
-                builtin[s] = b
+            if bb:
+                builtin[s] = bb
     return {"outcome": "skill" if chains else "no-skill", "chains": chains,
             "alternatives": alts, "engine_builtin": builtin}
 
 
-def lookup_table(graph):
-    rows = []
-    for have in graph["artifacts"]:
-        for need in graph["artifacts"]:
-            if have == need:
-                continue
-            r = lookup(graph, have, need)
-            if r["outcome"] == "skill":
-                rows.append({"have": have, "need": need, **r})
-    return rows
-
-
-def lookup_vs_router_table(graph):
-    """AC-GT23: every row of the router's 'I have X, I need Y' table (artifact -> skill -> outputs)
-    must be a one-skill chain in the lookup. Returns mismatches."""
-    bad = []
-    for a in graph["artifacts"]:
-        for s in graph["skills"]:
-            if s["name"] == gtas.ROUTER or a not in s["inputs"]:
-                continue
-            for o in s["outputs"]:
-                if o == a:
-                    continue
-                chains = lookup(graph, a, o)["chains"]
-                if [s["name"]] not in chains:
-                    bad.append(f"{a} -> {s['name']} -> {o}: lookup gives {chains}")
-    return bad
-
-
-def index_skills(graph):
-    return {s["name"]: s for s in graph["skills"]}
+def plain_chains(result):
+    """Skill names only, operation suffix dropped, consecutive duplicates removed."""
+    out = []
+    for c in result["chains"]:
+        names = []
+        for label in c:
+            n = label.split("#")[0]
+            if not names or names[-1] != n:
+                names.append(n)
+        if names not in out:
+            out.append(names)
+    return out
 
 
 def lookup_table(graph):
@@ -528,11 +574,41 @@ def lookup_table(graph):
                 continue
             r = lookup(graph, have, need)
             if r["outcome"] == "skill":
-                rows.append({"have": have, "need": need, **r})
+                rows.append({"have": have, "need": need, **r, "skills": plain_chains(r)})
     return rows
 
 
 # ---------------------------------------------------------------- docs: routing.md and agent-guide.md
+
+def router_table_rows(graph):
+    """Rows of the router's generated 'I have X, I need Y' table: (have, skill, operation or None, outputs)."""
+    rows = []
+    for a in graph["artifacts"]:
+        for s in graph["skills"]:
+            ops = operations_of(s)
+            if ops:
+                for op in ops:
+                    if a in (op.get("inputs") or []):
+                        rows.append((a, s["name"], op["id"], list(op.get("outputs") or [])))
+            elif a in s["inputs"]:
+                rows.append((a, s["name"], None, list(s["outputs"])))
+    return rows
+
+
+def lookup_vs_router_table(graph):
+    """AC-GT23: every row of the router's generated 'I have X, I need Y' table must be a one-step
+    chain in the lookup; skills with operations are compared per operation. Returns mismatches."""
+    bad = []
+    for a, skill, op, outs in router_table_rows(graph):
+        label = skill if op is None else f"{skill}#{op}"
+        for o in outs:
+            if o == a:
+                continue
+            chains = lookup(graph, a, o)["chains"]
+            if [label] not in chains:
+                bad.append(f"{a} -> {label} -> {o}: lookup gives {chains}")
+    return bad
+
 
 def code(s):
     return "`" + s + "`"
@@ -556,12 +632,22 @@ def then_text(then):
     return code(then)
 
 
+def fallback_text(skill, fb):
+    """Fallback plus the condition of the matching alternative or engine-builtin edge, if there is one."""
+    text = then_text(fb)
+    for e in skill["edges"] or []:
+        if e["type"] in ("alternative", "engine-builtin") and e["target"] == fb:
+            return f"{text}: {e['when']}"
+    return text
+
+
 def recovery_table(graph):
     fb = {s["name"]: s.get("fallback") for s in graph["skills"]}
+    by_name = index_skills(graph)
     L = ["| Skill | Error or symptom (from the skill) | What it means | Next step | Skill fallback |",
          "| --- | --- | --- | --- | --- |"]
     for name, err, means, then in recovery_rows(graph):
-        L.append(f"| {code(name)} | {err} | {means} | {then_text(then)} | {then_text(fb[name] or 'human')} |")
+        L.append(f"| {code(name)} | {err} | {means} | {then_text(then)} | {fallback_text(by_name[name], fb[name] or 'human')} |")
     return "\n".join(L)
 
 
@@ -706,30 +792,98 @@ def next_handoffs(graph):
             continue
         for e in s["edges"] or []:
             if e["type"] == "next" and e["target"] != gtas.ROUTER:
-                out.append({"from": s["name"], "to": e["target"],
-                            "artifacts": artifact_list(e.get("artifact")), "when": e["when"]})
+                h = {"from": s["name"], "to": e["target"],
+                     "artifacts": artifact_list(e.get("artifact")), "when": e["when"]}
+                if e.get("operation"):
+                    h["operation"] = e["operation"]
+                out.append(h)
     return out
 
 
+def _truthy(v):
+    return v is True or str(v).lower() == "true"
+
+
+def operations_of(skill):
+    return skill.get("operations") or []
+
+
+def op_node(skill, op):
+    return f"{skill}#{op}"
+
+
 def stage_graph(graph):
-    """Nodes are artifact stages. Each skill-to-skill next edge joins the artifact it hands over to
-    each artifact the receiving skill produces, but only when that is a different artifact."""
+    """Artifact-stage graph. Nodes are artifacts plus (skill#operation) for skills modelled per
+    operation. A skill-to-skill next edge hands over artifact(s); the receiving skill turns each into
+    what it produces (for skills with operations: the operation named on the edge, else the operation
+    that takes the artifact). A terminal operation (validation) produces its output and nothing
+    leaves it. Edges that keep the same artifact are not stage changes and are left out."""
     by = index_skills(graph)
-    nodes, edges = set(), []
+    nodes, edges, problems = set(), [], []
+
+    def add(u, v, **meta):
+        nodes.add(u)
+        nodes.add(v)
+        e = {"from": u, "to": v, **meta}
+        if e not in edges:
+            edges.append(e)
+
     for h in next_handoffs(graph):
+        target = by[h["to"]]
+        source = by[h["from"]]
+        ops = operations_of(target)
+        src_outputs = list(source["outputs"]) + [o for op in operations_of(source) for o in op.get("outputs") or []]
         for a in h["artifacts"]:
-            nodes.add(a)
-            for o in by[h["to"]]["outputs"]:
-                if o != a:
-                    nodes.add(o)
-                    e = {"from": a, "to": o, "via": h["to"], "from_skill": h["from"]}
+            if a not in src_outputs:
+                problems.append(f"next edge {h['from']} -> {h['to']} hands over {a}, which {h['from']} doesn't produce")
+            if ops:
+                if h.get("operation"):
+                    chosen = [o for o in ops if o["id"] == h["operation"]]
+                    if not chosen:
+                        problems.append(f"next edge {h['from']} -> {h['to']}: unknown operation {h['operation']}")
+                else:
+                    chosen = [o for o in ops if a in (o.get("inputs") or [])]
+                if len(chosen) != 1:
+                    problems.append(f"next edge {h['from']} -> {h['to']} ({a}) matches {len(chosen)} operations; "
+                                    "declare operation: on the edge")
+                    continue
+                op = chosen[0]
+                if a not in (op.get("inputs") or []):
+                    problems.append(f"next edge {h['from']} -> {h['to']} hands over {a}, which operation "
+                                    f"{h['to']}#{op['id']} doesn't take")
+                node = op_node(h["to"], op["id"])
+                add(a, node, via=h["to"], operation=op["id"])
+                # A terminal operation (validate) still writes its output; it just never produces an
+                # earlier artifact, so the stage only moves forward from here.
+                for o in op.get("outputs") or []:
+                    add(node, o, via=h["to"], operation=op["id"], terminal=_truthy(op.get("terminal")))
+            else:
+                if a not in target["inputs"]:
+                    problems.append(f"next edge {h['from']} -> {h['to']} hands over {a}, which {h['to']} doesn't take")
+                outs = [o for o in target["outputs"] if o != a]
+                for o in outs:
+                    add(a, o, via=h["to"])
+    for s in graph["skills"]:
+        for op in operations_of(s):
+            node = op_node(s["name"], op["id"])
+            nodes.add(node)
+            for a in op.get("inputs") or []:
+                if a != node:
+                    e = {"from": a, "to": node, "via": s["name"], "operation": op["id"]}
                     if e not in edges:
                         edges.append(e)
-    return sorted(nodes), edges
+                    nodes.add(a)
+            for o in op.get("outputs") or []:
+                e = {"from": node, "to": o, "via": s["name"], "operation": op["id"],
+                     "terminal": _truthy(op.get("terminal"))}
+                if e not in edges:
+                    edges.append(e)
+                nodes.add(o)
+    return sorted(nodes), edges, problems
 
 
 def stage_cycles(graph):
-    nodes, edges = stage_graph(graph)
+    nodes, edges, _ = stage_graph(graph)
     adj = collections_defaultdict(list)
     for e in edges:
         adj[e["from"]].append(e["to"])
@@ -749,6 +903,9 @@ def stage_cycles(graph):
 
 
 def stage_export(graph):
-    nodes, edges = stage_graph(graph)
+    nodes, edges, _ = stage_graph(graph)
     return {"nodes": nodes, "edges": edges,
-            "rule": "Nodes are artifact stages. An edge means a next edge hands over the 'from' artifact and the receiving skill produces the 'to' artifact. Self-loops (same artifact) are left out. This graph must be a DAG."}
+            "operations": {s["name"]: [{**{k: v for k, v in op.items() if k != "terminal"},
+                                        "terminal": _truthy(op.get("terminal"))} for op in s["operations"]]
+                           for s in graph["skills"] if s.get("operations")},
+            "rule": "Nodes are artifacts plus skill#operation for skills modelled per operation. An edge means a next edge hands over an artifact and the receiving skill (or its named operation) produces the next one. A terminal operation such as validate inspects the file and writes it as glb.validated; it never produces an earlier artifact. Edges that keep the same artifact are not stage changes. This graph must be a DAG. Router-to-skill next edges are not part of it: they carry the request, not an artifact."}

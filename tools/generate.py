@@ -135,10 +135,16 @@ def artifact_table(graph):
     rows = ["| I have… | Load | To get… |", "| --- | --- | --- |"]
     arts = graph["artifacts"]
     for a, desc in arts.items():
-        users = [s for s in graph["skills"] if a in s["inputs"]]
-        for s in users:
-            outs = ", ".join(f"`{o}`" for o in s["outputs"])
-            rows.append(f"| `{a}` ({desc}) | {link(s['name'])} | {outs} |")
+        for s in graph["skills"]:
+            ops = s.get("operations") or []
+            if ops:
+                for op in ops:
+                    if a in (op.get("inputs") or []):
+                        outs = ", ".join(f"`{o}`" for o in op.get("outputs") or [])
+                        rows.append(f"| `{a}` ({desc}) | {link(s['name'])} ({op['id']}) | {outs} |")
+            elif a in s["inputs"]:
+                outs = ", ".join(f"`{o}`" for o in s["outputs"])
+                rows.append(f"| `{a}` ({desc}) | {link(s['name'])} | {outs} |")
     return "\n".join([NOTE, ""] + rows)
 
 
