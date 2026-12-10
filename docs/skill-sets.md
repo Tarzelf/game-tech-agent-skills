@@ -1,6 +1,6 @@
 # Skill sets
 
-The 18 skills in this pack are grouped into nine skill sets. A set is a stage of a game-dev workflow. This page gives each set a short overview, the order to use its skills in, and the handoff rules from [`game-tech-router`](../skills/game-tech-router/SKILL.md) that apply when moving to the next set. The README has the [catalog table](../README.md#catalog) with licenses and versions.
+The 18 skills in this pack are grouped into nine skill sets. A set is a stage of a game-dev workflow. This page gives each set a short overview, the order to use its skills in, and the handoff rules from [`game-tech-router`](../skills/game-tech-router/SKILL.md) that apply when moving to the next set. The skill-level relations (inputs, outputs and every "next" or "instead" link with its reason) live in [`graph.yaml`](../graph.yaml) and are drawn in the [README skill graph](../README.md#skill-graph). Versions and licenses are in each skill.
 
 **Sets:** [Start here](#start-here) · [Assets & textures](#assets--textures) · [Mesh & glTF pipeline](#mesh--gltf-pipeline) · [Engine import](#engine-import) · [Physics & navigation](#physics--navigation) · [Worlds & terrain](#worlds--terrain) · [Animation](#animation) · [VFX & audio](#vfx--audio) · [Rendering](#rendering) · [Handoff rules](#handoff-rules)
 

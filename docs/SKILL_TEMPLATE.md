@@ -5,7 +5,8 @@ Every skill in this pack is one folder, `skills/<kebab-case-name>/SKILL.md`, wit
 ## Rules
 
 - `name` equals the folder name. Lowercase letters, digits and hyphens only.
-- `description` is one line and starts with **"Use when"**. It names the trigger (the task, engine or language), what the skill covers, and any warning the agent must see before it starts (for example a licensing caveat). Keep it under 1,024 characters.
+- `description` is one line and starts with **"Use when"**. Agents choose a skill from this line alone, so it names the trigger (the task, engine or language), the real file types, engines and error messages, what the skill covers, and any warning the agent must see first (for example a licensing caveat). It ends with a **"Not for X (use Y)"** clause naming the nearest sibling skill or "the engine built-in". Keep it under 1,024 characters, with no `: ` or ` #` so it stays a plain YAML value.
+- The last two sections, **Example calls** and **Related skills**, are generated from [`graph.yaml`](../graph.yaml) by `python3 tools/generate.py`. Add the skill to `graph.yaml` instead of writing them by hand.
 - Every fact that can go stale (version, flag, API name, number, price, license) is checked against upstream source, a release tag or the docs, and gets a source link. If you cannot confirm it, write **unverified** next to it.
 - If a step was reconstructed instead of run, label it at the top of the skill and at the step.
 - Code samples are short and cite the upstream file they come from. They stay under the upstream license.
@@ -17,7 +18,7 @@ Every skill in this pack is one folder, `skills/<kebab-case-name>/SKILL.md`, wit
 ```markdown
 ---
 name: example-library
-description: Use when <task or trigger, engine/language>, <what the skill covers>, via <library>. <Optional: one warning to read first.>
+description: Use when <task or trigger, engine/language, file types, error messages>, <what the skill covers>, via <library>. <Optional warning.> Not for <near-miss case> (use <sibling-skill>).
 ---
 
 # Example library
@@ -67,9 +68,15 @@ One or two sentences: what it is and what problem it solves.
 
 - <links to the upstream docs, files and release pages used>
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [<skill>](../<skill>/SKILL.md). Next: [<skill>](../<skill>/SKILL.md). See also: [<skill>](../<skill>/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- END GENERATED: related -->
 ```
 
 ## Required sections
@@ -86,6 +93,7 @@ Before: [<skill>](../<skill>/SKILL.md). Next: [<skill>](../<skill>/SKILL.md). Se
 | Common pitfalls | Yes | |
 | Verification | Yes | |
 | Sources | Yes | |
-| Related skills | Yes | Last section. Link the skills before and after it in the chain, and close neighbours |
+| Example calls | Yes | Generated from `calls` in `graph.yaml`, plus links to worked examples |
+| Related skills | Yes | Last section, generated from `edges` in `graph.yaml`; every link says when to follow it |
 
 The router, [`game-tech-router`](../skills/game-tech-router/SKILL.md), and the reconstructed [`multiview-ai-texture-projection`](../skills/multiview-ai-texture-projection/SKILL.md) use their own section layouts, because they route and describe a procedure rather than integrate one library.
