@@ -41,7 +41,7 @@ def eval_cases():
 
 
 def prompt_set_hash(cases):
-    data = json.dumps([[c["id"], c["prompt"], c["first"]] for c in cases])
+    data = json.dumps([[c["id"], c["prompt"], c["first"], c.get("chain") or [], c.get("near_miss")] for c in cases])
     return hashlib.sha256(data.encode()).hexdigest()
 
 
@@ -122,7 +122,7 @@ def routing_json(graph, exs):
         "stages": graph["stages"],
         "artifacts": artifact_index(graph),
         "skills": skills,
-        "examples": [{"path": f"examples/{f}", "title": t, "type": k, "chain": chain} for f, t, k, chain in exs],
+        "examples": [{"path": f"examples/{f}", "title": t, "type": k, "skills": chain} for f, t, k, chain in exs],
         "eval": {
             "about": results["about"], "cli": results["cli"], "scoring": results["scoring"], "date": results["date"],
             "prompt_set_sha256": prompt_set_hash(cases),
@@ -145,8 +145,8 @@ def agents_md(graph, exs):
          "## Protocol", "",
          f"1. **Load the router first:** [`{gtas.ROUTER}`]({skill_path(gtas.ROUTER)}). Don't pick a skill from memory.",
          "2. **Built-in check (Step 0).** If the engine already does the job (table below), use the engine feature and load no skill.",
-         "3. **Match on trigger and artifact.** Pick the skill whose trigger matches the request and whose `takes` "
-         "includes an artifact you actually have. Filter by engine.",
+         "3. **Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include "
+         "yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing.",
          "4. **Check preconditions.** If an input artifact is missing, run the skill that produces it first "
          "(its `requires` edge or the artifact table). Load the full `SKILL.md` and follow its install and version notes.",
          "5. **Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the "
@@ -186,7 +186,7 @@ def agents_md(graph, exs):
         L.append(f"| `{a}` | {info['description']} | {', '.join(info['produced_by']) or '–'} | {', '.join(info['consumed_by']) or '–'} |")
     L += ["", "## Worked examples", "", "Each goes from the user's sentence to the first action to the finished output.", ""]
     for f, t, k, chain in exs:
-        tail = " → ".join(f"`{c}`" for c in chain) if chain else "no skill: engine built-in (negative example)"
+        tail = ("skills " + ", ".join(f"`{c}`" for c in chain) + " (order and alternatives in the file)") if chain else "no skill: engine built-in (negative example)"
         L.append(f"- [{t}](examples/{f}): {tail}")
     L += ["", "## Edge types", ""]
     for t, m in EDGE_MEANING.items():
@@ -212,7 +212,7 @@ def llms_txt(graph, exs):
             L.append(f"- [{s['name']}]({skill_path(s['name'])}): {s['trigger']}")
     L += ["", "## Examples", ""]
     for f, t, k, chain in exs:
-        L.append(f"- [{t}](examples/{f}): " + (" → ".join(chain) if chain else "no skill, engine built-in"))
+        L.append(f"- [{t}](examples/{f}): " + (("skills " + ", ".join(chain)) if chain else "no skill, engine built-in"))
     L += ["", "## Optional", "",
           "- [README](README.md): install and overview",
           "- [graph.yaml](graph.yaml): source of truth for skills, artifacts and edges",

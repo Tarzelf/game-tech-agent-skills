@@ -70,7 +70,7 @@ router_steps:
   - id: engine
     title: Engine
     ask: Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine?
-    do: Drop skills whose engines list doesn't include yours
+    do: Drop skills whose engines list has neither your engine nor any
   - id: constraint
     title: Constraint
     ask: What can the next step read, must it be editable at runtime, and what about licence and platform?

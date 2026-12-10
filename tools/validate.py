@@ -424,12 +424,18 @@ def _agent_outputs():
         fail("llms", "llms.txt: the H1 must be followed by a blockquote summary")
     if sum(1 for ln in lines if ln.startswith("# ")) != 1:
         fail("llms", "llms.txt must have exactly one H1")
-    section = None
+    section, counts = None, {}
     for ln in lines:
+        if ln.startswith("- [") and section:
+            counts[section] += 1
         if ln.startswith("## "):
             section = ln[3:]
+            counts[section] = 0
         elif section and ln.strip() and not re.match(r"^- \[[^\]]+\]\([^)\s]+\)(: .+)?$", ln):
             fail("llms", f"llms.txt: lines under '## {section}' must be '- [name](url): notes', got: {ln[:60]}")
+    for sec, n in counts.items():
+        if not n:
+            fail("llms", f"llms.txt: section '## {sec}' has no links")
     for target in re.findall(r"\]\(([^)\s]+)\)", "\n".join(lines)):
         if not re.match(r"^https?:", target) and not os.path.exists(os.path.join(gtas.ROOT, target)):
             fail("llms", f"llms.txt: broken link {target}")
@@ -461,8 +467,9 @@ def _agent_outputs():
         fail("routing.json", "evals/results.json was recorded on a different prompt set; re-run the eval and re-record")
     ids = [c["id"] for c in cases]
     for ref, r in results["refs"].items():
-        if len(r["runs"]) < 3:
-            fail("routing.json", f"evals/results.json: {ref} needs 3 runs")
+        nums = [run["run"] for run in r["runs"]]
+        if len(set(nums)) < 3 or len(set(nums)) != len(nums):
+            fail("routing.json", f"evals/results.json: {ref} needs 3+ runs with unique run numbers, has {nums}")
         for run in r["runs"]:
             if sorted(run["picks"]) != sorted(ids):
                 fail("routing.json", f"evals/results.json: {ref} run {run['run']} doesn't cover every case")

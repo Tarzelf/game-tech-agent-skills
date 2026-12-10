@@ -32,16 +32,16 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 
 ## Examples
 
-- [AI-generated GLB into Godot with colliders and a navmesh](examples/01-ai-glb-to-godot.md): gltf-transform-pipeline → multiview-ai-texture-projection → xatlas-uv-unwrap → gltf-transform-pipeline → godot-asset-import
-- [Unity: load a GLB from a URL at runtime](examples/02-unity-runtime-glb-from-url.md): gltf-transform-pipeline → unity-gltfast-import
-- [three.js: a captured Gaussian splat next to regular meshes](examples/03-threejs-web-splat.md): gltf-transform-pipeline → gaussian-splat-rendering
-- [Custom C++ engine: renderer, meshes, physics, navigation and animation](examples/04-custom-cpp-engine-stack.md): the-forge → meshoptimizer → jolt-physics → recast-navigation → gltf-transform-pipeline → ozz-animation
-- [Godot: destructible voxel terrain players can dig](examples/05-godot-voxel-destructible.md): godot-voxel-tools → fastnoise2
-- [Web game: music that builds up with the action](examples/06-web-adaptive-music.md): walzer-adaptive-music
-- [Unity: authored spell VFX with Effekseer](examples/07-unity-effekseer-vfx.md): effekseer
+- [AI-generated GLB into Godot with colliders and a navmesh](examples/01-ai-glb-to-godot.md): skills gltf-transform-pipeline, multiview-ai-texture-projection, xatlas-uv-unwrap, gltf-transform-pipeline, godot-asset-import
+- [Unity: load a GLB from a URL at runtime](examples/02-unity-runtime-glb-from-url.md): skills gltf-transform-pipeline, unity-gltfast-import
+- [three.js: a captured Gaussian splat next to regular meshes](examples/03-threejs-web-splat.md): skills gltf-transform-pipeline, gaussian-splat-rendering
+- [Custom C++ engine: renderer, meshes, physics, navigation and animation](examples/04-custom-cpp-engine-stack.md): skills the-forge, meshoptimizer, jolt-physics, recast-navigation, gltf-transform-pipeline, ozz-animation
+- [Godot: destructible voxel terrain players can dig](examples/05-godot-voxel-destructible.md): skills godot-voxel-tools, fastnoise2
+- [Web game: music that builds up with the action](examples/06-web-adaptive-music.md): skills walzer-adaptive-music
+- [Unity: authored spell VFX with Effekseer](examples/07-unity-effekseer-vfx.md): skills effekseer
 - [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill, engine built-in
-- [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): fastnoise2 → terrain3d
-- [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): material-maker
+- [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): skills fastnoise2, terrain3d
+- [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): skills material-maker
 
 ## Optional
 

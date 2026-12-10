@@ -3,7 +3,7 @@
  "cli": "codex exec --skip-git-repo-check -s read-only -",
  "scoring": "first pick equals the case's 'first'",
  "date": "2026-12-09",
- "prompt_set_sha256": "08c4834e3dc399023ab3d97911848d0ef761c481d23ab04a74f9af70e2680d14",
+ "prompt_set_sha256": "b399d982b9b9be2acdb51946c8bc8eb82d396c456319631677f9ae354d85679b",
  "refs": {
   "main": {
    "commit": "daceb7878c857f20cf3c524587a301018088d98a",

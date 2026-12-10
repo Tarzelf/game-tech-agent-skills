@@ -8,7 +8,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 
 1. **Load the router first:** [`game-tech-router`](skills/game-tech-router/SKILL.md). Don't pick a skill from memory.
 2. **Built-in check (Step 0).** If the engine already does the job (table below), use the engine feature and load no skill.
-3. **Match on trigger and artifact.** Pick the skill whose trigger matches the request and whose `takes` includes an artifact you actually have. Filter by engine.
+3. **Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing.
 4. **Check preconditions.** If an input artifact is missing, run the skill that produces it first (its `requires` edge or the artifact table). Load the full `SKILL.md` and follow its install and version notes.
 5. **Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the artifact named in the contract, in the format the next skill reads (for example, no Meshopt or Draco into Godot).
 6. **Not-for hit.** If the request matches a skill's `Not for` line, switch to the skill in its `(use …)`. If that says engine built-in, stop and use the engine.
@@ -22,7 +22,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 
 - **Step 0, built-in check.** Does the engine already do this job? If a Step 0 row in the router matches, use the engine feature and load no skill.
 - **Step 1, goal.** Which artifact do you have, and which one do you need? Look up the artifact pair in the router's I have X, I need Y table.
-- **Step 2, engine.** Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine? Drop skills whose engines list doesn't include yours.
+- **Step 2, engine.** Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine? Drop skills whose engines list has neither your engine nor any.
 - **Step 3, constraint.** What can the next step read, must it be editable at runtime, and what about licence and platform? Pick between alternatives with their when line, then follow next edges.
 
 ## Built-in check (Step 0)
@@ -117,16 +117,16 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 
 Each goes from the user's sentence to the first action to the finished output.
 
-- [AI-generated GLB into Godot with colliders and a navmesh](examples/01-ai-glb-to-godot.md): `gltf-transform-pipeline` → `multiview-ai-texture-projection` → `xatlas-uv-unwrap` → `gltf-transform-pipeline` → `godot-asset-import`
-- [Unity: load a GLB from a URL at runtime](examples/02-unity-runtime-glb-from-url.md): `gltf-transform-pipeline` → `unity-gltfast-import`
-- [three.js: a captured Gaussian splat next to regular meshes](examples/03-threejs-web-splat.md): `gltf-transform-pipeline` → `gaussian-splat-rendering`
-- [Custom C++ engine: renderer, meshes, physics, navigation and animation](examples/04-custom-cpp-engine-stack.md): `the-forge` → `meshoptimizer` → `jolt-physics` → `recast-navigation` → `gltf-transform-pipeline` → `ozz-animation`
-- [Godot: destructible voxel terrain players can dig](examples/05-godot-voxel-destructible.md): `godot-voxel-tools` → `fastnoise2`
-- [Web game: music that builds up with the action](examples/06-web-adaptive-music.md): `walzer-adaptive-music`
-- [Unity: authored spell VFX with Effekseer](examples/07-unity-effekseer-vfx.md): `effekseer`
+- [AI-generated GLB into Godot with colliders and a navmesh](examples/01-ai-glb-to-godot.md): skills `gltf-transform-pipeline`, `multiview-ai-texture-projection`, `xatlas-uv-unwrap`, `gltf-transform-pipeline`, `godot-asset-import` (order and alternatives in the file)
+- [Unity: load a GLB from a URL at runtime](examples/02-unity-runtime-glb-from-url.md): skills `gltf-transform-pipeline`, `unity-gltfast-import` (order and alternatives in the file)
+- [three.js: a captured Gaussian splat next to regular meshes](examples/03-threejs-web-splat.md): skills `gltf-transform-pipeline`, `gaussian-splat-rendering` (order and alternatives in the file)
+- [Custom C++ engine: renderer, meshes, physics, navigation and animation](examples/04-custom-cpp-engine-stack.md): skills `the-forge`, `meshoptimizer`, `jolt-physics`, `recast-navigation`, `gltf-transform-pipeline`, `ozz-animation` (order and alternatives in the file)
+- [Godot: destructible voxel terrain players can dig](examples/05-godot-voxel-destructible.md): skills `godot-voxel-tools`, `fastnoise2` (order and alternatives in the file)
+- [Web game: music that builds up with the action](examples/06-web-adaptive-music.md): skills `walzer-adaptive-music` (order and alternatives in the file)
+- [Unity: authored spell VFX with Effekseer](examples/07-unity-effekseer-vfx.md): skills `effekseer` (order and alternatives in the file)
 - [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill: engine built-in (negative example)
-- [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): `fastnoise2` → `terrain3d`
-- [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): `material-maker`
+- [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): skills `fastnoise2`, `terrain3d` (order and alternatives in the file)
+- [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): skills `material-maker` (order and alternatives in the file)
 
 ## Edge types
 

@@ -21,7 +21,7 @@
     "id": "engine",
     "title": "Engine",
     "ask": "Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine?",
-    "do": "Drop skills whose engines list doesn't include yours"
+    "do": "Drop skills whose engines list has neither your engine nor any"
    },
    {
     "id": "constraint",
@@ -1687,7 +1687,7 @@
    "path": "examples/01-ai-glb-to-godot.md",
    "title": "AI-generated GLB into Godot with colliders and a navmesh",
    "type": "positive",
-   "chain": [
+   "skills": [
     "gltf-transform-pipeline",
     "multiview-ai-texture-projection",
     "xatlas-uv-unwrap",
@@ -1699,7 +1699,7 @@
    "path": "examples/02-unity-runtime-glb-from-url.md",
    "title": "Unity: load a GLB from a URL at runtime",
    "type": "positive",
-   "chain": [
+   "skills": [
     "gltf-transform-pipeline",
     "unity-gltfast-import"
    ]
@@ -1708,7 +1708,7 @@
    "path": "examples/03-threejs-web-splat.md",
    "title": "three.js: a captured Gaussian splat next to regular meshes",
    "type": "positive",
-   "chain": [
+   "skills": [
     "gltf-transform-pipeline",
     "gaussian-splat-rendering"
    ]
@@ -1717,7 +1717,7 @@
    "path": "examples/04-custom-cpp-engine-stack.md",
    "title": "Custom C++ engine: renderer, meshes, physics, navigation and animation",
    "type": "positive",
-   "chain": [
+   "skills": [
     "the-forge",
     "meshoptimizer",
     "jolt-physics",
@@ -1730,7 +1730,7 @@
    "path": "examples/05-godot-voxel-destructible.md",
    "title": "Godot: destructible voxel terrain players can dig",
    "type": "positive",
-   "chain": [
+   "skills": [
     "godot-voxel-tools",
     "fastnoise2"
    ]
@@ -1739,7 +1739,7 @@
    "path": "examples/06-web-adaptive-music.md",
    "title": "Web game: music that builds up with the action",
    "type": "positive",
-   "chain": [
+   "skills": [
     "walzer-adaptive-music"
    ]
   },
@@ -1747,7 +1747,7 @@
    "path": "examples/07-unity-effekseer-vfx.md",
    "title": "Unity: authored spell VFX with Effekseer",
    "type": "positive",
-   "chain": [
+   "skills": [
     "effekseer"
    ]
   },
@@ -1755,13 +1755,13 @@
    "path": "examples/08-godot-physics-no-skill.md",
    "title": "Godot 4.4+ physics: no skill needed",
    "type": "negative",
-   "chain": []
+   "skills": []
   },
   {
    "path": "examples/09-godot-noise-heightmap-terrain.md",
    "title": "Godot open world: noise heightmap into Terrain3D",
    "type": "positive",
-   "chain": [
+   "skills": [
     "fastnoise2",
     "terrain3d"
    ]
@@ -1770,7 +1770,7 @@
    "path": "examples/10-material-library-ci.md",
    "title": "Tileable PBR material library for Godot and Unity, exported in CI",
    "type": "positive",
-   "chain": [
+   "skills": [
     "material-maker"
    ]
   }
@@ -1780,7 +1780,7 @@
   "cli": "codex exec --skip-git-repo-check -s read-only -",
   "scoring": "first pick equals the case's 'first'",
   "date": "2026-12-09",
-  "prompt_set_sha256": "08c4834e3dc399023ab3d97911848d0ef761c481d23ab04a74f9af70e2680d14",
+  "prompt_set_sha256": "b399d982b9b9be2acdb51946c8bc8eb82d396c456319631677f9ae354d85679b",
   "cases": [
    {
     "id": "r01",

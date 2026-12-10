@@ -12,7 +12,7 @@
 | `engines`, `stages` | arrays | Engine ids, and the pipeline stages `{id, title}` in order |
 | `artifacts` | object | Artifact id → `{description, produced_by[], consumed_by[]}`. These are the handoff contracts |
 | `skills[]` | array | `name`, `path`, `stage`, `engines`, `trigger`, `description`, `not_for` (the sentence), `not_for_use` (each "use …" target), `inputs`, `outputs`, `edges[]` (`{type, target, when}`), `incoming[]` (`{type, source, when}`), `calls[]` (`{prompt, action}`), `examples[]` (paths) |
-| `examples[]` | array | `{path, title, type: positive or negative, chain[]}` |
-| `eval` | object | `cases[]` (`{id, prompt, expected_first, expected_chain, near_miss}`), `results` (per ref: `commit`, `runs[]` with `score`, `total`, `near_miss_score`, `near_miss_total`, `misses[]`), `picks` (ref → run → case id → first pick), `prompt_set_sha256`, `cli`, `scoring`, `date`, `about` |
+| `examples[]` | array | `{path, title, type: positive or negative, skills[]}`. `skills` lists the skills linked in the example's Chain section in order of first mention, so it can include an alternative or an optional step; read the file for the run order |
+| `eval` | object | `cases[]` (`{id, prompt, expected_first, expected_chain, near_miss}`; `near_miss` is a skill name, `none`, or `null`), `results` (per ref: `commit`, `runs[]` with `run` (int), `score`, `total`, `near_miss_score`, `near_miss_total`, `misses[]` of `{id, got}`), `picks` (ref → run number as a string → case id → first pick, a skill name, `none`, or `null` when the reply had no pick), `prompt_set_sha256` (over each case's id, prompt, first, chain and near_miss), `cli`, `scoring`, `date`, `about` |
 
 An edge's `target` is a skill name, or `engine:<id>` for `engine-builtin`. `expected_first` is `none` when the right answer is the engine built-in. A near miss is a case whose `near_miss` names another skill.
