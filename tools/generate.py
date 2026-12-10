@@ -212,6 +212,11 @@ def render_all():
         cut = re.search(r"^## Example calls\n|^## Related skills\n", text, re.M)
         if not cut:
             raise SystemExit(f"{path}: needs a '## Related skills' section to replace")
+        extra = [h for h in re.findall(r"^## .+$", text[cut.start():], re.M)
+                 if h not in ("## Example calls", "## Related skills")]
+        if extra:
+            raise SystemExit(f"{path}: move {extra[0]!r} above '## Example calls'; "
+                             "everything from there down is generated")
         head = text[: cut.start()].rstrip("\n") + "\n\n"
         new = head + skill_tail(graph, skill, exs)
         if skill["name"] == gtas.ROUTER:

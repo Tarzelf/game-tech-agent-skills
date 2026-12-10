@@ -1,6 +1,6 @@
 {
   "name": "game-tech-skills",
-  "description": "18 game-dev agent skills for meshes, glTF, textures, engines, physics, navigation, terrain, animation, VFX, music and rendering, plus a router.",
+  "description": "17 game-dev agent skills for meshes, glTF, textures, engines, physics, navigation, terrain, animation, VFX, music and rendering, plus a router that picks between them.",
   "version": "2.0.0",
   "author": {
     "name": "Tarzelf"

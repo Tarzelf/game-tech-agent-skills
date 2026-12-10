@@ -29,7 +29,7 @@ gltf-transform validate in.glb
 godot --headless --path path/to/project --import
 ```
 
-Run each command on the previous step's output. Before export, name the collision proxy node with `-convcolonly` and the walkable floor with `-navmesh`.
+Each line is quoted from its skill, with that skill's placeholder file names. Chain them yourself: `unwrap` writes `out.glb`, so give that file to `optimize`, then validate the optimized file, not the original. Before export, name the collision proxy node with `-convcolonly` and the walkable floor with `-navmesh`.
 
 ## Expected output
 

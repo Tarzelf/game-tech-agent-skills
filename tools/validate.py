@@ -156,6 +156,8 @@ def skill_corpus():
         _, text, _ = gtas.read_skill(d)
         for line in text.splitlines():
             lines.add(normalize(line))
+            for span in re.findall(r"`([^`]+)`", line):  # inline code counts as a whole line
+                lines.add(normalize(span))
     return lines
 
 
@@ -189,14 +191,13 @@ def _gt7():
 @check("Examples: every code line is copied from a SKILL.md (no invented commands)")
 def _verbatim():
     corpus = skill_corpus()
-    joined = "\n".join(corpus)
     for f, text in parse_examples():
         for block in re.findall(r"^```[a-z]*\n(.*?)^```", text, re.M | re.S):
             for line in block.splitlines():
                 n = normalize(line)
                 if not n or n.startswith("#") or n.startswith("//"):
                     continue
-                if n not in corpus and n not in joined:
+                if n not in corpus:
                     fail("verbatim", f"examples/{f}: code line not found in any SKILL.md: {line.strip()}")
 
 
@@ -264,7 +265,7 @@ def _evals():
 def _hygiene():
     files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
                            cwd=gtas.ROOT, capture_output=True, text=True).stdout.split()
-    bad = re.compile(r"(/Users/[A-Za-z]|/home/[a-z]+/|C:\\\\Users\\\\|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,})")
+    bad = re.compile(r"(/Users/[A-Za-z]|/home/[a-z]+/|[A-Za-z]:\\Users\\[A-Za-z]|sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,})")
     for rel in files:
         if rel.startswith("assets/") and rel.endswith(".png"):
             continue

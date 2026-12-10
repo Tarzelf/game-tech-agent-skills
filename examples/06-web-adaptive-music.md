@@ -22,6 +22,8 @@ Type: positive
 npm install walzerjs
 ```
 
+The two blocks below are key lines, not complete files. Copy the full song and player code from the [skill](../skills/walzer-adaptive-music/SKILL.md). `battle` is your song, and `onEnemySpotted` and `onBossPhase` stand for your own game events.
+
 ```js
 import { chord, degree, song, sound } from "walzerjs";
   { pad, 0.35: { kick, snare }, 0.75: { lead } },   // numbers = intensity thresholds

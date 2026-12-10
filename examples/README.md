@@ -1,6 +1,6 @@
 # Worked examples
 
-Each example is one task an agent might get, solved end to end with this pack. It shows the router's decision, the skills in order with the reason for each, the commands, the expected output and how to verify it. Commands are copied from the skills, and CI checks that every code line here appears in a `SKILL.md`.
+Each example is one task an agent might get, solved end to end with this pack. It shows the router's decision, the skills in order with the reason for each, the commands, the expected output and how to verify it. Commands are copied from the skills, and CI checks that every code line here appears as a whole line, or a whole inline code span, in a `SKILL.md` (trailing comments are ignored).
 
 | # | Task | Chain |
 | --- | --- | --- |

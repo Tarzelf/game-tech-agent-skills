@@ -103,7 +103,9 @@ def main():
             except Exception as exc:  # timeout or CLI failure counts as a miss
                 reply, code = {"first": None, "chain": [], "error": str(exc)}, -1
             got = (reply.get("first") or "").strip().lower() or None
-            results.append({"id": c["id"], "expected": c["first"], "got": got, "ok": got == c["first"],
+            # A CLI that exits nonzero is a miss even if it printed a matching answer.
+            results.append({"id": c["id"], "expected": c["first"], "got": got,
+                            "ok": code == 0 and got == c["first"],
                             "chain": reply.get("chain"), "near_miss": c.get("near_miss"), "exit": code,
                             "error": reply.get("error")})
     results.sort(key=lambda r: r["id"])

@@ -55,7 +55,10 @@ else
   TMP=$(mktemp -d)
   trap 'rm -rf "$TMP"' EXIT INT HUP TERM
   printf 'Downloading %s (%s) from GitHub...\n' "$REPO_SLUG" "$REF"
-  curl -fsSL "https://codeload.github.com/$REPO_SLUG/tar.gz/$REF" | tar -xz -C "$TMP"
+  curl -fsSL -o "$TMP/src.tar.gz" "https://codeload.github.com/$REPO_SLUG/tar.gz/$REF" || die "download failed"
+  tar -tzf "$TMP/src.tar.gz" >"$TMP/list" || die "downloaded archive is not a valid tar.gz"
+  ! grep -Eq '^/|(^|/)\.\.(/|$)' "$TMP/list" || die "archive has unsafe paths; not extracting"
+  tar -xzf "$TMP/src.tar.gz" -C "$TMP"; rm -f "$TMP/src.tar.gz" "$TMP/list"
   for d in "$TMP"/*/; do ROOT=${d%/}; done
 fi
 [ "$UNINSTALL" = 1 ] || [ -d "$ROOT/skills/game-tech-router" ] || die "no skills/ folder under $ROOT"
@@ -98,7 +101,7 @@ if [ "$UNINSTALL" = 1 ]; then
   for dest in $(dest_dirs); do
     for f in "$dest"/*/"$MARKER"; do
       [ -f "$f" ] || continue
-      dir=$(dirname "$f")
+      dir=$(dirname "$f"); [ ! -L "$dir" ] || continue
       say "remove $dir"
       [ "$DRY_RUN" = 1 ] || rm -rf "$dir"
       removed=$((removed + 1))
@@ -110,6 +113,7 @@ fi
 
 skills=$(list_skills)
 for name in $skills; do
+  case "$name" in *[!a-z0-9-]*|-*) die "invalid skill name: $name" ;; esac
   [ -f "$ROOT/skills/$name/SKILL.md" ] || die "unknown skill: $name"
 done
 count=0
@@ -117,17 +121,19 @@ for dest in $(dest_dirs); do
   [ "$DRY_RUN" = 1 ] || mkdir -p "$dest"
   for name in $skills; do
     out="$dest/$name"
-    if [ -e "$out" ] && [ ! -f "$out/$MARKER" ]; then
+    if { [ -e "$out" ] || [ -L "$out" ]; } && { [ -L "$out" ] || [ ! -f "$out/$MARKER" ]; }; then
       printf 'skipped %s: it exists and was not installed by this script\n' "$out" >&2
       continue
     fi
-    say "install $name -> $out"
+    if [ -d "$out" ]; then verb=update; else verb=install; fi
+    say "$verb $name -> $out"
     if [ "$DRY_RUN" = 0 ]; then
       rm -rf "$out.tmp.$$"
       cp -R "$ROOT/skills/$name" "$out.tmp.$$"
       echo "Installed by install.sh from $REPO_SLUG. Safe to delete with --uninstall." > "$out.tmp.$$/$MARKER"
-      rm -rf "$out"
-      mv "$out.tmp.$$" "$out"
+      if [ -d "$out" ]; then mv "$out" "$out.old.$$"; fi
+      if mv "$out.tmp.$$" "$out"; then rm -rf "$out.old.$$"
+      else [ ! -d "$out.old.$$" ] || mv "$out.old.$$" "$out"; die "could not move $name into place"; fi
     fi
     count=$((count + 1))
   done
