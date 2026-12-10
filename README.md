@@ -232,7 +232,7 @@ python3 tools/eval_routing.py --help   # routing eval: right first skill from de
 
 The validator and generator need only Python 3 (standard library). CI runs both on every pull request, plus `sh -n` and `shellcheck` on the installer, and an install, re-run and uninstall smoke test on Linux and macOS runners.
 
-**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 48 task prompts, most of them near misses between sibling skills, each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
+**Routing eval.** [`evals/routing.yaml`](evals/routing.yaml) holds 57 task prompts (49 routing prompts, most of them near misses between sibling skills, plus 8 that start from an error message), each labelled with the right first skill (or "none" when the engine has it built in). `tools/eval_routing.py` gives a model only the router and the descriptions and scores its first pick. It calls a model, so it runs by hand, not in CI.
 
 ## Quality bar
 

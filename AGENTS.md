@@ -2,7 +2,7 @@
 
 # AGENTS.md: using game-tech-agent-skills robustly
 
-This repo is 18 [Agent Skills](https://agentskills.io/specification) for game development, plus a router. This file is the protocol for an agent that uses them. Machine-readable copy: [`dist-data/routing.json`](dist-data/routing.json). Index: [`llms.txt`](llms.txt).
+This repo is 18 [Agent Skills](https://agentskills.io/specification) for game development, plus a router. This file is the protocol for an agent that uses them. Machine-readable copy: [`dist-data/routing.json`](dist-data/routing.json). Index: [`llms.txt`](llms.txt). Long form with failure recovery, stop rules and self-checks: [docs/agent-guide.md](docs/agent-guide.md). Routing decisions: [docs/routing.md](docs/routing.md).
 
 ## Protocol
 

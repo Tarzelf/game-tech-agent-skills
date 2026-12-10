@@ -1,0 +1,1521 @@
+{
+ "schema_version": 1,
+ "generated_by": "tools/generate.py from graph.yaml and skills/*/SKILL.md",
+ "stages": [
+  {
+   "id": "start-here",
+   "title": "Start here"
+  },
+  {
+   "id": "assets-textures",
+   "title": "Assets & textures"
+  },
+  {
+   "id": "mesh-gltf",
+   "title": "Mesh & glTF pipeline"
+  },
+  {
+   "id": "engine-import",
+   "title": "Engine import"
+  },
+  {
+   "id": "physics-nav",
+   "title": "Physics & navigation"
+  },
+  {
+   "id": "worlds-terrain",
+   "title": "Worlds & terrain"
+  },
+  {
+   "id": "animation",
+   "title": "Animation"
+  },
+  {
+   "id": "vfx-audio",
+   "title": "VFX & audio"
+  },
+  {
+   "id": "rendering",
+   "title": "Rendering"
+  }
+ ],
+ "engines": [
+  "godot",
+  "unity",
+  "unreal",
+  "web",
+  "custom-cpp",
+  "any"
+ ],
+ "skills": [
+  {
+   "name": "game-tech-router",
+   "path": "skills/game-tech-router/SKILL.md",
+   "stage": "start-here",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Any game-dev task in this pack's area; load it first",
+   "description": "Use first for any game-dev task on 3D assets, glTF/GLB, UVs, textures, physics, navmesh, terrain, noise, animation, VFX, music, splats or rendering. Picks the skill and checks the engine built-in first. Not for engine-only questions (use the engine built-in docs).",
+   "not_for": "Not for engine-only questions (use the engine built-in docs).",
+   "not_for_use": [
+    "the engine built-in docs"
+   ],
+   "inputs": [],
+   "outputs": [],
+   "edges": [
+    {
+     "type": "next",
+     "target": "multiview-ai-texture-projection",
+     "when": "an untextured mesh needs a painted, per-asset texture from an image model"
+    },
+    {
+     "type": "next",
+     "target": "xatlas-uv-unwrap",
+     "when": "a mesh has no usable UVs"
+    },
+    {
+     "type": "next",
+     "target": "material-maker",
+     "when": "you need tileable procedural PBR materials or painting on a UV'd mesh"
+    },
+    {
+     "type": "next",
+     "target": "meshoptimizer",
+     "when": "meshes need simplification, LODs, meshlets or gltfpack compression"
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "glTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "glTF/GLB goes into a Godot 4 project (editor, headless CI or runtime)"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "glTF/GLB goes into a Unity 6 project (editor or runtime)"
+    },
+    {
+     "type": "next",
+     "target": "jolt-physics",
+     "when": "a custom C++ engine or tool needs rigid bodies, characters or deterministic physics"
+    },
+    {
+     "type": "next",
+     "target": "recast-navigation",
+     "when": "a custom C++ engine or server needs navmesh baking, pathfinding or crowds"
+    },
+    {
+     "type": "next",
+     "target": "fastnoise2",
+     "when": "you need fast SIMD noise in bulk for heightmaps, volumes or textures"
+    },
+    {
+     "type": "next",
+     "target": "terrain3d",
+     "when": "a Godot 4 level needs large sculptable, paintable heightmap terrain"
+    },
+    {
+     "type": "next",
+     "target": "godot-voxel-tools",
+     "when": "Godot 4 players dig, build or destroy terrain, or you need blocky worlds"
+    },
+    {
+     "type": "next",
+     "target": "ozz-animation",
+     "when": "a custom C++ engine needs skeletal animation sampling and blending"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "designers author particle VFX once and play them in one or more engines"
+    },
+    {
+     "type": "next",
+     "target": "walzer-adaptive-music",
+     "when": "a game needs small code-defined music whose layers follow gameplay intensity"
+    },
+    {
+     "type": "next",
+     "target": "the-forge",
+     "when": "you are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    }
+   ],
+   "incoming": [],
+   "calls": [],
+   "recovery": []
+  },
+  {
+   "name": "multiview-ai-texture-projection",
+   "path": "skills/multiview-ai-texture-projection/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Texture an untextured mesh by painting clay views with an image model",
+   "description": "Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "not_for": "Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "not_for_use": [
+    "xatlas-uv-unwrap first",
+    "material-maker"
+   ],
+   "inputs": [
+    "mesh.uv"
+   ],
+   "outputs": [
+    "mesh.textured",
+    "splat"
+   ],
+   "edges": [
+    {
+     "type": "requires",
+     "target": "xatlas-uv-unwrap",
+     "when": "the mesh has no UV layout; a mesh texture output needs UVs first"
+    },
+    {
+     "type": "alternative",
+     "target": "material-maker",
+     "when": "you want tileable procedural PBR instead of a unique painted texture"
+    },
+    {
+     "type": "next",
+     "target": "meshoptimizer",
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "you chose splat output and show it on the web with three.js"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "an untextured mesh needs a painted, per-asset texture from an image model"
+    },
+    {
+     "type": "next",
+     "source": "xatlas-uv-unwrap",
+     "when": "you want a unique painted texture projected into the new UVs"
+    },
+    {
+     "type": "alternative",
+     "source": "material-maker",
+     "when": "each asset needs a unique painted texture from AI views"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Texture this AI-generated creature GLB in the style of my concept art",
+     "action": "render clay views, paint each with the image model, check alignment, project into UV space"
+    },
+    {
+     "prompt": "Make a 3-frame blink for the character's eyes",
+     "action": "Procedure B (animated texture) on a crop of the finished texture"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "ghosting and double edges when projected",
+     "means": "Views drifted in pose or camera; always run the alignment check",
+     "then": "fix"
+    },
+    {
+     "error": "Too few views leave gaps",
+     "means": "Especially in concave or occluded areas",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "xatlas-uv-unwrap",
+   "path": "skills/xatlas-uv-unwrap/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "Mesh has no usable UVs; need automatic atlases for baking, painting or projection",
+   "description": "Use when a GLB/OBJ mesh has no UVs or overlapping, broken UVs and needs unique atlases for baking, painting or projection, via xatlas (C++, Python) or gltf-transform unwrap. Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.",
+   "not_for": "Not for lightmap UV2 in Godot or Unity (use the engine built-in import option) or hand-placed seams.",
+   "not_for_use": [
+    "the engine built-in import option"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.clean"
+   ],
+   "outputs": [
+    "mesh.uv"
+   ],
+   "edges": [
+    {
+     "type": "next",
+     "target": "multiview-ai-texture-projection",
+     "when": "you want a unique painted texture projected into the new UVs"
+    },
+    {
+     "type": "next",
+     "target": "material-maker",
+     "when": "you want to paint PBR channels onto the unwrapped mesh"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "only lightmap UVs needed; Godot generates UV2 at import (it uses xatlas)"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "only lightmap UVs needed; use Unity's \"Generate Lightmap UVs\""
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a mesh has no usable UVs"
+    },
+    {
+     "type": "requires",
+     "source": "multiview-ai-texture-projection",
+     "when": "the mesh has no UV layout; a mesh texture output needs UVs first"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "This Meshy export has garbage UVs and I need to bake a texture",
+     "action": "weld first, then xatlas (C++, the xatlas pip package, or gltf-transform unwrap)"
+    },
+    {
+     "prompt": "Pack these five UV'd props into one atlas",
+     "action": "AddUvMesh for each mesh, then PackCharts"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "Output UVs are in texel units, not 0–1",
+     "means": "Divide by atlas width and height",
+     "then": "fix"
+    },
+    {
+     "error": "Non-manifold or degenerate input",
+     "means": "Common in AI meshes; clean or weld first",
+     "then": "gltf-transform-pipeline"
+    }
+   ]
+  },
+  {
+   "name": "material-maker",
+   "path": "skills/material-maker/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "godot",
+    "unity",
+    "unreal",
+    "any"
+   ],
+   "trigger": "Procedural PBR materials from node graphs, 3D painting, batch .ptex export",
+   "description": "Use when you need tileable procedural PBR materials from node graphs, or batch .ptex export (material_maker --export-material) to Godot .tres, Unity .mat or Unreal. Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).",
+   "not_for": "Not for unique painted per-asset textures (use multiview-ai-texture-projection) or runtime noise (use fastnoise2).",
+   "not_for_use": [
+    "multiview-ai-texture-projection",
+    "fastnoise2"
+   ],
+   "inputs": [
+    "mesh.uv"
+   ],
+   "outputs": [
+    "material.pbr"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "multiview-ai-texture-projection",
+     "when": "each asset needs a unique painted texture from AI views"
+    },
+    {
+     "type": "alternative",
+     "target": "fastnoise2",
+     "when": "textures must be generated at runtime in the game, not authored offline"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you need tileable procedural PBR materials or painting on a UV'd mesh"
+    },
+    {
+     "type": "alternative",
+     "source": "multiview-ai-texture-projection",
+     "when": "you want tileable procedural PBR instead of a unique painted texture"
+    },
+    {
+     "type": "next",
+     "source": "xatlas-uv-unwrap",
+     "when": "you want to paint PBR channels onto the unwrapped mesh"
+    },
+    {
+     "type": "alternative",
+     "source": "fastnoise2",
+     "when": "you want authored, tileable PBR materials rather than runtime noise"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Batch-export my .ptex library as Godot 4 materials in CI",
+     "action": "material_maker --export-material --target \"Godot/Godot 4 Standard\" -o ... --size 2048"
+    },
+    {
+     "prompt": "Export the same materials for Unity URP",
+     "action": "use --target \"Unity/URP\" (engine prefix required) and check the printed \"Using target\" line"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "`--target` strings include the engine prefix",
+     "means": "Use Unity/URP, not URP, and check the printed Using target line",
+     "then": "fix"
+    },
+    {
+     "error": "Unreal 5 export fails until the Python additional path is configured",
+     "means": "Configure the Python additional path",
+     "then": "fix"
+    },
+    {
+     "error": "Painting requires a mesh with clean, non-overlapping UVs",
+     "means": "Unwrap first",
+     "then": "xatlas-uv-unwrap"
+    }
+   ]
+  },
+  {
+   "name": "meshoptimizer",
+   "path": "skills/meshoptimizer/SKILL.md",
+   "stage": "mesh-gltf",
+   "engines": [
+    "any",
+    "custom-cpp",
+    "web"
+   ],
+   "trigger": "GPU-friendly mesh optimization, LODs, meshlets, gltfpack compression",
+   "description": "Use when meshes (GLB, OBJ, splat PLY) need native optimization, LOD simplification, meshlets or compression via meshoptimizer or gltfpack (-si, -cc, -noq) in one step. Not for Draco or scripted, validated pipelines (use gltf-transform-pipeline) or retopology.",
+   "not_for": "Not for Draco or scripted, validated pipelines (use gltf-transform-pipeline) or retopology.",
+   "not_for_use": [
+    "gltf-transform-pipeline"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.textured",
+    "splat"
+   ],
+   "outputs": [
+    "glb.optimized"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "gltf-transform-pipeline",
+     "when": "you need Draco, scripted repeatable steps, or a validation gate"
+    },
+    {
+     "type": "next",
+     "target": "gltf-transform-pipeline",
+     "when": "validate the gltfpack output before any engine import"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+    },
+    {
+     "type": "next",
+     "target": "the-forge",
+     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal Nanite already handles LOD and compression for imported meshes, so gains are smaller"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "meshes need simplification, LODs, meshlets or gltfpack compression"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "the textured GLB is ready and needs simplification, LODs or gltfpack"
+    },
+    {
+     "type": "alternative",
+     "source": "gltf-transform-pipeline",
+     "when": "you want maximum compression in one native step with the fewest dependencies (gltfpack)"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Shrink this GLB for a mobile web game",
+     "action": "gltfpack -i scene.glb -o scene.min.glb -cc -tc"
+    },
+    {
+     "prompt": "Build a 25% LOD of the hero mesh",
+     "action": "gltfpack -i hero.glb -o hero_lod.glb -si 0.25"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "`meshopt_simplify` may not reach the target count",
+     "means": "Topology and the error limit stop it; use FLT_MAX error or simplifySloppy if you must hit a budget",
+     "then": "fix"
+    },
+    {
+     "error": "gltfpack output uses `KHR_mesh_quantization` by default",
+     "means": "Loaders without it need -noq",
+     "then": "gltf-transform-pipeline"
+    }
+   ]
+  },
+  {
+   "name": "gltf-transform-pipeline",
+   "path": "skills/gltf-transform-pipeline/SKILL.md",
+   "stage": "mesh-gltf",
+   "engines": [
+    "any",
+    "web"
+   ],
+   "trigger": "Inspect, clean, compress (Meshopt/Draco, KTX2/WebP) or validate glTF from CLI or Node",
+   "description": "Use when glTF/GLB needs scripted inspect, weld, prune, KTX2 or WebP textures, Meshopt or Draco, xatlas unwrap or glTF-Validator before import, via gltf-transform. Not for one-step native compression (use meshoptimizer) or FBX/OBJ input (convert first).",
+   "not_for": "Not for one-step native compression (use meshoptimizer) or FBX/OBJ input (convert first).",
+   "not_for_use": [
+    "meshoptimizer"
+   ],
+   "inputs": [
+    "mesh.raw",
+    "mesh.textured",
+    "glb.optimized"
+   ],
+   "outputs": [
+    "mesh.clean",
+    "glb.validated"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "meshoptimizer",
+     "when": "you want maximum compression in one native step with the fewest dependencies (gltfpack)"
+    },
+    {
+     "type": "next",
+     "target": "xatlas-uv-unwrap",
+     "when": "after welding the mesh still lacks usable UVs (or run gltf-transform unwrap)"
+    },
+    {
+     "type": "next",
+     "target": "godot-asset-import",
+     "when": "the GLB validates; for Godot use optimize --compress false"
+    },
+    {
+     "type": "next",
+     "target": "unity-gltfast-import",
+     "when": "the GLB validates and goes into Unity"
+    },
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "validated meshes share a three.js scene with splats"
+    },
+    {
+     "type": "next",
+     "target": "ozz-animation",
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF needs scripted cleanup, KTX2/WebP, Draco or a validation gate"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "the textured GLB needs texture resizing, KTX2/WebP or validation"
+    },
+    {
+     "type": "alternative",
+     "source": "meshoptimizer",
+     "when": "you need Draco, scripted repeatable steps, or a validation gate"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "validate the gltfpack output before any engine import"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Gate every GLB in CI before import",
+     "action": "gltf-transform validate in.glb, and fail the job on errors"
+    },
+    {
+     "prompt": "KTX2 textures capped at 1024 with Meshopt geometry",
+     "action": "gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 1024"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "The validator npm package is still a `2.0.0-dev` prerelease",
+     "means": "Pin its version in CI",
+     "then": "fix"
+    },
+    {
+     "error": "`unwrap` won't replace existing UVs",
+     "means": "Pass --overwrite if you want to replace them",
+     "then": "xatlas-uv-unwrap"
+    }
+   ]
+  },
+  {
+   "name": "godot-asset-import",
+   "path": "skills/godot-asset-import/SKILL.md",
+   "stage": "engine-import",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "glTF/GLB into Godot 4 (editor suffixes, headless CI import, runtime GLTFDocument)",
+   "description": "Use when glTF/GLB goes into Godot 4 via the importer (-col, -convcolonly, -navmesh suffixes), headless import or GLTFDocument, or fails with \"required extension is not supported\" (Meshopt, Draco). Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).",
+   "not_for": "Not for Unity (use unity-gltfast-import) or terrain (use terrain3d).",
+   "not_for_use": [
+    "unity-gltfast-import",
+    "terrain3d"
+   ],
+   "inputs": [
+    "glb.optimized",
+    "glb.validated"
+   ],
+   "outputs": [
+    "scene.engine",
+    "mesh.collision"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "unity-gltfast-import",
+     "when": "the project is Unity, not Godot"
+    },
+    {
+     "type": "alternative",
+     "target": "terrain3d",
+     "when": "the ground is a large heightmap terrain, not a modelled mesh"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-voxel-tools",
+     "when": "players must edit the volume (dig, build, destroy)"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF/GLB goes into a Godot 4 project (editor, headless CI or runtime)"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "the GLB validates; for Godot use optimize --compress false"
+    },
+    {
+     "type": "alternative",
+     "source": "unity-gltfast-import",
+     "when": "the project is Godot, not Unity"
+    },
+    {
+     "type": "alternative",
+     "source": "terrain3d",
+     "when": "the level is small and hand-modelled; a mesh with a trimesh collider is simpler"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-voxel-tools",
+     "when": "caves players can't edit; model them and ship meshes with static colliders"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Godot says: required extension 'EXT_meshopt_compression' is not supported",
+     "action": "re-export with gltfpack -noq (no -c) or gltf-transform optimize --compress false"
+    },
+    {
+     "prompt": "Give this level GLB colliders and a navmesh on import",
+     "action": "name nodes with -colonly / -convcolonly and -navmesh suffixes, then reimport"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "required extension '…' is not supported",
+     "means": "The file requires Meshopt, Draco or quantization; re-export without it",
+     "then": "gltf-transform-pipeline"
+    },
+    {
+     "error": "CI without `--headless` on a GPU-less runner fails to start",
+     "means": "Add --headless",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "unity-gltfast-import",
+   "path": "skills/unity-gltfast-import/SKILL.md",
+   "stage": "engine-import",
+   "engines": [
+    "unity"
+   ],
+   "trigger": "glTF/GLB into Unity 6 with glTFast (editor import, runtime load from URL/file/bytes)",
+   "description": "Use when a Unity 6 project imports glTF/GLB or loads it at runtime from URL or bytes with glTFast, incl. Draco, KTX2 and Meshopt packages, pink materials in builds or \"Multiple scripted importers\" errors. Not for Godot (use godot-asset-import) or working FBX pipelines.",
+   "not_for": "Not for Godot (use godot-asset-import) or working FBX pipelines.",
+   "not_for_use": [
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "glb.optimized",
+    "glb.validated"
+   ],
+   "outputs": [
+    "scene.engine"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "the project is Godot, not Unity"
+    },
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "glTF/GLB goes into a Unity 6 project (editor or runtime)"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "target is Unity; install glTFast's Meshopt and KTX packages for compressed files"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "the GLB validates and goes into Unity"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "the project is Unity, not Godot"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Load user GLBs from a URL at runtime in Unity 6",
+     "action": "GltfImport.Load, then InstantiateMainSceneAsync; check the logger, not just the bool"
+    },
+    {
+     "prompt": "Runtime-loaded models render pink in the player build",
+     "action": "save a ShaderVariantCollection and add it to Preloaded Shaders"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "render wrong or pink",
+     "means": "Shader variants missing from the build; save a ShaderVariantCollection and add it to Preloaded Shaders",
+     "then": "fix"
+    },
+    {
+     "error": "Multiple scripted importers",
+     "means": "Two packages claim the default .glb importer; demote one or define GLTFAST_FORCE_DEFAULT_IMPORTER_OFF",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "jolt-physics",
+   "path": "skills/jolt-physics/SKILL.md",
+   "stage": "physics-nav",
+   "engines": [
+    "custom-cpp",
+    "godot"
+   ],
+   "trigger": "Rigid bodies, characters, vehicles, queries via Jolt in a C++ engine or tool",
+   "description": "Use when a custom C++ engine or server needs rigid bodies, character controllers, vehicles, ragdolls or deterministic physics via Jolt Physics (CMake), including LTO link errors. Not for Godot, Unity or Unreal (use the engine built-in physics; Godot 4.4+ ships Jolt) or 2D.",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in physics; Godot 4.4+ ships Jolt) or 2D.",
+   "not_for_use": [
+    "the engine built-in physics; Godot 4.4+ ships Jolt"
+   ],
+   "inputs": [
+    "mesh.collision"
+   ],
+   "outputs": [
+    "physics.shapes"
+   ],
+   "edges": [
+    {
+     "type": "next",
+     "target": "recast-navigation",
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot 4.4+ ships Jolt; pick it in Project Settings > Physics > 3D > Physics Engine"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "Unity's built-in PhysX is fine unless you need a custom server or deterministic sim"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal's built-in Chaos is fine; Unreal Jolt plugins are third-party"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine or tool needs rigid bodies, characters or deterministic physics"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Deterministic rollback physics for my C++ fighting game",
+     "action": "build Jolt via CMake FetchContent at v5.7.0 and follow the HelloWorld setup"
+    },
+    {
+     "prompt": "Link fails with: libJolt.a: error adding symbols: file format not recognized",
+     "action": "enable IPO on your target too, or set INTERPROCEDURAL_OPTIMIZATION OFF"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "libJolt.a: error adding symbols: file format not recognized",
+     "means": "LTO mismatch; enable IPO on your own target too, or turn INTERPROCEDURAL_OPTIMIZATION off",
+     "then": "fix"
+    },
+    {
+     "error": "Ghost collisions on triangle edges",
+     "means": "Tune mActiveEdgeCosThresholdAngle or enable mEnhancedInternalEdgeRemoval",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "recast-navigation",
+   "path": "skills/recast-navigation/SKILL.md",
+   "stage": "physics-nav",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Navmesh baking, Detour path queries, tile streaming, crowds in C++",
+   "description": "Use when a custom C++ engine or server needs navmesh baking (Recast), path queries (Detour), tile cache obstacles or crowds, incl. empty navmeshes from bad winding or up-axis. Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in navigation) or grid games (use plain A*).",
+   "not_for_use": [
+    "the engine built-in navigation",
+    "plain A*"
+   ],
+   "inputs": [
+    "mesh.collision",
+    "physics.shapes"
+   ],
+   "outputs": [
+    "navmesh"
+   ],
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot navigation is built on Recast; use NavigationRegion3D and NavigationAgent3D"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "use Unity's AI Navigation package"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "use Unreal's built-in navigation (it is built on Recast)"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine or server needs navmesh baking, pathfinding or crowds"
+    },
+    {
+     "type": "next",
+     "source": "jolt-physics",
+     "when": "bodies exist and a custom engine needs a navmesh from walkable collision geometry"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Headless C++ server needs paths and crowd steering for many agents",
+     "action": "bake with Recast, query with dtNavMeshQuery, steer with dtCrowd"
+    },
+    {
+     "prompt": "My navmesh bakes empty",
+     "action": "check winding and up-axis (convert to Y-up, clockwise) and log pmesh->npolys"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "empty navmesh or one on ceilings",
+     "means": "Wrong winding or up-axis; convert to Y-up and clockwise first",
+     "then": "fix"
+    },
+    {
+     "error": "unflagged polys are never walkable",
+     "means": "Poly flags left at 0; set flags after rcBuildPolyMesh",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "fastnoise2",
+   "path": "skills/fastnoise2/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "custom-cpp",
+    "godot",
+    "unreal"
+   ],
+   "trigger": "Fast SIMD noise graphs in bulk (heightmaps, SDF volumes, biome masks)",
+   "description": "Use when a C++, C#, Rust or Unreal project needs bulk SIMD noise (Perlin, cellular, domain warp) for heightmaps, voxel SDFs or masks from a FastNoise2 node tree. Not for a few samples per frame in Godot (use the engine built-in FastNoiseLite).",
+   "not_for": "Not for a few samples per frame in Godot (use the engine built-in FastNoiseLite).",
+   "not_for_use": [
+    "the engine built-in FastNoiseLite"
+   ],
+   "inputs": [],
+   "outputs": [
+    "noise.field"
+   ],
+   "edges": [
+    {
+     "type": "next",
+     "target": "terrain3d",
+     "when": "the noise becomes a heightmap you import into Terrain3D"
+    },
+    {
+     "type": "next",
+     "target": "godot-voxel-tools",
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+    },
+    {
+     "type": "alternative",
+     "target": "material-maker",
+     "when": "you want authored, tileable PBR materials rather than runtime noise"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "a few samples per frame; Godot's built-in FastNoiseLite is enough"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you need fast SIMD noise in bulk for heightmaps, volumes or textures"
+    },
+    {
+     "type": "alternative",
+     "source": "material-maker",
+     "when": "textures must be generated at runtime in the game, not authored offline"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Generate 4k x 4k heightmaps fast in C++ from a designer's noise graph",
+     "action": "design in the Node Editor, load the encoded node tree, call GenUniformGrid2D"
+    },
+    {
+     "prompt": "Linking fails with LNK2001 ... SmartNodeManager::DecReference",
+     "action": "define FASTNOISE_STATIC_LIB (CMake does this for you)"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "LNK2001 ... SmartNodeManager::DecReference",
+     "means": "Linking the static lib manually without FASTNOISE_STATIC_LIB",
+     "then": "fix"
+    },
+    {
+     "error": "an unset source crashes with a null access",
+     "means": "Generate from the root node and set every source before generating",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "terrain3d",
+   "path": "skills/terrain3d/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "Large sculptable, paintable heightmap terrain in Godot 4 (Terrain3D GDExtension)",
+   "description": "Use when a Godot 4 project needs large sculptable heightmap terrain (World Machine or Gaea import, texture painting, foliage) via Terrain3D, or sees \"Unable to load addon script\". Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).",
+   "not_for": "Not for caves or diggable ground (use godot-voxel-tools) or small levels (use godot-asset-import).",
+   "not_for_use": [
+    "godot-voxel-tools",
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "noise.field"
+   ],
+   "outputs": [
+    "terrain.heightmap",
+    "navmesh"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "godot-voxel-tools",
+     "when": "you need caves, overhangs, or ground players can dig or destroy"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "the level is small and hand-modelled; a mesh with a trimesh collider is simpler"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a Godot 4 level needs large sculptable, paintable heightmap terrain"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "the ground is a large heightmap terrain, not a modelled mesh"
+    },
+    {
+     "type": "next",
+     "source": "fastnoise2",
+     "when": "the noise becomes a heightmap you import into Terrain3D"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-voxel-tools",
+     "when": "terrain is a heightmap with no overhangs or player edits; faster and simpler"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Import a World Machine heightmap into my Godot open world",
+     "action": "install the binary release, add a Terrain3D node, import the heightmap"
+    },
+    {
+     "prompt": "Godot says: Unable to load addon script from path",
+     "action": "you installed the source zip; install the binary release into res://addons/terrain_3d/"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "Unable to load addon script from path",
+     "means": "Source code instead of a binary release, or files not at res://addons/terrain_3d/",
+     "then": "fix"
+    },
+    {
+     "error": "Exported game crashes on start",
+     "means": "Ship both libterrain debug and release libraries next to the executable",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "godot-voxel-tools",
+   "path": "skills/godot-voxel-tools/SKILL.md",
+   "stage": "worlds-terrain",
+   "engines": [
+    "godot"
+   ],
+   "trigger": "Editable voxel terrain in Godot 4 (dig, build, caves, blocky or smooth LOD worlds)",
+   "description": "Use when a Godot 4 game needs diggable voxel terrain, caves, Minecraft-style blocks or Transvoxel LOD via Zylann's Voxel Tools (VoxelTerrain, VoxelTool). Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).",
+   "not_for": "Not for heightmap terrain without digging (use terrain3d) or modelled caves (use godot-asset-import).",
+   "not_for_use": [
+    "terrain3d",
+    "godot-asset-import"
+   ],
+   "inputs": [
+    "noise.field"
+   ],
+   "outputs": [
+    "terrain.voxel"
+   ],
+   "edges": [
+    {
+     "type": "alternative",
+     "target": "terrain3d",
+     "when": "terrain is a heightmap with no overhangs or player edits; faster and simpler"
+    },
+    {
+     "type": "alternative",
+     "target": "godot-asset-import",
+     "when": "caves players can't edit; model them and ship meshes with static colliders"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "Godot 4 players dig, build or destroy terrain, or you need blocky worlds"
+    },
+    {
+     "type": "alternative",
+     "source": "godot-asset-import",
+     "when": "players must edit the volume (dig, build, destroy)"
+    },
+    {
+     "type": "next",
+     "source": "fastnoise2",
+     "when": "the noise drives voxel SDF volumes (the module edition includes FastNoise2)"
+    },
+    {
+     "type": "alternative",
+     "source": "terrain3d",
+     "when": "you need caves, overhangs, or ground players can dig or destroy"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Let players dig spherical holes in smooth terrain",
+     "action": "VoxelLodTerrain + VoxelTool in MODE_REMOVE with do_sphere on CHANNEL_SDF"
+    },
+    {
+     "prompt": "Nothing generates when I run the game",
+     "action": "add a VoxelViewer under the camera"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "Nothing generates in game",
+     "means": "There is no VoxelViewer under the camera",
+     "then": "fix"
+    },
+    {
+     "error": "Edits outside loaded areas fail silently or error",
+     "means": "Check VoxelTool.is_area_editable()",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "ozz-animation",
+   "path": "skills/ozz-animation/SKILL.md",
+   "stage": "animation",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Skeletal animation runtime in a custom C++ engine (sample, blend, IK) via gltf2ozz",
+   "description": "Use when a custom C++ engine or server needs runtime skeletal animation (blend, IK, skinning) and an offline gltf2ozz or fbx2ozz step to .ozz, incl. num_joints != num_tracks errors. Not for Godot, Unity or Unreal (use the engine built-in animation).",
+   "not_for": "Not for Godot, Unity or Unreal (use the engine built-in animation).",
+   "not_for_use": [
+    "the engine built-in animation"
+   ],
+   "inputs": [
+    "glb.validated"
+   ],
+   "outputs": [
+    "anim.runtime"
+   ],
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "Godot has AnimationTree; use the engine's animation system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "Unity has Mecanim; use the engine's animation system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "Unreal has Animation Blueprints; use the engine's animation system"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a custom C++ engine needs skeletal animation sampling and blending"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "a validated skinned glTF feeds a custom C++ engine via gltf2ozz"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Convert character.glb clips for my C++ engine",
+     "action": "gltf2ozz --file=\"character.glb\" writes skeleton.ozz plus one .ozz per clip"
+    },
+    {
+     "prompt": "Clips fail to sample: skeleton.num_joints() != animation.num_tracks()",
+     "action": "re-import the clip against the same skeleton"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "skeleton.num_joints() != animation.num_tracks()",
+     "means": "The animation was imported against a different skeleton; re-import with that skeleton",
+     "then": "fix"
+    },
+    {
+     "error": "FBX tools silently not built",
+     "means": "FBX SDK not found; glTF tools don't need it",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "effekseer",
+   "path": "skills/effekseer/SKILL.md",
+   "stage": "vfx-audio",
+   "engines": [
+    "godot",
+    "unity",
+    "unreal",
+    "web",
+    "custom-cpp"
+   ],
+   "trigger": "Designer-authored particle VFX (.efkefc) played in Godot, Unity, Unreal, WebGL or C++",
+   "description": "Use when a game needs designer-authored particle VFX (.efkefc from the Effekseer editor) played in Godot 4, Unity, Unreal, WebGL or custom C++, or baked to sprites. Not for simple dust or sparks (use the engine built-in particles).",
+   "not_for": "Not for simple dust or sparks (use the engine built-in particles).",
+   "not_for_use": [
+    "the engine built-in particles"
+   ],
+   "inputs": [
+    "scene.engine",
+    "renderer.app"
+   ],
+   "outputs": [
+    "vfx.effect"
+   ],
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "simple dust or sparks; Godot's GPUParticles3D is enough"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "simple effects; Unity's VFX Graph or Shuriken is enough"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "simple effects; Niagara is enough"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "designers author particle VFX once and play them in one or more engines"
+    },
+    {
+     "type": "next",
+     "source": "godot-asset-import",
+     "when": "the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0)"
+    },
+    {
+     "type": "next",
+     "source": "unity-gltfast-import",
+     "when": "the imported scene needs authored VFX through the Effekseer Unity plugin"
+    },
+    {
+     "type": "next",
+     "source": "the-forge",
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Play the same spell effect in Unity and our C++ renderer",
+     "action": "author once in the Effekseer editor; use the Unity plugin and the C++ runtime"
+    },
+    {
+     "prompt": "The effect imports into Godot with missing textures",
+     "action": "copy the whole effect folder, not just the .efkefc, then reimport"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "Using `master` in production",
+     "means": "Upstream says master is the development branch; use a release or a version branch",
+     "then": "fix"
+    },
+    {
+     "error": "Missing textures/models in Godot",
+     "means": "Only the .efkefc was copied; copy the whole effect folder, then re-import",
+     "then": "fix"
+    },
+    {
+     "error": "Effect too small in Godot",
+     "means": "Node scale may not magnify every effect; change Scale on the .efkefc Import tab and reimport",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "walzer-adaptive-music",
+   "path": "skills/walzer-adaptive-music/SKILL.md",
+   "stage": "vfx-audio",
+   "engines": [
+    "web",
+    "custom-cpp"
+   ],
+   "trigger": "Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C)",
+   "description": "Use when a web or native game needs small code-defined looping music whose layers fade with gameplay (setIntensity), written as Walzer songs and played by walzerjs WASM or Rust/C. Not for mastered tracks or FMOD/Wwise setups (use the engine built-in audio or that middleware).",
+   "not_for": "Not for mastered tracks or FMOD/Wwise setups (use the engine built-in audio or that middleware).",
+   "not_for_use": [
+    "the engine built-in audio or that middleware"
+   ],
+   "inputs": [],
+   "outputs": [
+    "music.adaptive"
+   ],
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "you have licensed, mastered tracks; stream them with Godot's own audio system"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "you have licensed, mastered tracks or an FMOD/Wwise pipeline; keep using it"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unreal",
+     "when": "you have licensed, mastered tracks or a Wwise pipeline; keep using it"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a game needs small code-defined music whose layers follow gameplay intensity"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Music in my web game should build up as enemies close in",
+     "action": "write a song with intensity thresholds, play() it, call setIntensity from gameplay"
+    },
+    {
+     "prompt": "Compose and check a loop headlessly",
+     "action": "evaluate, compileProgram and validateScore, then npm run render -- song.music.js --wasm"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "throws EvaluationError with line/column",
+     "means": "Song code failed to evaluate; fix the reported line",
+     "then": "fix"
+    },
+    {
+     "error": "Audio won't start without a user gesture",
+     "means": "Browser autoplay policy; start playback from a click",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "the-forge",
+   "path": "skills/the-forge/SKILL.md",
+   "stage": "rendering",
+   "engines": [
+    "custom-cpp"
+   ],
+   "trigger": "Cross-platform low-level renderer (DX12, Vulkan, Metal) for a custom C/C++ engine",
+   "description": "Use when building or porting a custom C/C++ engine on The Forge cross-platform renderer (DirectX 12, Vulkan, Metal, FSL shaders). Read its licensing notes first (GitHub v1.63 vs Codeberg 1.64). Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).",
+   "not_for": "Not for most indie games (use Godot or Unity with godot-asset-import or unity-gltfast-import).",
+   "not_for_use": [
+    "Godot or Unity with godot-asset-import or unity-gltfast-import"
+   ],
+   "inputs": [
+    "glb.optimized"
+   ],
+   "outputs": [
+    "renderer.app"
+   ],
+   "edges": [
+    {
+     "type": "next",
+     "target": "effekseer",
+     "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "you are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base"
+    },
+    {
+     "type": "next",
+     "source": "meshoptimizer",
+     "when": "a custom C++ engine on The Forge renders the optimized meshes"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Start a DX12 renderer for my own engine",
+     "action": "clone Codeberg 1.64, run PRE_BUILD.bat, build the 01_Transformations unit test"
+    },
+    {
+     "prompt": "I need open-source macOS, Android or Steam Deck back-ends",
+     "action": "use the GitHub v1.63 snapshot (Codeberg 1.64 is PC/DX12 only)"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "examples fail to find art assets and shaders don't compile",
+     "means": "PRE_BUILD was skipped",
+     "then": "fix"
+    },
+    {
+     "error": "Cloning GitHub `master` and expecting 1.64",
+     "means": "1.64+ lives on Codeberg",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "gaussian-splat-rendering",
+   "path": "skills/gaussian-splat-rendering/SKILL.md",
+   "stage": "rendering",
+   "engines": [
+    "web"
+   ],
+   "trigger": "Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) in three.js with Spark, plus gltfpack conversion",
+   "description": "Use when a web or three.js game shows Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) beside meshes with Spark, or converts splat PLY to KHR_gaussian_splatting. Not for splat collision (use jolt-physics on a proxy mesh) or native engines (use their splat plugins).",
+   "not_for": "Not for splat collision (use jolt-physics on a proxy mesh) or native engines (use their splat plugins).",
+   "not_for_use": [
+    "jolt-physics on a proxy mesh",
+    "their splat plugins"
+   ],
+   "inputs": [
+    "splat",
+    "glb.validated"
+   ],
+   "outputs": [
+    "web.scene"
+   ],
+   "edges": [
+    {
+     "type": "engine-builtin",
+     "target": "engine:godot",
+     "when": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+    },
+    {
+     "type": "engine-builtin",
+     "target": "engine:unity",
+     "when": "native engine; use an engine splat plugin or check KHR_gaussian_splatting support"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    },
+    {
+     "type": "next",
+     "source": "multiview-ai-texture-projection",
+     "when": "you chose splat output and show it on the web with three.js"
+    },
+    {
+     "type": "next",
+     "source": "gltf-transform-pipeline",
+     "when": "validated meshes share a three.js scene with splats"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Show a captured .spz scan next to my three.js meshes",
+     "action": "npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh"
+    },
+    {
+     "prompt": "The splat looks striped far from the origin",
+     "action": "use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "striping far from the origin",
+     "means": "Default 16-byte PackedSplats stores centers as float16; use extSplats or pagedExtSplats",
+     "then": "fix"
+    },
+    {
+     "error": "ordering artifacts",
+     "means": "Splats are transparent and sorted; mixing many transparent meshes can give ordering artifacts",
+     "then": "fix"
+    }
+   ]
+  }
+ ]
+}

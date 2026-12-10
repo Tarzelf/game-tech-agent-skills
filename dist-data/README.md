@@ -8,6 +8,8 @@
 | --- | --- | --- |
 | `schema_version` | int | Bumped on breaking changes |
 | `router` | object | `name`, `path`, `steps` (ordered `{id, title, ask, do}`, Step 0 is the built-in check), `builtin` (`{engine, skill, use_instead}` rows) |
+| `router.statechart` | object | The routing statechart both the playground and agents follow. `start`, `max_decisions_to_outcome` (N = 4), `states[]` (`{id, label, kind}`; kind is `start`, `decision`, `branch`, `outcome` or `end`), `transitions[]` (`{from, to, when}`), `outcome_cards[]` (`{state, outcome, card}` for the three outcome cards Skill, EngineFeature and NoSkill) and `noskill_cases[]` (`{engine, artifact, closest_skill, closest_skill_engines[]}`: engine and artifact pairs where no skill fits that engine, with the closest skill and the engines that have it, for the NoSkill card). Transitions include Engine → NoSkill (engine filter leaves zero skills) and Constraint → NoSkill (zero skills left after the constraint) |
+| `lookup` | object | `pairs[]`: every (have, need) artifact pair with at least one chain: `{have, need, outcome, chains[][], alternatives, engine_builtin}` |
 | `edge_types` | object | Edge type → meaning. `requires` = before, `next` = after, `alternative`, `conflicts`, `engine-builtin` |
 | `engines`, `stages` | arrays | Engine ids, and the pipeline stages `{id, title}` in order |
 | `artifacts` | object | Artifact id → `{description, produced_by[], consumed_by[]}`. These are the handoff contracts |

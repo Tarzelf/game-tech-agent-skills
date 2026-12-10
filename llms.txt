@@ -8,7 +8,10 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 
 - [game-tech-router](skills/game-tech-router/SKILL.md): the router. Built-in check, then goal, engine and constraint
 - [AGENTS.md](AGENTS.md): the robust-usage protocol, skill table, edges and artifact contracts
+- [Agent guide](docs/agent-guide.md): pre-flight, chaining, failure recovery per skill, stop rules, self-checks
+- [Routing](docs/routing.md): the decision statechart, order of checks, ties, hops and near-miss pairs
 - [Routing data](dist-data/routing.json): the same graph as JSON, plus the routing eval prompts and results
+- [Skills data](dist-data/skills.json): per-skill triggers, not-for, edges, calls and recovery rows for the page
 
 ## Skills
 
@@ -47,6 +50,6 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 
 - [README](README.md): install and overview
 - [graph.yaml](graph.yaml): source of truth for skills, artifacts and edges
-- [Routing eval prompts](evals/routing.yaml): 48 labelled prompts
+- [Routing eval prompts](evals/routing.yaml): 57 labelled prompts
 - [Routing data schema](dist-data/README.md): fields in routing.json
 - [Contributing](CONTRIBUTING.md): how to add a skill

@@ -123,6 +123,7 @@ cases:
   - id: r24
     prompt: "Our Unity 6 project already imports FBX characters fine with the native importer. Should we add a glTF loader?"
     first: none
+    none_outcome: no-skill
     chain: []
     near_miss: unity-gltfast-import
   - id: r25
@@ -243,5 +244,61 @@ cases:
   - id: r48
     prompt: "I'm building an indie 3D game and need a renderer. Should I write one on DirectX 12?"
     first: none
+    none_outcome: no-skill
     chain: []
     near_miss: the-forge
+  - id: r49
+    subset: error-start
+    prompt: "Godot 4.7 console: glTF: Can't import file 'rock.glb', required extension 'EXT_meshopt_compression' is not supported. Are you missing a GLTFDocumentExtension plugin?"
+    first: godot-asset-import
+    chain: [godot-asset-import, gltf-transform-pipeline]
+    near_miss: meshoptimizer
+  - id: r50
+    subset: error-start
+    prompt: "Godot 4 says: Unable to load addon script from path 'res://addons/terrain_3d/terrain_3d.gd'"
+    first: terrain3d
+    chain: [terrain3d]
+    near_miss: godot-voxel-tools
+  - id: r51
+    subset: error-start
+    prompt: "Unity 6 player build: my glTFast-imported models render wrong or pink, but they look fine in the Editor."
+    first: unity-gltfast-import
+    chain: [unity-gltfast-import]
+    near_miss: godot-asset-import
+  - id: r52
+    subset: error-start
+    prompt: "ozz sample: skeleton.num_joints() != animation.num_tracks() when I load my walk clip in my custom C++ engine"
+    first: ozz-animation
+    chain: [ozz-animation]
+    near_miss: none
+  - id: r53
+    subset: error-start
+    prompt: "Linker: libJolt.a: error adding symbols: file format not recognized"
+    first: jolt-physics
+    chain: [jolt-physics]
+    near_miss: recast-navigation
+  - id: r54
+    subset: error-start
+    prompt: "My Recast bake finishes, but the navmesh is empty or sits on the ceilings of my level."
+    first: recast-navigation
+    chain: [recast-navigation]
+    near_miss: jolt-physics
+  - id: r55
+    subset: error-start
+    prompt: "Unity 6: Multiple scripted importers are set to import files of type .glb"
+    first: unity-gltfast-import
+    chain: [unity-gltfast-import]
+    near_miss: gltf-transform-pipeline
+  - id: r56
+    subset: error-start
+    prompt: "Custom C++ engine build: error LNK2001: unresolved external symbol SmartNodeManager::DecReference after adding FastNoise2"
+    first: fastnoise2
+    chain: [fastnoise2]
+    near_miss: material-maker
+  - id: r57
+    subset: routing
+    prompt: "In Unity 6 I want a large sculptable heightmap terrain that I can paint and bake a navmesh on."
+    first: none
+    none_outcome: no-skill
+    chain: []
+    near_miss: terrain3d

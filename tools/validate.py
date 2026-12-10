@@ -478,6 +478,108 @@ def _agent_outputs():
                 fail("routing.json", f"evals/results.json: {ref} run {run['run']} has unknown picks {sorted(bad)}")
 
 
+@check("AC-GT23/24/25/27/30 routing docs, recovery, near-miss pairs, lookup, statechart")
+def _routing_docs():
+    import export
+    names = set(skills)
+
+    # GT25: every skill (router excepted) has 2+ recovery rows quoted from its own SKILL.md, and a fallback.
+    for s in graph["skills"]:
+        if s["name"] == gtas.ROUTER:
+            continue
+        rows = s.get("recovery") or []
+        if len(rows) < 2:
+            fail("AC-GT25", f"{s['name']}: needs 2+ recovery rows, has {len(rows)}")
+        text = read(f"skills/{s['name']}/SKILL.md")
+        for r in rows:
+            if r["error"] not in text:
+                fail("AC-GT25", f"{s['name']}: recovery error not found verbatim in its SKILL.md: {r['error'][:60]}")
+            t = r["then"]
+            if t not in ("fix", "human") and not t.startswith("engine:") and t not in names:
+                fail("AC-GT25", f"{s['name']}: recovery 'then' is not fix, human, engine:<x> or a skill: {t}")
+        fb = s.get("fallback")
+        if not fb:
+            fail("AC-GT25", f"{s['name']}: no fallback")
+        elif fb != "human" and not fb.startswith("engine:") and fb not in names:
+            fail("AC-GT25", f"{s['name']}: fallback is not a skill, engine:<x> or human: {fb}")
+        elif fb == s["name"]:
+            fail("AC-GT25", f"{s['name']}: fallback points at itself")
+
+    # GT24: 5+ near-miss pairs, each matching the eval label.
+    cases = export.cases_by_id()
+    pairs = graph.get("near_miss_pairs") or []
+    if len(pairs) < 5:
+        fail("AC-GT24", f"need 5+ near-miss pairs, have {len(pairs)}")
+    for p in pairs:
+        c = cases.get(p["eval_id"])
+        if not c:
+            fail("AC-GT24", f"near-miss pair names unknown eval case {p['eval_id']}")
+            continue
+        if c["first"] != p["expected"]:
+            fail("AC-GT24", f"{p['eval_id']}: pair says expected {p['expected']}, eval says {c['first']}")
+        if c.get("near_miss") != p["near_miss"]:
+            fail("AC-GT24", f"{p['eval_id']}: pair says near miss {p['near_miss']}, eval says {c.get('near_miss')}")
+    doc = read("docs/routing.md")
+    for p in pairs:
+        if f"| {p['eval_id']} |" not in doc:
+            fail("AC-GT24", f"docs/routing.md is missing near-miss pair {p['eval_id']}")
+    if "```mermaid\nstateDiagram-v2" not in doc:
+        fail("AC-GT24", "docs/routing.md has no mermaid statechart")
+
+    # GT26: 8+ error-start prompts.
+    err = [c for c in cases.values() if c.get("subset") == "error-start"]
+    if len(err) < 8:
+        fail("AC-GT26", f"need 8+ error-start prompts, have {len(err)}")
+    for c in cases.values():
+        if c.get("subset", "routing") not in ("routing", "error-start"):
+            fail("AC-GT26", f"{c['id']}: unknown subset {c['subset']}")
+        if c["first"] == "none" and c.get("none_outcome", "engine-feature") not in ("engine-feature", "no-skill"):
+            fail("AC-GT30", f"{c['id']}: none_outcome must be engine-feature or no-skill")
+        if c["first"] != "none" and "none_outcome" in c:
+            fail("AC-GT30", f"{c['id']}: none_outcome only applies when first is none")
+
+    # GT23: lookup agrees with the router's artifact table.
+    for msg in export.lookup_vs_router_table(graph):
+        fail("AC-GT23", msg)
+
+    # GT30: statechart structure, and every eval prompt reaches exactly one outcome.
+    for msg in export.statechart_check(graph):
+        fail("AC-GT30", msg)
+    # Graph-level cycles in next edges are NOT failed: the pipeline graph has one by design
+    # (gltf-transform -> xatlas when a welded mesh still lacks UVs). Per-request chains are checked.
+    for c in cases.values():
+        chain = c.get("chain") or []
+        if len(chain) != len(set(chain)):
+            fail("AC-GT30", f"{c['id']}: expected chain repeats a skill: {chain}")
+    # GT31: NoSkill is reachable from the engine and constraint steps, and has data naming the closest skill.
+    tr = {(t["from"], t["to"]) for t in graph["statechart"]["transitions"]}
+    for src in ("engine", "constraint"):
+        if (src, "no-skill") not in tr:
+            fail("AC-GT31", f"statechart has no {src} -> no-skill transition")
+    sc = export.statechart(graph)
+    if not any(c["outcome"] == "no-skill" and "{closest_skill}" in c["card"] for c in sc["outcome_cards"]):
+        fail("AC-GT31", "the NoSkill outcome card must name the closest skill")
+    cases31 = {(r["engine"], r["artifact"]): r for r in sc["noskill_cases"]}
+    unity_terrain = cases31.get(("unity", "terrain.heightmap"))
+    if not unity_terrain or unity_terrain["closest_skill"] != "terrain3d" or "godot" not in unity_terrain["closest_skill_engines"]:
+        fail("AC-GT31", "noskill_cases must list unity + terrain.heightmap with closest skill terrain3d on godot")
+    if not any(c["first"] == "none" and c.get("none_outcome") == "no-skill" and "unity" in c["prompt"].lower()
+               and "heightmap" in c["prompt"].lower() for c in cases.values()):
+        fail("AC-GT31", "need an eval prompt for the Unity heightmap case that ends in NoSkill")
+    outcomes = {s.get("outcome") for s in graph["statechart"]["states"] if s["kind"] == "outcome"}
+    if outcomes != {"skill", "engine-feature", "no-skill"}:
+        fail("AC-GT30", f"statechart outcomes must be skill, engine-feature, no-skill; found {sorted(outcomes)}")
+    for c in cases.values():
+        if export.outcome_of(c) not in outcomes:
+            fail("AC-GT30", f"{c['id']}: outcome {export.outcome_of(c)} is not a statechart outcome")
+
+    # GT27: llms.txt lists all skills plus router (checked above) and docs.
+    llms = read("llms.txt")
+    for need in ("docs/agent-guide.md", "docs/routing.md", "dist-data/skills.json"):
+        if f"]({need})" not in llms:
+            fail("AC-GT27", f"llms.txt does not link {need}")
+
+
 @check("Hygiene: no private paths or real-looking keys in tracked text")
 def _hygiene():
     files = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],

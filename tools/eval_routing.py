@@ -81,20 +81,33 @@ def main():
     ap.add_argument("--timeout", type=int, default=300)
     ap.add_argument("--out", help="write per-case results as JSON")
     ap.add_argument("--print-prompt", metavar="CASE_ID", help="print one case's prompt and exit")
+    ap.add_argument("--guide-ref", help="also put AGENTS.md and docs/agent-guide.md from this git ref in the prompt")
+    ap.add_argument("--subset", choices=["all", "routing", "error-start"], default="all",
+                    help="which cases to run (default all)")
     args = ap.parse_args()
 
     cases = gtas.load_yaml(os.path.join(gtas.ROOT, "evals", "routing.yaml"))["cases"]
+    if args.subset != "all":
+        cases = [c for c in cases if c.get("subset", "routing") == args.subset]
     skills, router = load_pack(args.ref)
+    guide = ""
+    if args.guide_ref:
+        for path in ("AGENTS.md", "docs/agent-guide.md"):
+            if args.guide_ref == "WORKTREE":
+                with open(os.path.join(gtas.ROOT, path), encoding="utf-8") as fh:
+                    guide += f"\n\n## Guide: {path}\n" + fh.read()
+            else:
+                guide += f"\n\n## Guide: {path}\n" + git_show(args.guide_ref, path)
     if args.print_prompt:
         case = next(c for c in cases if c["id"] == args.print_prompt)
-        print(build_prompt(skills, router, case["prompt"]))
+        print(build_prompt(skills, router, case["prompt"]) + guide)
         return 0
     if not args.cmd:
         ap.error("--cmd is required unless --print-prompt is used")
 
     results = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futures = {pool.submit(run_case, args.cmd, build_prompt(skills, router, c["prompt"]), args.timeout): c
+        futures = {pool.submit(run_case, args.cmd, build_prompt(skills, router, c["prompt"]) + guide, args.timeout): c
                    for c in cases}
         for fut in concurrent.futures.as_completed(futures):
             c = futures[fut]
@@ -115,7 +128,7 @@ def main():
     print(f"\nref={args.ref}  first-skill accuracy: {score}/{len(results)}")
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
-            json.dump({"ref": args.ref, "cmd": args.cmd, "score": score, "total": len(results),
+            json.dump({"ref": args.ref, "guide_ref": args.guide_ref, "subset": args.subset, "cmd": args.cmd, "score": score, "total": len(results),
                        "results": results}, fh, indent=2)
     return 0
 
