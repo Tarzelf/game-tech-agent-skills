@@ -47,6 +47,8 @@ If a row matches, use the engine feature and stop. Load the skill only for custo
 
 If nothing fits, say so and answer from the engine's own docs. Don't force a skill. See the [negative example](../../examples/08-godot-physics-no-skill.md).
 
+The full protocol for agents (preconditions, handoffs, Not-for hits, verification and fallbacks) is in [AGENTS.md](../../AGENTS.md).
+
 ## Pick a skill
 
 <!-- BEGIN GENERATED: router-table -->

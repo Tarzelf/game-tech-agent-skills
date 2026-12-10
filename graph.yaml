@@ -57,6 +57,25 @@ artifacts:
   music.adaptive: Adaptive music score with intensity layers
   web.scene: three.js scene with splats and meshes
 
+# The router's decision steps, in order. AGENTS.md, llms.txt and dist-data/routing.json use them.
+router_steps:
+  - id: builtin
+    title: Built-in check
+    ask: Does the engine already do this job?
+    do: If a Step 0 row in the router matches, use the engine feature and load no skill
+  - id: goal
+    title: Goal
+    ask: Which artifact do you have, and which one do you need?
+    do: Look up the artifact pair in the router's I have X, I need Y table
+  - id: engine
+    title: Engine
+    ask: Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine?
+    do: Drop skills whose engines list doesn't include yours
+  - id: constraint
+    title: Constraint
+    ask: What can the next step read, must it be editable at runtime, and what about licence and platform?
+    do: Pick between alternatives with their when line, then follow next edges
+
 skills:
   - name: game-tech-router
     stage: start-here

@@ -96,6 +96,8 @@ Plugin skills are namespaced, for example `/game-tech-skills:game-tech-router`.
 
 ## How it works
 
+**For agents:** [AGENTS.md](AGENTS.md) is the usage protocol: load the router, check built-ins, match trigger and artifact, follow the chain, verify, and stop when no skill fits. [llms.txt](llms.txt) indexes the repo, and [`dist-data/routing.json`](dist-data/routing.json) has the whole graph plus the eval results as JSON ([schema](dist-data/README.md)).
+
 An agent reads only each skill's `name` and `description` up front, so every description here opens with the trigger, names the real file types, engines and error messages, and says **"Not for X (use Y)"** for the nearest sibling. When a task matches, the agent loads the full `SKILL.md`: install, a minimal sample, key APIs, pitfalls, verification, two or three example calls, and a generated **Related skills** block where every link says when to follow it.
 
 All relations live in one file, [`graph.yaml`](graph.yaml): each skill's stage, engines, input and output artifacts, and typed edges (`next`, `requires`, `alternative`, `conflicts`, `engine-builtin`), each with a one-line "when". A script generates the router tables, the Related blocks and the graph below, and CI fails if they drift.

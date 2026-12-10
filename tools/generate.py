@@ -12,7 +12,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gtas  # noqa: E402
+import gtas
+import export  # noqa: E402
 
 NOTE = "<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->"
 LABEL = {
@@ -241,6 +242,7 @@ def render_all():
     text = replace_block(text, "skill-table", readme_table(graph), readme)
     text = replace_block(text, "examples", readme_examples(exs), readme)
     outputs[readme] = text
+    outputs.update(export.render(graph, exs))
     return outputs
 
 
@@ -248,11 +250,14 @@ def main():
     check = "--check" in sys.argv
     changed = []
     for path, new in render_all().items():
-        with open(path, encoding="utf-8") as fh:
-            old = fh.read()
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                old = fh.read()
         if old != new:
             changed.append(os.path.relpath(path, gtas.ROOT))
             if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(new)
     if check and changed:

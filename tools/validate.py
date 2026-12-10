@@ -118,6 +118,9 @@ def _gt4():
 @check("AC-GT5 generated blocks match graph.yaml")
 def _gt5():
     for path, new in generate.render_all().items():
+        if not os.path.exists(path):
+            fail("AC-GT5", f"{os.path.relpath(path, gtas.ROOT)} is missing; run python3 tools/generate.py")
+            continue
         with open(path, encoding="utf-8") as fh:
             if fh.read() != new:
                 fail("AC-GT5", f"{os.path.relpath(path, gtas.ROOT)} is out of date; run python3 tools/generate.py")
@@ -241,7 +244,7 @@ def _gt9():
 
 @check("Links: every relative Markdown link resolves")
 def _links():
-    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
+    tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md", "llms.txt"],
                              cwd=gtas.ROOT, capture_output=True, text=True).stdout.split()
     for rel in tracked:
         path = os.path.join(gtas.ROOT, rel)
@@ -391,6 +394,81 @@ def _banner():
     n = len(graph["skills"])
     if f"**{n} connected skills" not in readme:
         fail("AC-GT18", f"the README pitch must state the real skill count ({n})")
+
+
+@check("Agent outputs: AGENTS.md, llms.txt and dist-data/routing.json match graph.yaml and the eval set")
+def _agent_outputs():
+    import export
+    agents = read("AGENTS.md")
+    for name in dirs:
+        if name != gtas.ROUTER and f"[`{name}`](skills/{name}/SKILL.md)" not in agents:
+            fail("agents", f"AGENTS.md has no row for {name}")
+    for st in graph["router_steps"]:
+        if st["title"].lower() not in agents:
+            fail("agents", f"AGENTS.md is missing router step {st['id']}")
+    for need in ("Load the router first", "Not-for hit", "No match", "Verify outputs", "Don't invent", "Cite the skill"):
+        if need not in agents:
+            fail("agents", f"AGENTS.md protocol is missing '{need}'")
+    for link_name in ("[AGENTS.md](../../AGENTS.md)",):
+        if link_name not in read(f"skills/{gtas.ROUTER}/SKILL.md"):
+            fail("agents", "the router must link AGENTS.md")
+    if "(AGENTS.md)" not in read("README.md"):
+        fail("agents", "README must link AGENTS.md")
+
+    # llms.txt, per llmstxt.org: H1 first, then a blockquote, no other H1, H2 sections of link lists.
+    lines = read("llms.txt").lstrip("\ufeff").splitlines()
+    if not lines or not lines[0].startswith("# "):
+        fail("llms", "llms.txt must start with an H1")
+    first_block = next((ln for ln in lines[1:] if ln.strip()), "")
+    if not first_block.startswith("> "):
+        fail("llms", "llms.txt: the H1 must be followed by a blockquote summary")
+    if sum(1 for ln in lines if ln.startswith("# ")) != 1:
+        fail("llms", "llms.txt must have exactly one H1")
+    section = None
+    for ln in lines:
+        if ln.startswith("## "):
+            section = ln[3:]
+        elif section and ln.strip() and not re.match(r"^- \[[^\]]+\]\([^)\s]+\)(: .+)?$", ln):
+            fail("llms", f"llms.txt: lines under '## {section}' must be '- [name](url): notes', got: {ln[:60]}")
+    for target in re.findall(r"\]\(([^)\s]+)\)", "\n".join(lines)):
+        if not re.match(r"^https?:", target) and not os.path.exists(os.path.join(gtas.ROOT, target)):
+            fail("llms", f"llms.txt: broken link {target}")
+    listed = set(re.findall(r"\(skills/([a-z0-9-]+)/SKILL\.md\)", "\n".join(lines)))
+    if listed != set(dirs):
+        fail("llms", f"llms.txt must list every skill; missing {sorted(set(dirs) - listed)}")
+
+    # routing.json: parses, has every skill, and its eval block matches evals/ exactly.
+    import json
+    try:
+        data = json.loads(read(export.ROUTING_JSON))
+    except ValueError as exc:
+        fail("routing.json", f"does not parse: {exc}")
+        return
+    for key in ("schema_version", "router", "edge_types", "artifacts", "skills", "examples", "eval"):
+        if key not in data:
+            fail("routing.json", f"missing key {key}")
+    if {s["name"] for s in data.get("skills", [])} != set(dirs):
+        fail("routing.json", "skills[] must hold exactly the skill folders")
+    for s in data.get("skills", []):
+        for k in ("trigger", "not_for", "inputs", "outputs", "edges", "calls"):
+            if k not in s:
+                fail("routing.json", f"{s.get('name')}: missing {k}")
+        if s["name"] != gtas.ROUTER and not s.get("not_for"):
+            fail("routing.json", f"{s['name']}: empty not_for")
+    cases = export.eval_cases()
+    results = export.load_results()
+    if results["prompt_set_sha256"] != export.prompt_set_hash(cases):
+        fail("routing.json", "evals/results.json was recorded on a different prompt set; re-run the eval and re-record")
+    ids = [c["id"] for c in cases]
+    for ref, r in results["refs"].items():
+        if len(r["runs"]) < 3:
+            fail("routing.json", f"evals/results.json: {ref} needs 3 runs")
+        for run in r["runs"]:
+            if sorted(run["picks"]) != sorted(ids):
+                fail("routing.json", f"evals/results.json: {ref} run {run['run']} doesn't cover every case")
+            bad = {p for p in run["picks"].values() if p is not None and p != "none" and p not in skills}
+            if bad:
+                fail("routing.json", f"evals/results.json: {ref} run {run['run']} has unknown picks {sorted(bad)}")
 
 
 @check("Hygiene: no private paths or real-looking keys in tracked text")
