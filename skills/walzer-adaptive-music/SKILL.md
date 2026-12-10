@@ -1,6 +1,6 @@
 ---
 name: walzer-adaptive-music
-description: Use when a web or native game needs small, code-defined looping music with intensity layers that fade in and out with gameplay, written as Walzer JavaScript songs and played via the walzerjs WASM player or the native Rust/C engine. Also covers agent-driven compose, compile, render-to-WAV and listen loops.
+description: Use when a web or native game needs small, code-defined looping music with intensity layers that fade in and out with gameplay (setIntensity), written as Walzer JavaScript songs and played via the walzerjs WASM player or the native Rust/C engine, including agent compose, compile, render-to-WAV and listen loops. Not for licensed, mastered tracks or an existing FMOD/Wwise pipeline (use the engine built-in audio or that middleware).
 ---
 
 # Walzer: adaptive game music as code
@@ -157,6 +157,31 @@ From Walzer's [`docs/LICENSING.md`](https://github.com/DominikScholz/walzer/blob
 - Changelog: https://github.com/DominikScholz/walzer/blob/main/CHANGELOG.md
 - npm: https://www.npmjs.com/package/walzerjs
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Music in my web game should build up as enemies close in" → write a song with intensity thresholds, play() it, call setIntensity from gameplay.
+- "Compose and check a loop headlessly" → evaluate, compileProgram and validateScore, then npm run render -- song.music.js --wasm.
+
+Worked examples: [Web game: music that builds up with the action](../../examples/06-web-adaptive-music.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-See also: [effekseer](../effekseer/SKILL.md), [the-forge](../the-forge/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- nothing upstream; start here
+
+**Produces:**
+
+- `music.adaptive`: Adaptive music score with intensity layers
+
+**Where to go next, and when:**
+
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

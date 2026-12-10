@@ -1,6 +1,6 @@
 ---
 name: gltf-transform-pipeline
-description: Use when you need to inspect, clean up, compress (Meshopt/Draco, KTX2/WebP), unwrap, simplify or validate glTF/GLB game assets from the command line or a Node/browser script with glTF Transform, and check them against the Khronos glTF-Validator before engine import.
+description: Use when glTF/GLB assets need inspecting, welding, pruning, resizing, KTX2/WebP textures, Meshopt or Draco compression, an xatlas unwrap, or a Khronos glTF-Validator gate before engine import, from the gltf-transform CLI or a Node/browser script. Not for one-step maximum compression with a native binary (use meshoptimizer) or FBX/OBJ input (convert to glTF first).
 ---
 
 # glTF Transform + glTF-Validator: scriptable glTF asset pipeline
@@ -126,6 +126,42 @@ CLI form: `gltf_validator [-o] [-r] <input>` writes `<asset>.report.json` and ex
 - gltf-validator npm: https://www.npmjs.com/package/gltf-validator
 - KTX-Software: https://github.com/KhronosGroup/KTX-Software
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Gate every GLB in CI before import" → gltf-transform validate in.glb, and fail the job on errors.
+- "KTX2 textures capped at 1024 with Meshopt geometry" → gltf-transform optimize in.glb out.glb --compress meshopt --texture-compress ktx2 --texture-size 1024.
+
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md). Next: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.raw`: Untextured or uncleaned GLB/OBJ mesh, often AI-generated
+- `mesh.textured`: Textured GLB with a baked UV texture
+- `glb.optimized`: Simplified or compressed glTF/GLB
+
+**Produces:**
+
+- `mesh.clean`: Welded mesh with degenerates removed
+- `glb.validated`: glTF/GLB that passes the Khronos validator
+
+**Where to go next, and when:**
+
+- **Comes from** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): the textured GLB needs texture resizing, KTX2/WebP or validation.
+- **Comes from** [meshoptimizer](../meshoptimizer/SKILL.md): validate the gltfpack output before any engine import.
+- **Next** [xatlas-uv-unwrap](../xatlas-uv-unwrap/SKILL.md): after welding the mesh still lacks usable UVs (or run gltf-transform unwrap).
+- **Next** [godot-asset-import](../godot-asset-import/SKILL.md): the GLB validates; for Godot use optimize --compress false.
+- **Next** [unity-gltfast-import](../unity-gltfast-import/SKILL.md): the GLB validates and goes into Unity.
+- **Next** [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md): validated meshes share a three.js scene with splats.
+- **Next** [ozz-animation](../ozz-animation/SKILL.md): a validated skinned glTF feeds a custom C++ engine via gltf2ozz.
+- **Instead** [meshoptimizer](../meshoptimizer/SKILL.md): you want maximum compression in one native step with the fewest dependencies (gltfpack).
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

@@ -1,6 +1,6 @@
 ---
 name: fastnoise2
-description: Use when a C++ (or C#/Rust/Java/Unreal) project needs fast SIMD procedural noise (Perlin, Simplex, cellular, fractals, domain warp) for heightmaps, voxel volumes, textures or biome maps, designed in the FastNoise2 Node Editor and loaded at runtime from an encoded node tree.
+description: Use when a C++ (or C#, Rust, Java, Unreal) project needs fast SIMD procedural noise in bulk (Perlin, Simplex, cellular, fractals, domain warp) for heightmaps, voxel SDF volumes, textures or biome masks, designed in the FastNoise2 Node Editor and loaded from an encoded node tree. Not for a few samples per frame (use the engine built-in FastNoiseLite in Godot) or authored tileable materials (use material-maker).
 ---
 
 # FastNoise2
@@ -139,6 +139,35 @@ Always generate from the **root** node (here `warp`), and set every source befor
 - FAQ: https://github.com/Auburn/FastNoise2/wiki/FAQ
 - Releases: https://github.com/Auburn/FastNoise2/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Generate 4k x 4k heightmaps fast in C++ from a designer's noise graph" → design in the Node Editor, load the encoded node tree, call GenUniformGrid2D.
+- "Linking fails with LNK2001 ... SmartNodeManager::DecReference" → define FASTNOISE_STATIC_LIB (CMake does this for you).
+
+Worked examples: [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md) · [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Next: [terrain3d](../terrain3d/SKILL.md), [godot-voxel-tools](../godot-voxel-tools/SKILL.md). See also: [material-maker](../material-maker/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- nothing upstream; start here
+
+**Produces:**
+
+- `noise.field`: Noise output such as a heightmap, SDF volume or mask
+
+**Where to go next, and when:**
+
+- **Next** [terrain3d](../terrain3d/SKILL.md): the noise becomes a heightmap you import into Terrain3D.
+- **Next** [godot-voxel-tools](../godot-voxel-tools/SKILL.md): the noise drives voxel SDF volumes (the module edition includes FastNoise2).
+- **Instead** [material-maker](../material-maker/SKILL.md): you want authored, tileable PBR materials rather than runtime noise.
+- **Built into Godot:** a few samples per frame; Godot's built-in FastNoiseLite is enough.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

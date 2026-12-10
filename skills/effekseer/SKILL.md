@@ -1,6 +1,6 @@
 ---
 name: effekseer
-description: Use when a game needs authored particle/VFX effects (explosions, spells, hits, ambient) made in the Effekseer editor and played back at runtime in Godot, Unity, Unreal, WebGL or a custom C++ renderer, or baked to sprite sheets/GIF for 2D.
+description: Use when a game needs designer-authored particle VFX (explosions, spells, hits, ambient) made in the Effekseer editor (.efkefc) and played at runtime in Godot 4, Unity, Unreal, WebGL or a custom C++ renderer, or baked to sprite sheets or GIF for 2D. Not for simple dust or sparks (use the engine built-in particles such as GPUParticles3D, VFX Graph or Niagara) or Godot 4.0.
 ---
 
 # Effekseer
@@ -173,6 +173,38 @@ Flags are read from source; this CLI isn't documented in the README, so treat it
 - Godot 4 help: https://effekseer.github.io/Help_Godot/v4/en/how-to-use.html and https://effekseer.github.io/Help_Godot/v4/en/api-reference.html
 - Releases: https://github.com/effekseer/Effekseer/releases
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Play the same spell effect in Unity and our C++ renderer" → author once in the Effekseer editor; use the Unity plugin and the C++ runtime.
+- "The effect imports into Godot with missing textures" → copy the whole effect folder, not just the .efkefc, then reimport.
+
+Worked examples: [Unity: authored spell VFX with Effekseer](../../examples/07-unity-effekseer-vfx.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md). See also: [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md), [the-forge](../the-forge/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `scene.engine`: Model imported into a Godot or Unity scene
+- `renderer.app`: Custom-engine renderer app
+
+**Produces:**
+
+- `vfx.effect`: Authored .efkefc effect played at runtime
+
+**Where to go next, and when:**
+
+- **Comes from** [godot-asset-import](../godot-asset-import/SKILL.md): the imported scene needs authored VFX (EffekseerForGodot4; not Godot 4.0).
+- **Comes from** [unity-gltfast-import](../unity-gltfast-import/SKILL.md): the imported scene needs authored VFX through the Effekseer Unity plugin.
+- **Comes from** [the-forge](../the-forge/SKILL.md): the custom renderer needs authored VFX via the Effekseer C++ runtime.
+- **Built into Godot:** simple dust or sparks; Godot's GPUParticles3D is enough.
+- **Built into Unity:** simple effects; Unity's VFX Graph or Shuriken is enough.
+- **Built into Unreal:** simple effects; Niagara is enough.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

@@ -1,6 +1,6 @@
 ---
 name: meshoptimizer
-description: Use when meshes need GPU-friendly optimization (indexing, vertex cache/overdraw/fetch ordering, quantization), LOD simplification, meshlets/clusters, or compressed geometry, either via the meshoptimizer C/C++ library or the gltfpack CLI for glTF files.
+description: Use when meshes (glTF/GLB, OBJ, or splat PLY) need GPU-friendly optimization (indexing, vertex cache, overdraw, quantization), LOD simplification, meshlets or compressed geometry, via the meshoptimizer C/C++ library or the gltfpack CLI (-si, -cc, -tc, -noq). Best for maximum compression in one native step. Not for Draco or scripted multi-step pipelines with validation (use gltf-transform-pipeline) or quad retopology (use a DCC tool).
 ---
 
 # meshoptimizer (+ gltfpack)
@@ -149,6 +149,40 @@ Other steps from the README: quantization (`meshopt_quantizeSnorm`, `meshopt_qua
 - Releases: https://github.com/zeux/meshoptimizer/releases
 - EXT_meshopt_compression: https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Shrink this GLB for a mobile web game" → gltfpack -i scene.glb -o scene.min.glb -cc -tc.
+- "Build a 25% LOD of the hero mesh" → gltfpack -i hero.glb -o hero_lod.glb -si 0.25.
+
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [material-maker](../material-maker/SKILL.md). Next: [godot-asset-import](../godot-asset-import/SKILL.md), [unity-gltfast-import](../unity-gltfast-import/SKILL.md), [the-forge](../the-forge/SKILL.md). See also: [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md), [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.raw`: Untextured or uncleaned GLB/OBJ mesh, often AI-generated
+- `mesh.textured`: Textured GLB with a baked UV texture
+- `splat`: Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG
+
+**Produces:**
+
+- `glb.optimized`: Simplified or compressed glTF/GLB
+
+**Where to go next, and when:**
+
+- **Comes from** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): the textured GLB is ready and needs simplification, LODs or gltfpack.
+- **Next** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): validate the gltfpack output before any engine import.
+- **Next** [godot-asset-import](../godot-asset-import/SKILL.md): target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF).
+- **Next** [unity-gltfast-import](../unity-gltfast-import/SKILL.md): target is Unity; install glTFast's Meshopt and KTX packages for compressed files.
+- **Next** [the-forge](../the-forge/SKILL.md): a custom C++ engine on The Forge renders the optimized meshes.
+- **Instead** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): you need Draco, scripted repeatable steps, or a validation gate.
+- **Built into Unreal:** Unreal Nanite already handles LOD and compression for imported meshes, so gains are smaller.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

@@ -1,6 +1,6 @@
 ---
 name: jolt-physics
-description: Use when a C++ (or bound-language) game or engine needs rigid-body physics, collision queries, characters, vehicles, ragdolls or soft bodies via the Jolt Physics library.
+description: Use when a custom C++ (or bound-language) engine, server or tool needs rigid bodies, collision queries, character controllers, vehicles, ragdolls, soft bodies or deterministic lockstep physics via the Jolt Physics library (CMake, v5.7.0), including LTO link errors and layer setup. Not for Godot 4.4+, Unity or Unreal projects (use the engine built-in physics, and Godot 4.4+ already ships Jolt) or 2D games.
 ---
 
 # Jolt Physics
@@ -218,6 +218,35 @@ Copy the three layer filter classes and the optional `TraceImpl` / `AssertFailed
 - Release notes: https://github.com/jrouwe/JoltPhysics/blob/master/Docs/ReleaseNotes.md
 - Samples source: https://github.com/jrouwe/JoltPhysics/tree/master/Samples/Tests
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Deterministic rollback physics for my C++ fighting game" → build Jolt via CMake FetchContent at v5.7.0 and follow the HelloWorld setup.
+- "Link fails with: libJolt.a: error adding symbols: file format not recognized" → enable IPO on your target too, or set INTERPROCEDURAL_OPTIMIZATION OFF.
+
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [godot-asset-import](../godot-asset-import/SKILL.md), [meshoptimizer](../meshoptimizer/SKILL.md). Next: [recast-navigation](../recast-navigation/SKILL.md). See also: [ozz-animation](../ozz-animation/SKILL.md), [the-forge](../the-forge/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `mesh.collision`: Collision geometry such as convex proxies or static trimesh
+
+**Produces:**
+
+- `physics.shapes`: Physics bodies and shapes in a running simulation
+
+**Where to go next, and when:**
+
+- **Next** [recast-navigation](../recast-navigation/SKILL.md): bodies exist and a custom engine needs a navmesh from walkable collision geometry.
+- **Built into Godot:** Godot 4.4+ ships Jolt; pick it in Project Settings > Physics > 3D > Physics Engine.
+- **Built into Unity:** Unity's built-in PhysX is fine unless you need a custom server or deterministic sim.
+- **Built into Unreal:** Unreal's built-in Chaos is fine; Unreal Jolt plugins are third-party.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->

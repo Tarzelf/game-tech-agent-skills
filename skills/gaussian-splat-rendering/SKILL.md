@@ -1,6 +1,6 @@
 ---
 name: gaussian-splat-rendering
-description: Use when a web/three.js game or viewer needs to display 3D Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) mixed with regular meshes, with LoD and mobile performance budgets, using Spark (@sparkjsdev/spark); also covers converting splat PLY to glTF KHR_gaussian_splatting with gltfpack.
+description: Use when a web/three.js game or viewer shows 3D Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) next to regular meshes with LoD and mobile budgets using Spark (@sparkjsdev/spark), or converts splat PLY to glTF KHR_gaussian_splatting with gltfpack. Not for collision against splats (use jolt-physics on a proxy mesh) or native Godot, Unity or Unreal rendering (check that engine's splat plugins).
 ---
 
 # Gaussian splat rendering with Spark (three.js)
@@ -111,6 +111,36 @@ Input must be `.ply` (ASCII or binary) in COLMAP (RDF) coordinates with sRGB sph
 - KHR_gaussian_splatting: https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_gaussian_splatting/README.md
 - GaussianSplats3D (older): https://github.com/mkkellogg/GaussianSplats3D
 
+## Example calls
+
+<!-- BEGIN GENERATED: calls -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+- "Show a captured .spz scan next to my three.js meshes" → npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh.
+- "The splat looks striped far from the origin" → use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats.
+
+Worked examples: [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md)
+<!-- END GENERATED: calls -->
+
 ## Related skills
 
-Before: [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md), [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md). See also: [meshoptimizer](../meshoptimizer/SKILL.md).
+<!-- BEGIN GENERATED: related -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+**Takes:**
+
+- `splat`: Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG
+- `glb.validated`: glTF/GLB that passes the Khronos validator
+
+**Produces:**
+
+- `web.scene`: three.js scene with splats and meshes
+
+**Where to go next, and when:**
+
+- **Comes from** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): you chose splat output and show it on the web with three.js.
+- **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): validated meshes share a three.js scene with splats.
+- **Built into Godot:** native engine; use an engine splat plugin or check KHR_gaussian_splatting support.
+- **Built into Unity:** native engine; use an engine splat plugin or check KHR_gaussian_splatting support.
+- **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
+<!-- END GENERATED: related -->
