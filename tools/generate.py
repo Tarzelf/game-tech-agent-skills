@@ -212,6 +212,13 @@ def replace_block(text, block_id, body, path):
     return pat.sub(lambda m: m.group(1) + body + "\n" + m.group(2), text)
 
 
+def router_protocol(graph):
+    """The compressed usage protocol inside the router, from the same graph.yaml list as AGENTS.md."""
+    return (NOTE + "\n\n## Usage protocol\n\n"
+            "Follow these steps in order. This is the protocol from `AGENTS.md`, compressed so it "
+            "travels with the installed router.\n\n" + "\n".join(export.protocol_lines(graph, "short")))
+
+
 def skill_tail(graph, skill, exs):
     return ("## Example calls\n\n"
             "<!-- BEGIN GENERATED: calls -->\n" + calls_block(graph, skill, exs) + "\n<!-- END GENERATED: calls -->\n\n"
@@ -239,6 +246,7 @@ def render_all():
             new = replace_block(new, "router-table", router_table(graph), path)
             new = replace_block(new, "builtin", builtin_table(graph), path)
             new = replace_block(new, "artifacts", artifact_table(graph), path)
+            new = replace_block(new, "protocol", router_protocol(graph), path)
         outputs[path] = new
     readme = os.path.join(gtas.ROOT, "README.md")
     with open(readme, encoding="utf-8") as fh:
