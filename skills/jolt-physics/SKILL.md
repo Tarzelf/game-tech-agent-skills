@@ -226,7 +226,7 @@ Copy the three layer filter classes and the optional `TraceImpl` / `AssertFailed
 - "Deterministic rollback physics for my C++ fighting game" → build Jolt via CMake FetchContent at v5.7.0 and follow the HelloWorld setup.
 - "Link fails with: libJolt.a: error adding symbols: file format not recognized" → enable IPO on your target too, or set INTERPROCEDURAL_OPTIMIZATION OFF.
 
-Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

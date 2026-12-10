@@ -173,7 +173,7 @@ Open `addons/terrain_3d/tools/importer.tscn` and use the Inspector as the import
 - "Import a World Machine heightmap into my Godot open world" → install the binary release, add a Terrain3D node, import the heightmap.
 - "Godot says: Unable to load addon script from path" → you installed the source zip; install the binary release into res://addons/terrain_3d/.
 
-Worked examples: [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md)
+Worked examples: [Godot open world: noise heightmap into Terrain3D](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/09-godot-noise-heightmap-terrain.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

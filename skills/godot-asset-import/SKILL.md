@@ -111,7 +111,7 @@ Always confirm on your version with `print(GLTFDocument.get_supported_gltf_exten
 - "Godot says: required extension 'EXT_meshopt_compression' is not supported" → re-export with gltfpack -noq (no -c) or gltf-transform optimize --compress false.
 - "Give this level GLB colliders and a navmesh on import" → name nodes with -colonly / -convcolonly and -navmesh suffixes, then reimport.
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/01-ai-glb-to-godot.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

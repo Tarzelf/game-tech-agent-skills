@@ -11,6 +11,10 @@
 #
 # Every edge needs a "when" of 120 characters or fewer.
 
+# Release tag that absolute GitHub links in installed skill files are pinned to.
+# Bump it here once per release, then run python3 tools/generate.py.
+release_tag: v1.1.0
+
 version: 1
 
 stages:

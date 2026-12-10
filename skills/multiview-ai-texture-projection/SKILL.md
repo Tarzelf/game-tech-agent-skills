@@ -118,7 +118,7 @@ Don't use it to create or fix geometry. The author: "the nano banana part doesn'
 - "Texture this AI-generated creature GLB in the style of my concept art" → render clay views, paint each with the image model, check alignment, project into UV space.
 - "Make a 3-frame blink for the character's eyes" → Procedure B (animated texture) on a crop of the finished texture.
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/01-ai-glb-to-godot.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

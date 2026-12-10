@@ -106,7 +106,7 @@ Lifecycle: create `GltfImport` → `Load(...)` / `LoadFile` / `LoadStream` / `Lo
 - "Load user GLBs from a URL at runtime in Unity 6" → GltfImport.Load, then InstantiateMainSceneAsync; check the logger, not just the bool.
 - "Runtime-loaded models render pink in the player build" → save a ShaderVariantCollection and add it to Preloaded Shaders.
 
-Worked examples: [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md)
+Worked examples: [Unity: load a GLB from a URL at runtime](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/02-unity-runtime-glb-from-url.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

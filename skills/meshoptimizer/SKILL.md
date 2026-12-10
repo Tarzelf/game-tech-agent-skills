@@ -157,7 +157,7 @@ Other steps from the README: quantization (`meshopt_quantizeSnorm`, `meshopt_qua
 - "Shrink this GLB for a mobile web game" → gltfpack -i scene.glb -o scene.min.glb -cc -tc.
 - "Build a 25% LOD of the hero mesh" → gltfpack -i hero.glb -o hero_lod.glb -si 0.25.
 
-Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
