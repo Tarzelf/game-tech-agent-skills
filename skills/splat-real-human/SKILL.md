@@ -1,6 +1,6 @@
 ---
 name: splat-real-human
-description: Use when one full-body photo or generated person image should become a 3D Gaussian splat .ply with splat-people (HumanOrbit orbit + gsplat), on Modal or Google Colab without FAL. Experiment-only because of licensing. Not for showing splats in three.js (use gaussian-splat-rendering).
+description: Use when one photo of a person or character, or a generated person image, should become a 3D Gaussian splat .ply with splat-people, on Modal or Colab without FAL. Experiment-only (licensing). Not for showing splats in three.js (use gaussian-splat-rendering).
 ---
 
 # Realistic human Gaussian splats from one photo (splat-people)
@@ -12,7 +12,7 @@ description: Use when one full-body photo or generated person image should becom
 | | |
 | --- | --- |
 | Upstream | https://github.com/Vochsel/splat-people (write-up: https://www.vochsel.com/blog/splatting-humans) |
-| License | Code MIT. **HumanOrbit has no license file. VGGT-1B weights are CC-BY-NC-4.0 (non-commercial).** Wan 2.1 is Apache-2.0, BiRefNet MIT, gsplat Apache-2.0 ([README "Licences"](https://github.com/Vochsel/splat-people#licences)) |
+| License | Code MIT. **HumanOrbit has no license file. VGGT-1B weights are CC-BY-NC-4.0 (non-commercial).** Wan 2.1 is Apache-2.0, BiRefNet MIT, gsplat Apache-2.0 ([README "Licences"](https://github.com/Vochsel/splat-people#licences)). See [Licensing](#licensing) |
 | Version | No releases. Pin a commit, for example `692e5fe`. It pins HumanOrbit `7671e47` and gsplat `v1.5.3` |
 | Platforms | Linux + NVIDIA GPU. Upstream runs on Modal (A100-80GB for orbits, L40S for splats). Colab needs a paid A100 80 GB runtime |
 | Output | `viewer/public/splats/<name>.ply` (merged) and `<name>-body.ply` (full body only), plus a `.json` with viewer orientation |
@@ -27,6 +27,8 @@ description: Use when one full-body photo or generated person image should becom
 - Anything that ships in a product or is used commercially: the licensing doesn't allow it (see [Licensing](#licensing)).
 - Cartoon or stylised game characters: this route is tuned for photoreal people on a plain backdrop.
 - Rigged, posable or animatable characters: the output is a static splat.
+- You need a textured mesh: use `multiview-ai-texture-projection`.
+- The rigged, grab-and-nudge version from the author's demo: it isn't released upstream yet.
 - Showing the result in a web scene: use `gaussian-splat-rendering`.
 
 ## Inputs
@@ -40,6 +42,7 @@ description: Use when one full-body photo or generated person image should becom
 ## Route A: upstream on Modal (from the README)
 
 ```bash
+git clone https://github.com/Vochsel/splat-people && cd splat-people
 uv sync
 cp .env.example .env            # AI_GATEWAY_API_KEY or FAL_KEY (or neither, if you bring your own photo)
 uv run modal setup              # if Modal isn't logged in yet
@@ -50,10 +53,13 @@ cd viewer && pnpm install && cd ..
 ```bash
 uv run pipeline/make.py alex --front my_photo.png            # your own photo: full body, feet in frame, plain backdrop
 uv run pipeline/sync.py alex --watch        # the Modal job runs on its own; sync whenever
+cd viewer && pnpm dev
 uv run pipeline/make.py alex --single                         # one orbit, no head close-up: faster, softer face
 ```
 
 Cost per the README: roughly 4 A100-minutes + 5 L40S-minutes of Modal GPU per orbit, so a dollar or two per person. Modal needs its own account and billing.
+
+A local web page also works: `uv run pipeline/server.py` serves http://localhost:8765 and takes an upload, a webcam shot or a prompt (README "Make a person").
 
 ## Route B: Google Colab, no Modal (reconstructed, not run)
 
@@ -130,10 +136,11 @@ The cells below run the orbits first and then call `person(..., skip_orbits=True
 ```
 
 ```bash
-# Cell 3: orbit environment (pipeline/modal_orbit.py:25-46)
+# Cell 3: orbit environment (pipeline/modal_orbit.py:25-46). LightGlue is pinned to commit 2f23ca2 of the jytime fork:
+# upstream installs it unpinned (git+https://github.com/jytime/LightGlue.git), and 2f23ca2 was that repo's HEAD on 2026-12-11.
 !uv venv -p 3.10 /content/venv-orbit
 !uv pip install -p /content/venv-orbit torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
-!uv pip install -p /content/venv-orbit cupy-cuda12x transformers==4.49.0 controlnet-aux==0.0.7 imageio "imageio[ffmpeg]" safetensors einops sentencepiece protobuf modelscope ftfy pynvml pandas accelerate "rembg[gpu]" sam2 tqdm scipy opencv-python-headless Pillow huggingface_hub hydra-core omegaconf requests trimesh matplotlib pycolmap==3.10.0 pyceres==2.3 "git+https://github.com/jytime/LightGlue.git#egg=lightglue" gdown
+!uv pip install -p /content/venv-orbit cupy-cuda12x transformers==4.49.0 controlnet-aux==0.0.7 imageio "imageio[ffmpeg]" safetensors einops sentencepiece protobuf modelscope ftfy pynvml pandas accelerate "rembg[gpu]" sam2 tqdm scipy opencv-python-headless Pillow huggingface_hub hydra-core omegaconf requests trimesh matplotlib pycolmap==3.10.0 pyceres==2.3 "git+https://github.com/jytime/LightGlue.git@2f23ca2ea9638cecad7f7220795210fc6b8353c3" gdown
 !uv pip install -p /content/venv-orbit cupy-cuda12x==13.3.0 numpy==1.26.4
 ```
 
@@ -224,6 +231,15 @@ For one orbit only (faster, softer face), copy `front.png` to `/vol/_humanorbit_
 - `--single` skips the head close-up: about half the GPU work, with a softer face.
 - Larger frames than 720p scored worse (README `make.py --area` help).
 
+## Recovery
+
+| Symptom | Means | Fix |
+| --- | --- | --- |
+| Ghost limbs | A close-up crop that cuts through the arms lets them drift during the orbit | Use the full-body `<name>-body.ply`, or use a photo with the arms clear of the body |
+| Head ghosting | The head close-up and full-body orbits disagree on the head | Expected, reduced but not gone. Clean up in SuperSplat |
+| Grey rim in hair, teal fringe on arms | HumanOrbit's hard cut-out | Trim in SuperSplat |
+| Soft clothing | The splat is only as sharp as the orbit frames agree | Expected limit. A better lit photo on a plain backdrop helps |
+
 ## Quality limits (from upstream)
 
 - Clothing texture is softer than the photo, and the backs of people are invented and a bit mottled.
@@ -233,15 +249,21 @@ For one orbit only (faster, softer face), copy `front.png` to `/vol/_humanorbit_
 
 ## Licensing
 
-- splat-people code: MIT.
-- HumanOrbit: no license file, so treat it as research-only.
-- VGGT-1B weights: non-commercial (CC-BY-NC-4.0). The README notes that `facebook/VGGT-1B-Commercial` exists.
+| Part | License |
+| --- | --- |
+| splat-people code | MIT |
+| HumanOrbit | No license file, so treat it as research-only |
+| VGGT-1B weights (camera step) | Non-commercial (CC-BY-NC-4.0). `facebook/VGGT-1B-Commercial` exists but isn't wired in upstream |
+| Wan 2.1 | Apache-2.0 |
+| gsplat | Apache-2.0 |
+| BiRefNet | MIT |
+
 - **Experiment only. Nothing made with this pipeline ships in a product** until those licenses are sorted.
 
 ## Security and privacy
 
 - Keep tokens (Modal, FAL, gateway, Hugging Face) in Colab Secrets or environment variables. Never paste them into notebook cells or commit a `.env`.
-- Use test images or generated people, never photos of real people or family without consent.
+- Every photo you pass in is uploaded to Modal on Route A (and to fal or the AI Gateway if an image key is used). Use test images only, never photos of real people or family without consent.
 - Don't mount your whole Google Drive. If you cache weights, mount or link only a dedicated folder.
 - This is third-party code. Run it in its own folder or runtime, not inside a project repo, and read it before running.
 

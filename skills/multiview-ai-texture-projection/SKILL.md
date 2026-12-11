@@ -1,6 +1,6 @@
 ---
 name: multiview-ai-texture-projection
-description: Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
+description: Use when a mesh or character needs a unique painted texture from images, by painting clay views of an untextured AI mesh (GLB/OBJ) with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
 ---
 
 # Multi-view AI texture projection ("clay views → image model → photogrammetry-style projection")

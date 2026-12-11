@@ -52,6 +52,6 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 
 - [README](README.md): install and overview
 - [graph.yaml](graph.yaml): source of truth for skills, artifacts and edges
-- [Routing eval prompts](evals/routing.yaml): 57 labelled prompts
+- [Routing eval prompts](evals/routing.yaml): 59 labelled prompts
 - [Routing data schema](dist-data/README.md): fields in routing.json
 - [Contributing](CONTRIBUTING.md): how to add a skill

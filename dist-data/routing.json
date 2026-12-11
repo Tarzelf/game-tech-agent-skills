@@ -1324,7 +1324,7 @@
     "any"
    ],
    "trigger": "Texture an untextured mesh by painting clay views with an image model",
-   "description": "Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "description": "Use when a mesh or character needs a unique painted texture from images, by painting clay views of an untextured AI mesh (GLB/OBJ) with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
    "not_for": "Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
    "not_for_use": [
     "xatlas-uv-unwrap first",
@@ -2620,7 +2620,7 @@
     "any"
    ],
    "trigger": "One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab",
-   "description": "Use when one full-body photo or generated person image should become a 3D Gaussian splat .ply with splat-people (HumanOrbit orbit + gsplat), on Modal or Google Colab without FAL. Experiment-only because of licensing. Not for showing splats in three.js (use gaussian-splat-rendering).",
+   "description": "Use when one photo of a person or character, or a generated person image, should become a 3D Gaussian splat .ply with splat-people, on Modal or Colab without FAL. Experiment-only (licensing). Not for showing splats in three.js (use gaussian-splat-rendering).",
    "not_for": "Not for showing splats in three.js (use gaussian-splat-rendering).",
    "not_for_use": [
     "gaussian-splat-rendering"
@@ -5258,7 +5258,7 @@
   "cli": "codex exec --skip-git-repo-check -s read-only -",
   "scoring": "first pick equals the case's 'first'",
   "date": "2026-12-09",
-  "prompt_set_sha256": "b4c41b206a3e1fdbda64049ff022333dcee5df3d00c447d6655b94fe01df4d43",
+  "prompt_set_sha256": "94dc145f05bfa3649929876782aa78fa990e533f72458c399dd1065310ae84d5",
   "cases": [
    {
     "id": "r01",
@@ -5864,6 +5864,28 @@
     "near_miss": "terrain3d",
     "subset": "routing",
     "outcome": "no-skill"
+   },
+   {
+    "id": "r58",
+    "prompt": "Turn this photo into a 3D character.",
+    "expected_first": "splat-real-human",
+    "expected_chain": [
+     "splat-real-human"
+    ],
+    "near_miss": "multiview-ai-texture-projection",
+    "subset": "routing",
+    "outcome": "skill"
+   },
+   {
+    "id": "r59",
+    "prompt": "I need a textured mesh of my character from images.",
+    "expected_first": "multiview-ai-texture-projection",
+    "expected_chain": [
+     "multiview-ai-texture-projection"
+    ],
+    "near_miss": "splat-real-human",
+    "subset": "routing",
+    "outcome": "skill"
    }
   ],
   "results": {
@@ -5873,12 +5895,12 @@
      {
       "run": 1,
       "score": 56,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 52,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 48,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 47,
@@ -5902,12 +5924,12 @@
      {
       "run": 2,
       "score": 54,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 50,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 46,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 45,
@@ -5939,12 +5961,12 @@
      {
       "run": 3,
       "score": 54,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 50,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 46,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 45,
@@ -5981,12 +6003,12 @@
      {
       "run": 1,
       "score": 56,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 52,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 48,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 47,
@@ -6010,12 +6032,12 @@
      {
       "run": 2,
       "score": 57,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 53,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 49,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 48,
@@ -6034,12 +6056,12 @@
      {
       "run": 3,
       "score": 56,
-      "total": 57,
+      "total": 59,
       "near_miss_score": 52,
-      "near_miss_total": 53,
+      "near_miss_total": 55,
       "routing": {
        "score": 48,
-       "total": 49
+       "total": 51
       },
       "original_48": {
        "score": 47,

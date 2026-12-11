@@ -302,3 +302,15 @@ cases:
     none_outcome: no-skill
     chain: []
     near_miss: terrain3d
+  - id: r58
+    subset: routing
+    prompt: "Turn this photo into a 3D character."
+    first: splat-real-human
+    chain: [splat-real-human]
+    near_miss: multiview-ai-texture-projection
+  - id: r59
+    subset: routing
+    prompt: "I need a textured mesh of my character from images."
+    first: multiview-ai-texture-projection
+    chain: [multiview-ai-texture-projection]
+    near_miss: splat-real-human
