@@ -8,7 +8,7 @@
 
 # Game Tech Agent Skills
 
-**18 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
+**19 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
 
 ```bash
 npx skills add Tarzelf/game-tech-agent-skills@v1.0.0
@@ -48,6 +48,7 @@ git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-s
 | A game needs small code-defined music whose layers follow gameplay intensity | [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) |
 | You are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base | [the-forge](skills/the-forge/SKILL.md) |
 | A web/three.js scene shows Gaussian splats next to regular meshes | [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) |
+| One photo of a person should become a realistic 3D Gaussian splat (experiments only) | [splat-real-human](skills/splat-real-human/SKILL.md) |
 <!-- END GENERATED: router -->
 
 <details>
@@ -115,6 +116,7 @@ flowchart LR
     n1["multiview-ai-texture-projection"]
     n2["xatlas-uv-unwrap"]
     n3["material-maker"]
+    n18["splat-real-human"]
   end
   subgraph mesh_gltf["Mesh & glTF pipeline"]
     n4["meshoptimizer"]
@@ -145,6 +147,7 @@ flowchart LR
     n17["gaussian-splat-rendering"]
   end
   n1 -. instead .- n3
+  n1 -. instead .- n18
   n1 --> n4
   n1 --> n5
   n1 --> n17
@@ -171,6 +174,7 @@ flowchart LR
   n10 --> n12
   n11 -. instead .- n12
   n16 --> n14
+  n18 --> n17
 ```
 <!-- END GENERATED: graph -->
 
@@ -187,6 +191,7 @@ Artifact names (`mesh.raw`, `glb.validated`, `navmesh`…) are defined in [`grap
 | [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) | Texture an untextured mesh by painting clay views with an image model | `mesh.uv` | `mesh.textured`, `splat` |
 | [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) | Mesh has no usable UVs; need automatic atlases for baking, painting or projection | `mesh.raw`, `mesh.clean` | `mesh.uv` |
 | [material-maker](skills/material-maker/SKILL.md) | Procedural PBR materials from node graphs, 3D painting, batch .ptex export | `mesh.uv` | `material.pbr` |
+| [splat-real-human](skills/splat-real-human/SKILL.md) | One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab | `image.person` | `splat` |
 | [meshoptimizer](skills/meshoptimizer/SKILL.md) | GPU-friendly mesh optimization, LODs, meshlets, gltfpack compression | `mesh.raw`, `mesh.textured`, `splat` | `glb.optimized` |
 | [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) | Inspect, clean, compress (Meshopt/Draco, KTX2/WebP) or validate glTF from CLI or Node | `mesh.raw`, `mesh.textured`, `glb.optimized` | `mesh.clean`, `glb.validated` |
 | [godot-asset-import](skills/godot-asset-import/SKILL.md) | glTF/GLB into Godot 4 (editor suffixes, headless CI import, runtime GLTFDocument) | `glb.optimized`, `glb.validated` | `scene.engine`, `mesh.collision` |
@@ -220,6 +225,7 @@ Ten tasks, each from the user's sentence to the agent's first action to the fini
 - [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill (engine built-in)
 - [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): `fastnoise2` → `terrain3d`
 - [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): `material-maker`
+- [One photo of a person to a Gaussian splat, viewed on the web](examples/11-photo-to-person-splat.md): `splat-real-human` → `gaussian-splat-rendering`
 <!-- END GENERATED: examples -->
 
 ## Checks

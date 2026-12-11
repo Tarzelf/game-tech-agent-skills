@@ -57,6 +57,7 @@ artifacts:
   vfx.effect: Authored .efkefc effect played at runtime
   music.adaptive: Adaptive music score with intensity layers
   web.scene: three.js scene with splats and meshes
+  image.person: One full-body photo or generated image of a person on a plain backdrop
 
 # The router's decision steps, in order. AGENTS.md, llms.txt and dist-data/routing.json use them.
 router_steps:
@@ -262,6 +263,9 @@ skills:
       - type: next
         target: gaussian-splat-rendering
         when: a web/three.js scene shows Gaussian splats next to regular meshes
+      - type: next
+        target: splat-real-human
+        when: one photo of a person should become a realistic 3D Gaussian splat (experiments only)
     calls: []
 
   - name: multiview-ai-texture-projection
@@ -278,6 +282,9 @@ skills:
       - type: alternative
         target: material-maker
         when: you want tileable procedural PBR instead of a unique painted texture
+      - type: alternative
+        target: splat-real-human
+        when: you want a photoreal person splat from one photo instead of a splat painted from mesh views
       - type: next
         target: meshoptimizer
         when: the textured GLB is ready and needs simplification, LODs or gltfpack
@@ -829,3 +836,31 @@ skills:
         action: npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh
       - prompt: The splat looks striped far from the origin
         action: use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats
+
+  - name: splat-real-human
+    stage: assets-textures
+    engines: [any]
+    trigger: One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab
+    inputs: [image.person]
+    outputs: [splat]
+    fallback: human
+    edges:
+      - type: next
+        target: gaussian-splat-rendering
+        when: the person splat is cleaned up and shown in a three.js scene
+        artifact: splat
+      - type: alternative
+        target: multiview-ai-texture-projection
+        when: you need a stylised or cartoon character splat from a mesh instead of a photoreal person
+    recovery:
+      - error: "CUDA out of memory"
+        means: "The orbit stage needs more than 48 GB of VRAM; use an 80 GB A100"
+        then: fix
+      - error: "No image backend: set AI_GATEWAY_API_KEY or FAL_KEY"
+        means: "A prompt was given without an image key; pass --front my_photo.png instead"
+        then: fix
+    calls:
+      - prompt: Turn this full-body photo into a 3D splat I can spin around, without FAL
+        action: pass the photo with --front my_photo.png, run the orbits and splats on Modal or on a Colab A100 80 GB, then clean the .ply in SuperSplat
+      - prompt: Can I run splat-people on free Colab?
+        action: no, HumanOrbit needs more than 48 GB of VRAM; use a paid Colab A100 80 GB or Modal

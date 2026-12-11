@@ -142,5 +142,6 @@ Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../.
 - **Next** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): the textured GLB needs texture resizing, KTX2/WebP or validation.
 - **Next** [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md): you chose splat output and show it on the web with three.js.
 - **Instead** [material-maker](../material-maker/SKILL.md): you want tileable procedural PBR instead of a unique painted texture.
+- **Instead** [splat-real-human](../splat-real-human/SKILL.md): you want a photoreal person splat from one photo instead of a splat painted from mesh views.
 - **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
 <!-- END GENERATED: related -->

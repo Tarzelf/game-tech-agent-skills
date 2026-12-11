@@ -119,7 +119,7 @@ Input must be `.ply` (ASCII or binary) in COLMAP (RDF) coordinates with sRGB sph
 - "Show a captured .spz scan next to my three.js meshes" → npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh.
 - "The splat looks striped far from the origin" → use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats.
 
-Worked examples: [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md)
+Worked examples: [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [One photo of a person to a Gaussian splat, viewed on the web](../../examples/11-photo-to-person-splat.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
@@ -140,6 +140,7 @@ Worked examples: [three.js: a captured Gaussian splat next to regular meshes](..
 
 - **Comes from** [multiview-ai-texture-projection](../multiview-ai-texture-projection/SKILL.md): you chose splat output and show it on the web with three.js.
 - **Comes from** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): validated meshes share a three.js scene with splats.
+- **Comes from** [splat-real-human](../splat-real-human/SKILL.md): the person splat is cleaned up and shown in a three.js scene.
 - **Built into Godot:** native engine; use an engine splat plugin or check KHR_gaussian_splatting support.
 - **Built into Unity:** native engine; use an engine splat plugin or check KHR_gaussian_splatting support.
 - **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.

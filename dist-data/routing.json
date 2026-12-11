@@ -714,6 +714,14 @@
       "renderer.app"
      ],
      "when": "the custom renderer needs authored VFX via the Effekseer C++ runtime"
+    },
+    {
+     "from": "splat-real-human",
+     "to": "gaussian-splat-rendering",
+     "artifacts": [
+      "splat"
+     ],
+     "when": "the person splat is cleaned up and shown in a three.js scene"
     }
    ],
    "artifact_stages": {
@@ -1048,7 +1056,8 @@
   "splat": {
    "description": "Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG",
    "produced_by": [
-    "multiview-ai-texture-projection"
+    "multiview-ai-texture-projection",
+    "splat-real-human"
    ],
    "consumed_by": [
     "meshoptimizer",
@@ -1186,6 +1195,13 @@
     "gaussian-splat-rendering"
    ],
    "consumed_by": []
+  },
+  "image.person": {
+   "description": "One full-body photo or generated image of a person on a plain backdrop",
+   "produced_by": [],
+   "consumed_by": [
+    "splat-real-human"
+   ]
   }
  },
  "skills": [
@@ -1289,6 +1305,11 @@
      "type": "next",
      "target": "gaussian-splat-rendering",
      "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    },
+    {
+     "type": "next",
+     "target": "splat-real-human",
+     "when": "one photo of a person should become a realistic 3D Gaussian splat (experiments only)"
     }
    ],
    "incoming": [],
@@ -1329,6 +1350,11 @@
      "when": "you want tileable procedural PBR instead of a unique painted texture"
     },
     {
+     "type": "alternative",
+     "target": "splat-real-human",
+     "when": "you want a photoreal person splat from one photo instead of a splat painted from mesh views"
+    },
+    {
      "type": "next",
      "target": "meshoptimizer",
      "when": "the textured GLB is ready and needs simplification, LODs or gltfpack",
@@ -1366,6 +1392,11 @@
      "type": "alternative",
      "source": "material-maker",
      "when": "each asset needs a unique painted texture from AI views"
+    },
+    {
+     "type": "alternative",
+     "source": "splat-real-human",
+     "when": "you need a stylised or cartoon character splat from a mesh instead of a photoreal person"
     }
    ],
    "calls": [
@@ -2559,6 +2590,11 @@
      "type": "next",
      "source": "gltf-transform-pipeline",
      "when": "validated meshes share a three.js scene with splats"
+    },
+    {
+     "type": "next",
+     "source": "splat-real-human",
+     "when": "the person splat is cleaned up and shown in a three.js scene"
     }
    ],
    "calls": [
@@ -2572,7 +2608,67 @@
     }
    ],
    "examples": [
-    "examples/03-threejs-web-splat.md"
+    "examples/03-threejs-web-splat.md",
+    "examples/11-photo-to-person-splat.md"
+   ]
+  },
+  {
+   "name": "splat-real-human",
+   "path": "skills/splat-real-human/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab",
+   "description": "Use when one full-body photo or generated person image should become a 3D Gaussian splat .ply with splat-people (HumanOrbit orbit + gsplat), on Modal or Google Colab without FAL. Experiment-only because of licensing. Not for showing splats in three.js (use gaussian-splat-rendering).",
+   "not_for": "Not for showing splats in three.js (use gaussian-splat-rendering).",
+   "not_for_use": [
+    "gaussian-splat-rendering"
+   ],
+   "inputs": [
+    "image.person"
+   ],
+   "outputs": [
+    "splat"
+   ],
+   "fallback": "human",
+   "edges": [
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "the person splat is cleaned up and shown in a three.js scene",
+     "artifact": "splat"
+    },
+    {
+     "type": "alternative",
+     "target": "multiview-ai-texture-projection",
+     "when": "you need a stylised or cartoon character splat from a mesh instead of a photoreal person"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "one photo of a person should become a realistic 3D Gaussian splat (experiments only)"
+    },
+    {
+     "type": "alternative",
+     "source": "multiview-ai-texture-projection",
+     "when": "you want a photoreal person splat from one photo instead of a splat painted from mesh views"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Turn this full-body photo into a 3D splat I can spin around, without FAL",
+     "action": "pass the photo with --front my_photo.png, run the orbits and splats on Modal or on a Colab A100 80 GB, then clean the .ply in SuperSplat"
+    },
+    {
+     "prompt": "Can I run splat-people on free Colab?",
+     "action": "no, HumanOrbit needs more than 48 GB of VRAM; use a paid Colab A100 80 GB or Modal"
+    }
+   ],
+   "examples": [
+    "examples/11-photo-to-person-splat.md"
    ]
   }
  ],
@@ -2634,7 +2730,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -2691,7 +2788,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -2745,7 +2843,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "gltf-transform-pipeline": [
       "meshoptimizer"
@@ -3014,7 +3113,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3083,7 +3183,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -3140,7 +3241,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -3169,7 +3271,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3205,7 +3308,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "gltf-transform-pipeline": [
       "meshoptimizer"
@@ -3238,7 +3342,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -3270,7 +3375,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {},
@@ -3313,7 +3419,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {},
@@ -3335,7 +3442,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3365,7 +3473,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "gltf-transform-pipeline": [
       "meshoptimizer"
@@ -3397,7 +3506,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3441,7 +3551,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3486,7 +3597,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3523,7 +3635,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ],
      "meshoptimizer": [
       "gltf-transform-pipeline"
@@ -3554,7 +3667,8 @@
     ],
     "alternatives": {
      "multiview-ai-texture-projection": [
-      "material-maker"
+      "material-maker",
+      "splat-real-human"
      ]
     },
     "engine_builtin": {
@@ -4939,6 +5053,55 @@
       "effekseer"
      ]
     ]
+   },
+   {
+    "have": "image.person",
+    "need": "splat",
+    "outcome": "skill",
+    "chains": [
+     [
+      "splat-real-human"
+     ]
+    ],
+    "alternatives": {
+     "splat-real-human": [
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {},
+    "skills": [
+     [
+      "splat-real-human"
+     ]
+    ]
+   },
+   {
+    "have": "image.person",
+    "need": "web.scene",
+    "outcome": "skill",
+    "chains": [
+     [
+      "splat-real-human",
+      "gaussian-splat-rendering"
+     ]
+    ],
+    "alternatives": {
+     "splat-real-human": [
+      "multiview-ai-texture-projection"
+     ]
+    },
+    "engine_builtin": {
+     "gaussian-splat-rendering": [
+      "godot",
+      "unity"
+     ]
+    },
+    "skills": [
+     [
+      "splat-real-human",
+      "gaussian-splat-rendering"
+     ]
+    ]
    }
   ]
  },
@@ -5078,6 +5241,15 @@
    "type": "positive",
    "skills": [
     "material-maker"
+   ]
+  },
+  {
+   "path": "examples/11-photo-to-person-splat.md",
+   "title": "One photo of a person to a Gaussian splat, viewed on the web",
+   "type": "positive",
+   "skills": [
+    "splat-real-human",
+    "gaussian-splat-rendering"
    ]
   }
  ],

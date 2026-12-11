@@ -73,6 +73,7 @@ The full protocol for agents (preconditions, handoffs, Not-for hits, verificatio
 | A game needs small code-defined music whose layers follow gameplay intensity | Web, Custom C++ | [walzer-adaptive-music](../walzer-adaptive-music/SKILL.md) | – → `music.adaptive` |
 | You are writing your own C/C++ engine and need a DX12/Vulkan/Metal renderer base | Custom C++ | [the-forge](../the-forge/SKILL.md) | `glb.optimized` → `renderer.app` |
 | A web/three.js scene shows Gaussian splats next to regular meshes | Web | [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md) | `splat`, `glb.validated` → `web.scene` |
+| One photo of a person should become a realistic 3D Gaussian splat (experiments only) | Any | [splat-real-human](../splat-real-human/SKILL.md) | `image.person` → `splat` |
 <!-- END GENERATED: router-table -->
 
 Not covered as skills: Blender (GPL-licensed; still a fine DCC for retopology, unwrap and baking), and commercial middleware.
@@ -113,6 +114,7 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 | `noise.field` (Noise output such as a heightmap, SDF volume or mask) | [terrain3d](../terrain3d/SKILL.md) | `terrain.heightmap`, `navmesh` |
 | `noise.field` (Noise output such as a heightmap, SDF volume or mask) | [godot-voxel-tools](../godot-voxel-tools/SKILL.md) | `terrain.voxel` |
 | `renderer.app` (Custom-engine renderer app) | [effekseer](../effekseer/SKILL.md) | `vfx.effect` |
+| `image.person` (One full-body photo or generated image of a person on a plain backdrop) | [splat-real-human](../splat-real-human/SKILL.md) | `splat` |
 <!-- END GENERATED: artifacts -->
 
 ## Handoff rules between steps
@@ -135,7 +137,7 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 <!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
 
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md) · [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md) · [Web game: music that builds up with the action](../../examples/06-web-adaptive-music.md) · [Unity: authored spell VFX with Effekseer](../../examples/07-unity-effekseer-vfx.md) · [Godot 4.4+ physics: no skill needed](../../examples/08-godot-physics-no-skill.md) · [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md) · [Tileable PBR material library for Godot and Unity, exported in CI](../../examples/10-material-library-ci.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md) · [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md) · [Web game: music that builds up with the action](../../examples/06-web-adaptive-music.md) · [Unity: authored spell VFX with Effekseer](../../examples/07-unity-effekseer-vfx.md) · [Godot 4.4+ physics: no skill needed](../../examples/08-godot-physics-no-skill.md) · [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md) · [Tileable PBR material library for Godot and Unity, exported in CI](../../examples/10-material-library-ci.md) · [One photo of a person to a Gaussian splat, viewed on the web](../../examples/11-photo-to-person-splat.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
