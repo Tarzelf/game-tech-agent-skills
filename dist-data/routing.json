@@ -5257,7 +5257,7 @@
   "about": "Recorded routing eval runs. Each run gives one model only the router and every skill description at that commit and records its first pick per case. Re-record when evals/routing.yaml changes; tools/validate.py checks prompt_set_sha256.",
   "cli": "codex exec --skip-git-repo-check -s read-only -",
   "scoring": "first pick equals the case's 'first'",
-  "date": "2026-12-09",
+  "date": "2026-12-11",
   "prompt_set_sha256": "94dc145f05bfa3649929876782aa78fa990e533f72458c399dd1065310ae84d5",
   "cases": [
    {
@@ -5894,20 +5894,20 @@
     "runs": [
      {
       "run": 1,
-      "score": 56,
+      "score": 57,
       "total": 59,
-      "near_miss_score": 52,
+      "near_miss_score": 53,
       "near_miss_total": 55,
       "routing": {
-       "score": 48,
+       "score": 49,
        "total": 51
       },
       "original_48": {
-       "score": 47,
+       "score": 46,
        "total": 48
       },
       "original_48_near_miss": {
-       "score": 44,
+       "score": 43,
        "total": 45
       },
       "error_start": {
@@ -5916,98 +5916,23 @@
       },
       "misses": [
        {
-        "id": "r48",
-        "got": "the-forge"
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r42",
+        "got": "meshoptimizer"
        }
       ]
      },
      {
       "run": 2,
-      "score": 54,
+      "score": 58,
       "total": 59,
-      "near_miss_score": 50,
+      "near_miss_score": 54,
       "near_miss_total": 55,
       "routing": {
-       "score": 46,
-       "total": 51
-      },
-      "original_48": {
-       "score": 45,
-       "total": 48
-      },
-      "original_48_near_miss": {
-       "score": 42,
-       "total": 45
-      },
-      "error_start": {
-       "score": 8,
-       "total": 8
-      },
-      "misses": [
-       {
-        "id": "r02",
-        "got": "gltf-transform-pipeline"
-       },
-       {
-        "id": "r06",
-        "got": "gltf-transform-pipeline"
-       },
-       {
-        "id": "r48",
-        "got": "the-forge"
-       }
-      ]
-     },
-     {
-      "run": 3,
-      "score": 54,
-      "total": 59,
-      "near_miss_score": 50,
-      "near_miss_total": 55,
-      "routing": {
-       "score": 46,
-       "total": 51
-      },
-      "original_48": {
-       "score": 45,
-       "total": 48
-      },
-      "original_48_near_miss": {
-       "score": 42,
-       "total": 45
-      },
-      "error_start": {
-       "score": 8,
-       "total": 8
-      },
-      "misses": [
-       {
-        "id": "r02",
-        "got": "gltf-transform-pipeline"
-       },
-       {
-        "id": "r06",
-        "got": "gltf-transform-pipeline"
-       },
-       {
-        "id": "r48",
-        "got": "the-forge"
-       }
-      ]
-     }
-    ]
-   },
-   "v2": {
-    "commit": "88c77325363197a9bc52ae9a6b2015b43f6d89c1",
-    "runs": [
-     {
-      "run": 1,
-      "score": 56,
-      "total": 59,
-      "near_miss_score": 52,
-      "near_miss_total": 55,
-      "routing": {
-       "score": 48,
+       "score": 50,
        "total": 51
       },
       "original_48": {
@@ -6030,37 +5955,13 @@
       ]
      },
      {
-      "run": 2,
-      "score": 57,
-      "total": 59,
-      "near_miss_score": 53,
-      "near_miss_total": 55,
-      "routing": {
-       "score": 49,
-       "total": 51
-      },
-      "original_48": {
-       "score": 48,
-       "total": 48
-      },
-      "original_48_near_miss": {
-       "score": 45,
-       "total": 45
-      },
-      "error_start": {
-       "score": 8,
-       "total": 8
-      },
-      "misses": []
-     },
-     {
       "run": 3,
-      "score": 56,
+      "score": 58,
       "total": 59,
-      "near_miss_score": 52,
+      "near_miss_score": 54,
       "near_miss_total": 55,
       "routing": {
-       "score": 48,
+       "score": 50,
        "total": 51
       },
       "original_48": {
@@ -6077,8 +5978,136 @@
       },
       "misses": [
        {
+        "id": "r42",
+        "got": "meshoptimizer"
+       }
+      ]
+     }
+    ]
+   },
+   "v2": {
+    "commit": "88c77325363197a9bc52ae9a6b2015b43f6d89c1",
+    "runs": [
+     {
+      "run": 1,
+      "score": 55,
+      "total": 59,
+      "near_miss_score": 51,
+      "near_miss_total": 55,
+      "routing": {
+       "score": 47,
+       "total": 51
+      },
+      "original_48": {
+       "score": 46,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 43,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
         "id": "r06",
         "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r42",
+        "got": "meshoptimizer"
+       },
+       {
+        "id": "r58",
+        "got": "none"
+       },
+       {
+        "id": "r59",
+        "got": "none"
+       }
+      ]
+     },
+     {
+      "run": 2,
+      "score": 55,
+      "total": 59,
+      "near_miss_score": 51,
+      "near_miss_total": 55,
+      "routing": {
+       "score": 47,
+       "total": 51
+      },
+      "original_48": {
+       "score": 46,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 43,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r42",
+        "got": "meshoptimizer"
+       },
+       {
+        "id": "r58",
+        "got": "none"
+       },
+       {
+        "id": "r59",
+        "got": "none"
+       }
+      ]
+     },
+     {
+      "run": 3,
+      "score": 55,
+      "total": 59,
+      "near_miss_score": 51,
+      "near_miss_total": 55,
+      "routing": {
+       "score": 47,
+       "total": 51
+      },
+      "original_48": {
+       "score": 46,
+       "total": 48
+      },
+      "original_48_near_miss": {
+       "score": 43,
+       "total": 45
+      },
+      "error_start": {
+       "score": 8,
+       "total": 8
+      },
+      "misses": [
+       {
+        "id": "r06",
+        "got": "gltf-transform-pipeline"
+       },
+       {
+        "id": "r42",
+        "got": "meshoptimizer"
+       },
+       {
+        "id": "r58",
+        "got": "none"
+       },
+       {
+        "id": "r59",
+        "got": "none"
        }
       ]
      }
@@ -6093,7 +6122,7 @@
      "r03": "xatlas-uv-unwrap",
      "r04": "material-maker",
      "r05": "unity-gltfast-import",
-     "r06": "meshoptimizer",
+     "r06": "gltf-transform-pipeline",
      "r07": "gltf-transform-pipeline",
      "r08": "godot-voxel-tools",
      "r09": "terrain3d",
@@ -6129,13 +6158,13 @@
      "r39": "walzer-adaptive-music",
      "r40": "gaussian-splat-rendering",
      "r41": "none",
-     "r42": "gaussian-splat-rendering",
+     "r42": "meshoptimizer",
      "r43": "xatlas-uv-unwrap",
      "r44": "none",
      "r45": "material-maker",
      "r46": "multiview-ai-texture-projection",
      "r47": "the-forge",
-     "r48": "the-forge",
+     "r48": "none",
      "r49": "godot-asset-import",
      "r50": "terrain3d",
      "r51": "unity-gltfast-import",
@@ -6144,129 +6173,11 @@
      "r54": "recast-navigation",
      "r55": "unity-gltfast-import",
      "r56": "fastnoise2",
-     "r57": "none"
+     "r57": "none",
+     "r58": "splat-real-human",
+     "r59": "multiview-ai-texture-projection"
     },
     "2": {
-     "r01": "none",
-     "r02": "gltf-transform-pipeline",
-     "r03": "xatlas-uv-unwrap",
-     "r04": "material-maker",
-     "r05": "unity-gltfast-import",
-     "r06": "gltf-transform-pipeline",
-     "r07": "gltf-transform-pipeline",
-     "r08": "godot-voxel-tools",
-     "r09": "terrain3d",
-     "r10": "none",
-     "r11": "recast-navigation",
-     "r12": "ozz-animation",
-     "r13": "gaussian-splat-rendering",
-     "r14": "fastnoise2",
-     "r15": "effekseer",
-     "r16": "none",
-     "r17": "walzer-adaptive-music",
-     "r18": "the-forge",
-     "r19": "multiview-ai-texture-projection",
-     "r20": "jolt-physics",
-     "r21": "godot-asset-import",
-     "r22": "meshoptimizer",
-     "r23": "gltf-transform-pipeline",
-     "r24": "none",
-     "r25": "unity-gltfast-import",
-     "r26": "terrain3d",
-     "r27": "godot-voxel-tools",
-     "r28": "godot-asset-import",
-     "r29": "fastnoise2",
-     "r30": "none",
-     "r31": "recast-navigation",
-     "r32": "none",
-     "r33": "jolt-physics",
-     "r34": "none",
-     "r35": "ozz-animation",
-     "r36": "none",
-     "r37": "effekseer",
-     "r38": "none",
-     "r39": "walzer-adaptive-music",
-     "r40": "gaussian-splat-rendering",
-     "r41": "none",
-     "r42": "gaussian-splat-rendering",
-     "r43": "xatlas-uv-unwrap",
-     "r44": "none",
-     "r45": "material-maker",
-     "r46": "multiview-ai-texture-projection",
-     "r47": "the-forge",
-     "r48": "the-forge",
-     "r49": "godot-asset-import",
-     "r50": "terrain3d",
-     "r51": "unity-gltfast-import",
-     "r52": "ozz-animation",
-     "r53": "jolt-physics",
-     "r54": "recast-navigation",
-     "r55": "unity-gltfast-import",
-     "r56": "fastnoise2",
-     "r57": "none"
-    },
-    "3": {
-     "r01": "none",
-     "r02": "gltf-transform-pipeline",
-     "r03": "xatlas-uv-unwrap",
-     "r04": "material-maker",
-     "r05": "unity-gltfast-import",
-     "r06": "gltf-transform-pipeline",
-     "r07": "gltf-transform-pipeline",
-     "r08": "godot-voxel-tools",
-     "r09": "terrain3d",
-     "r10": "none",
-     "r11": "recast-navigation",
-     "r12": "ozz-animation",
-     "r13": "gaussian-splat-rendering",
-     "r14": "fastnoise2",
-     "r15": "effekseer",
-     "r16": "none",
-     "r17": "walzer-adaptive-music",
-     "r18": "the-forge",
-     "r19": "multiview-ai-texture-projection",
-     "r20": "jolt-physics",
-     "r21": "godot-asset-import",
-     "r22": "meshoptimizer",
-     "r23": "gltf-transform-pipeline",
-     "r24": "none",
-     "r25": "unity-gltfast-import",
-     "r26": "terrain3d",
-     "r27": "godot-voxel-tools",
-     "r28": "godot-asset-import",
-     "r29": "fastnoise2",
-     "r30": "none",
-     "r31": "recast-navigation",
-     "r32": "none",
-     "r33": "jolt-physics",
-     "r34": "none",
-     "r35": "ozz-animation",
-     "r36": "none",
-     "r37": "effekseer",
-     "r38": "none",
-     "r39": "walzer-adaptive-music",
-     "r40": "gaussian-splat-rendering",
-     "r41": "none",
-     "r42": "gaussian-splat-rendering",
-     "r43": "xatlas-uv-unwrap",
-     "r44": "none",
-     "r45": "material-maker",
-     "r46": "multiview-ai-texture-projection",
-     "r47": "the-forge",
-     "r48": "the-forge",
-     "r49": "godot-asset-import",
-     "r50": "terrain3d",
-     "r51": "unity-gltfast-import",
-     "r52": "ozz-animation",
-     "r53": "jolt-physics",
-     "r54": "recast-navigation",
-     "r55": "unity-gltfast-import",
-     "r56": "fastnoise2",
-     "r57": "none"
-    }
-   },
-   "v2": {
-    "1": {
      "r01": "none",
      "r02": "godot-asset-import",
      "r03": "xatlas-uv-unwrap",
@@ -6323,9 +6234,11 @@
      "r54": "recast-navigation",
      "r55": "unity-gltfast-import",
      "r56": "fastnoise2",
-     "r57": "none"
+     "r57": "none",
+     "r58": "splat-real-human",
+     "r59": "multiview-ai-texture-projection"
     },
-    "2": {
+    "3": {
      "r01": "none",
      "r02": "godot-asset-import",
      "r03": "xatlas-uv-unwrap",
@@ -6367,7 +6280,7 @@
      "r39": "walzer-adaptive-music",
      "r40": "gaussian-splat-rendering",
      "r41": "none",
-     "r42": "gaussian-splat-rendering",
+     "r42": "meshoptimizer",
      "r43": "xatlas-uv-unwrap",
      "r44": "none",
      "r45": "material-maker",
@@ -6382,7 +6295,133 @@
      "r54": "recast-navigation",
      "r55": "unity-gltfast-import",
      "r56": "fastnoise2",
-     "r57": "none"
+     "r57": "none",
+     "r58": "splat-real-human",
+     "r59": "multiview-ai-texture-projection"
+    }
+   },
+   "v2": {
+    "1": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "meshoptimizer",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none",
+     "r58": "none",
+     "r59": "none"
+    },
+    "2": {
+     "r01": "none",
+     "r02": "godot-asset-import",
+     "r03": "xatlas-uv-unwrap",
+     "r04": "material-maker",
+     "r05": "unity-gltfast-import",
+     "r06": "gltf-transform-pipeline",
+     "r07": "gltf-transform-pipeline",
+     "r08": "godot-voxel-tools",
+     "r09": "terrain3d",
+     "r10": "none",
+     "r11": "recast-navigation",
+     "r12": "ozz-animation",
+     "r13": "gaussian-splat-rendering",
+     "r14": "fastnoise2",
+     "r15": "effekseer",
+     "r16": "none",
+     "r17": "walzer-adaptive-music",
+     "r18": "the-forge",
+     "r19": "multiview-ai-texture-projection",
+     "r20": "jolt-physics",
+     "r21": "godot-asset-import",
+     "r22": "meshoptimizer",
+     "r23": "gltf-transform-pipeline",
+     "r24": "none",
+     "r25": "unity-gltfast-import",
+     "r26": "terrain3d",
+     "r27": "godot-voxel-tools",
+     "r28": "godot-asset-import",
+     "r29": "fastnoise2",
+     "r30": "none",
+     "r31": "recast-navigation",
+     "r32": "none",
+     "r33": "jolt-physics",
+     "r34": "none",
+     "r35": "ozz-animation",
+     "r36": "none",
+     "r37": "effekseer",
+     "r38": "none",
+     "r39": "walzer-adaptive-music",
+     "r40": "gaussian-splat-rendering",
+     "r41": "none",
+     "r42": "meshoptimizer",
+     "r43": "xatlas-uv-unwrap",
+     "r44": "none",
+     "r45": "material-maker",
+     "r46": "multiview-ai-texture-projection",
+     "r47": "the-forge",
+     "r48": "none",
+     "r49": "godot-asset-import",
+     "r50": "terrain3d",
+     "r51": "unity-gltfast-import",
+     "r52": "ozz-animation",
+     "r53": "jolt-physics",
+     "r54": "recast-navigation",
+     "r55": "unity-gltfast-import",
+     "r56": "fastnoise2",
+     "r57": "none",
+     "r58": "none",
+     "r59": "none"
     },
     "3": {
      "r01": "none",
@@ -6426,7 +6465,7 @@
      "r39": "walzer-adaptive-music",
      "r40": "gaussian-splat-rendering",
      "r41": "none",
-     "r42": "gaussian-splat-rendering",
+     "r42": "meshoptimizer",
      "r43": "xatlas-uv-unwrap",
      "r44": "none",
      "r45": "material-maker",
@@ -6441,7 +6480,9 @@
      "r54": "recast-navigation",
      "r55": "unity-gltfast-import",
      "r56": "fastnoise2",
-     "r57": "none"
+     "r57": "none",
+     "r58": "none",
+     "r59": "none"
     }
    }
   }
