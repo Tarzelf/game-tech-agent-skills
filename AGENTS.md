@@ -2,7 +2,7 @@
 
 # AGENTS.md: using game-tech-agent-skills robustly
 
-This repo is 18 [Agent Skills](https://agentskills.io/specification) for game development, plus a router. This file is the protocol for an agent that uses them. Machine-readable copy: [`dist-data/routing.json`](dist-data/routing.json). Index: [`llms.txt`](llms.txt). Long form with failure recovery, stop rules and self-checks: [docs/agent-guide.md](docs/agent-guide.md). Routing decisions: [docs/routing.md](docs/routing.md).
+This repo is 19 [Agent Skills](https://agentskills.io/specification) for game development, plus a router. This file is the protocol for an agent that uses them. Machine-readable copy: [`dist-data/routing.json`](dist-data/routing.json). Index: [`llms.txt`](llms.txt). Long form with failure recovery, stop rules and self-checks: [docs/agent-guide.md](docs/agent-guide.md). Routing decisions: [docs/routing.md](docs/routing.md).
 
 ## Protocol
 
@@ -73,10 +73,11 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 | [`walzer-adaptive-music`](skills/walzer-adaptive-music/SKILL.md) | Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C) | – → `music.adaptive` | the engine built-in audio or that middleware |
 | [`the-forge`](skills/the-forge/SKILL.md) | Cross-platform low-level renderer (DX12, Vulkan, Metal) for a custom C/C++ engine | `glb.optimized` → `renderer.app` | Godot or Unity with godot-asset-import or unity-gltfast-import |
 | [`gaussian-splat-rendering`](skills/gaussian-splat-rendering/SKILL.md) | Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) in three.js with Spark, plus gltfpack conversion | `splat`, `glb.validated` → `web.scene` | jolt-physics on a proxy mesh; their splat plugins |
+| [`splat-real-human`](skills/splat-real-human/SKILL.md) | One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab | `image.person` → `splat` | gaussian-splat-rendering |
 
 ## Edges (when to go where)
 
-- `multiview-ai-texture-projection`: requires → `xatlas-uv-unwrap` (the mesh has no UV layout; a mesh texture output needs UVs first); alternative → `material-maker` (you want tileable procedural PBR instead of a unique painted texture); next → `meshoptimizer` (the textured GLB is ready and needs simplification, LODs or gltfpack); next → `gltf-transform-pipeline` (the textured GLB needs texture resizing, KTX2/WebP or validation); next → `gaussian-splat-rendering` (you chose splat output and show it on the web with three.js)
+- `multiview-ai-texture-projection`: requires → `xatlas-uv-unwrap` (the mesh has no UV layout; a mesh texture output needs UVs first); alternative → `material-maker` (you want tileable procedural PBR instead of a unique painted texture); alternative → `splat-real-human` (you want a photoreal person splat from one photo instead of a splat painted from mesh views); next → `meshoptimizer` (the textured GLB is ready and needs simplification, LODs or gltfpack); next → `gltf-transform-pipeline` (the textured GLB needs texture resizing, KTX2/WebP or validation); next → `gaussian-splat-rendering` (you chose splat output and show it on the web with three.js)
 - `xatlas-uv-unwrap`: next → `multiview-ai-texture-projection` (you want a unique painted texture projected into the new UVs); next → `material-maker` (you want to paint PBR channels onto the unwrapped mesh)
 - `material-maker`: alternative → `multiview-ai-texture-projection` (each asset needs a unique painted texture from AI views); alternative → `fastnoise2` (textures must be generated at runtime in the game, not authored offline)
 - `meshoptimizer`: alternative → `gltf-transform-pipeline` (you need Draco, scripted repeatable steps, or a validation gate); next → `gltf-transform-pipeline` (validate the gltfpack output before any engine import); next → `godot-asset-import` (target is Godot; pack with -noq and no -c (Godot can't read Meshopt or quantized glTF)); next → `unity-gltfast-import` (target is Unity; install glTFast's Meshopt and KTX packages for compressed files); next → `the-forge` (a custom C++ engine on The Forge renders the optimized meshes)
@@ -88,6 +89,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 - `terrain3d`: alternative → `godot-voxel-tools` (you need caves, overhangs, or ground players can dig or destroy); alternative → `godot-asset-import` (the level is small and hand-modelled; a mesh with a trimesh collider is simpler)
 - `godot-voxel-tools`: alternative → `terrain3d` (terrain is a heightmap with no overhangs or player edits; faster and simpler); alternative → `godot-asset-import` (caves players can't edit; model them and ship meshes with static colliders)
 - `the-forge`: next → `effekseer` (the custom renderer needs authored VFX via the Effekseer C++ runtime)
+- `splat-real-human`: next → `gaussian-splat-rendering` (the person splat is cleaned up and shown in a three.js scene); alternative → `multiview-ai-texture-projection` (you need a stylised or cartoon character splat from a mesh instead of a photoreal person)
 
 ## Artifact contracts
 
@@ -98,7 +100,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 | `mesh.uv` | Mesh with a clean, non-overlapping UV0 | xatlas-uv-unwrap | multiview-ai-texture-projection, material-maker |
 | `mesh.textured` | Textured GLB with a baked UV texture | multiview-ai-texture-projection | meshoptimizer, gltf-transform-pipeline |
 | `material.pbr` | PBR texture maps plus an engine material file such as .tres or .mat | material-maker | – |
-| `splat` | Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG | multiview-ai-texture-projection | meshoptimizer, gltf-transform-pipeline, gaussian-splat-rendering |
+| `splat` | Gaussian splat file in PLY, SPZ, SPLAT, KSPLAT or SOG | multiview-ai-texture-projection, splat-real-human | meshoptimizer, gltf-transform-pipeline, gaussian-splat-rendering |
 | `glb.optimized` | Simplified or compressed glTF/GLB | meshoptimizer | gltf-transform-pipeline, godot-asset-import, unity-gltfast-import, the-forge |
 | `glb.packed` | glTF/GLB written by a pack or export step (texture resizing, KTX2/WebP, Draco) before optimization | gltf-transform-pipeline | gltf-transform-pipeline |
 | `glb.validated` | glTF/GLB that passes the Khronos validator | gltf-transform-pipeline | godot-asset-import, unity-gltfast-import, ozz-animation, gaussian-splat-rendering |
@@ -114,6 +116,7 @@ This repo is 18 [Agent Skills](https://agentskills.io/specification) for game de
 | `vfx.effect` | Authored .efkefc effect played at runtime | effekseer | – |
 | `music.adaptive` | Adaptive music score with intensity layers | walzer-adaptive-music | – |
 | `web.scene` | three.js scene with splats and meshes | gaussian-splat-rendering | – |
+| `image.person` | One full-body photo or generated image of a person on a plain backdrop | – | splat-real-human |
 
 ## Worked examples
 
@@ -129,6 +132,7 @@ Each goes from the user's sentence to the first action to the finished output.
 - [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill: engine built-in (negative example)
 - [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): skills `fastnoise2`, `terrain3d` (order and alternatives in the file)
 - [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): skills `material-maker` (order and alternatives in the file)
+- [One photo of a person to a Gaussian splat, viewed on the web](examples/11-photo-to-person-splat.md): skills `splat-real-human`, `gaussian-splat-rendering` (order and alternatives in the file)
 
 ## Edge types
 

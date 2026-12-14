@@ -1,6 +1,6 @@
 # Game Tech Agent Skills
 
-> 18 connected Agent Skills (SKILL.md folders) that help coding agents ship games: meshes, glTF, UVs, textures, engine import, physics, navigation, terrain, animation, VFX, music and rendering. A router skill picks the right one and checks for engine built-ins first.
+> 19 connected Agent Skills (SKILL.md folders) that help coding agents ship games: meshes, glTF, UVs, textures, engine import, physics, navigation, terrain, animation, VFX, music and rendering. A router skill picks the right one and checks for engine built-ins first.
 
 Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations between skills live in graph.yaml; every list below is generated from it.
 
@@ -32,6 +32,7 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 - [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md): Code-defined looping music with intensity layers (walzerjs WASM or native Rust/C)
 - [the-forge](skills/the-forge/SKILL.md): Cross-platform low-level renderer (DX12, Vulkan, Metal) for a custom C/C++ engine
 - [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md): Gaussian splats (PLY, SPZ, SPLAT, KSPLAT, SOG) in three.js with Spark, plus gltfpack conversion
+- [splat-real-human](skills/splat-real-human/SKILL.md): One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab
 
 ## Examples
 
@@ -45,11 +46,12 @@ Load `game-tech-router` first, then follow the protocol in AGENTS.md. Relations 
 - [Godot 4.4+ physics: no skill needed](examples/08-godot-physics-no-skill.md): no skill, engine built-in
 - [Godot open world: noise heightmap into Terrain3D](examples/09-godot-noise-heightmap-terrain.md): skills fastnoise2, terrain3d
 - [Tileable PBR material library for Godot and Unity, exported in CI](examples/10-material-library-ci.md): skills material-maker
+- [One photo of a person to a Gaussian splat, viewed on the web](examples/11-photo-to-person-splat.md): skills splat-real-human, gaussian-splat-rendering
 
 ## Optional
 
 - [README](README.md): install and overview
 - [graph.yaml](graph.yaml): source of truth for skills, artifacts and edges
-- [Routing eval prompts](evals/routing.yaml): 57 labelled prompts
+- [Routing eval prompts](evals/routing.yaml): 59 labelled prompts
 - [Routing data schema](dist-data/README.md): fields in routing.json
 - [Contributing](CONTRIBUTING.md): how to add a skill

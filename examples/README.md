@@ -14,5 +14,6 @@ Each example is one task an agent might get, solved from the user's sentence to 
 | 8 | [Godot 4.4+ physics: no skill needed](08-godot-physics-no-skill.md) (negative) | none, engine built-in |
 | 9 | [Godot open world: noise heightmap into Terrain3D](09-godot-noise-heightmap-terrain.md) | fastnoise2 → terrain3d |
 | 10 | [Tileable PBR material library for Godot and Unity, exported in CI](10-material-library-ci.md) | material-maker |
+| 11 | [One photo of a person to a Gaussian splat, viewed on the web](11-photo-to-person-splat.md) | splat-real-human → gaussian-splat-rendering |
 
 Each file has the same sections: **Task** (the user's own sentence), **Decision**, **First action** (what the agent does first), **Chain**, **Commands**, **Expected output** (the finished result) and **Verify**. To add one, copy an existing file, keep the sections, and run `python3 tools/validate.py`.

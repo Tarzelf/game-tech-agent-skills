@@ -132,3 +132,5 @@ Pairs drawn from the eval set. The expected first skill is the eval's label.
 | r55 | error-start | `unity-gltfast-import` | skill |
 | r56 | error-start | `fastnoise2` | skill |
 | r57 | routing | `none` | no-skill |
+| r58 | routing | `splat-real-human` | skill |
+| r59 | routing | `multiview-ai-texture-projection` | skill |

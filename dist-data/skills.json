@@ -148,6 +148,11 @@
      "type": "next",
      "target": "gaussian-splat-rendering",
      "when": "a web/three.js scene shows Gaussian splats next to regular meshes"
+    },
+    {
+     "type": "next",
+     "target": "splat-real-human",
+     "when": "one photo of a person should become a realistic 3D Gaussian splat (experiments only)"
     }
    ],
    "incoming": [],
@@ -162,7 +167,7 @@
     "any"
    ],
    "trigger": "Texture an untextured mesh by painting clay views with an image model",
-   "description": "Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
+   "description": "Use when a mesh or character needs a unique painted texture from images, by painting clay views of an untextured AI mesh (GLB/OBJ) with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
    "not_for": "Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).",
    "not_for_use": [
     "xatlas-uv-unwrap first",
@@ -186,6 +191,11 @@
      "type": "alternative",
      "target": "material-maker",
      "when": "you want tileable procedural PBR instead of a unique painted texture"
+    },
+    {
+     "type": "alternative",
+     "target": "splat-real-human",
+     "when": "you want a photoreal person splat from one photo instead of a splat painted from mesh views"
     },
     {
      "type": "next",
@@ -225,6 +235,11 @@
      "type": "alternative",
      "source": "material-maker",
      "when": "each asset needs a unique painted texture from AI views"
+    },
+    {
+     "type": "alternative",
+     "source": "splat-real-human",
+     "when": "you need a stylised or cartoon character splat from a mesh instead of a photoreal person"
     }
    ],
    "calls": [
@@ -1568,6 +1583,11 @@
      "type": "next",
      "source": "gltf-transform-pipeline",
      "when": "validated meshes share a three.js scene with splats"
+    },
+    {
+     "type": "next",
+     "source": "splat-real-human",
+     "when": "the person splat is cleaned up and shown in a three.js scene"
     }
    ],
    "calls": [
@@ -1589,6 +1609,74 @@
     {
      "error": "ordering artifacts",
      "means": "Splats are transparent and sorted; mixing many transparent meshes can give ordering artifacts",
+     "then": "fix"
+    }
+   ]
+  },
+  {
+   "name": "splat-real-human",
+   "path": "skills/splat-real-human/SKILL.md",
+   "stage": "assets-textures",
+   "engines": [
+    "any"
+   ],
+   "trigger": "One full-body photo or generated person image to a realistic Gaussian splat .ply, on Modal or Colab",
+   "description": "Use when one photo of a person or character, or a generated person image, should become a 3D Gaussian splat .ply with splat-people, on Modal or Colab without FAL. Experiment-only (licensing). Not for showing splats in three.js (use gaussian-splat-rendering).",
+   "not_for": "Not for showing splats in three.js (use gaussian-splat-rendering).",
+   "not_for_use": [
+    "gaussian-splat-rendering"
+   ],
+   "inputs": [
+    "image.person"
+   ],
+   "outputs": [
+    "splat"
+   ],
+   "fallback": "human",
+   "edges": [
+    {
+     "type": "next",
+     "target": "gaussian-splat-rendering",
+     "when": "the person splat is cleaned up and shown in a three.js scene",
+     "artifact": "splat"
+    },
+    {
+     "type": "alternative",
+     "target": "multiview-ai-texture-projection",
+     "when": "you need a stylised or cartoon character splat from a mesh instead of a photoreal person"
+    }
+   ],
+   "incoming": [
+    {
+     "type": "next",
+     "source": "game-tech-router",
+     "when": "one photo of a person should become a realistic 3D Gaussian splat (experiments only)"
+    },
+    {
+     "type": "alternative",
+     "source": "multiview-ai-texture-projection",
+     "when": "you want a photoreal person splat from one photo instead of a splat painted from mesh views"
+    }
+   ],
+   "calls": [
+    {
+     "prompt": "Turn this full-body photo into a 3D splat I can spin around, without FAL",
+     "action": "pass the photo with --front my_photo.png, run the orbits and splats on Modal or on a Colab A100 80 GB, then clean the .ply in SuperSplat"
+    },
+    {
+     "prompt": "Can I run splat-people on free Colab?",
+     "action": "no, HumanOrbit needs more than 48 GB of VRAM; use a paid Colab A100 80 GB or Modal"
+    }
+   ],
+   "recovery": [
+    {
+     "error": "CUDA out of memory",
+     "means": "The orbit stage needs more than 48 GB of VRAM; use an 80 GB A100",
+     "then": "fix"
+    },
+    {
+     "error": "No image backend: set AI_GATEWAY_API_KEY or FAL_KEY",
+     "means": "A prompt was given without an image key; pass --front my_photo.png instead",
      "then": "fix"
     }
    ]

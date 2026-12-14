@@ -1,6 +1,6 @@
 ---
 name: multiview-ai-texture-projection
-description: Use when an untextured AI mesh (GLB/OBJ from Tripo, Meshy or Hunyuan3D) needs a unique painted texture by rendering clay views, painting them with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
+description: Use when a mesh or character needs a unique painted texture from images, by painting clay views of an untextured AI mesh (GLB/OBJ) with an image model and projecting to UVs. Reconstructed, untested. Not for UV-less meshes (use xatlas-uv-unwrap first) or tileable PBR (use material-maker).
 ---
 
 # Multi-view AI texture projection ("clay views → image model → photogrammetry-style projection")
@@ -142,5 +142,6 @@ Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](http
 - **Next** [gltf-transform-pipeline](../gltf-transform-pipeline/SKILL.md): the textured GLB needs texture resizing, KTX2/WebP or validation.
 - **Next** [gaussian-splat-rendering](../gaussian-splat-rendering/SKILL.md): you chose splat output and show it on the web with three.js.
 - **Instead** [material-maker](../material-maker/SKILL.md): you want tileable procedural PBR instead of a unique painted texture.
+- **Instead** [splat-real-human](../splat-real-human/SKILL.md): you want a photoreal person splat from one photo instead of a splat painted from mesh views.
 - **Routed from** [game-tech-router](../game-tech-router/SKILL.md): load it first when you are unsure which skill applies.
 <!-- END GENERATED: related -->

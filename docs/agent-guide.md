@@ -70,6 +70,8 @@ The long form of the protocol in [`AGENTS.md`](../AGENTS.md). Both are generated
 | `the-forge` | Cloning GitHub `master` and expecting 1.64 | 1.64+ lives on Codeberg | fix with this skill's own steps | `godot-asset-import` |
 | `gaussian-splat-rendering` | striping far from the origin | Default 16-byte PackedSplats stores centers as float16; use extSplats or pagedExtSplats | fix with this skill's own steps | engine built-in (godot): native engine; use an engine splat plugin or check KHR_gaussian_splatting support |
 | `gaussian-splat-rendering` | ordering artifacts | Splats are transparent and sorted; mixing many transparent meshes can give ordering artifacts | fix with this skill's own steps | engine built-in (godot): native engine; use an engine splat plugin or check KHR_gaussian_splatting support |
+| `splat-real-human` | CUDA out of memory | The orbit stage needs more than 48 GB of VRAM; use an 80 GB A100 | fix with this skill's own steps | hand back to the human |
+| `splat-real-human` | No image backend: set AI_GATEWAY_API_KEY or FAL_KEY | A prompt was given without an image key; pass --front my_photo.png instead | fix with this skill's own steps | hand back to the human |
 
 ## 4. Stop rules: hand back to the human
 
@@ -103,3 +105,4 @@ Each goes from the user's sentence to the first action to the finished output. E
 - [Godot 4.4+ physics: no skill needed](../examples/08-godot-physics-no-skill.md) (negative: no skill, engine built-in)
 - [Godot open world: noise heightmap into Terrain3D](../examples/09-godot-noise-heightmap-terrain.md)
 - [Tileable PBR material library for Godot and Unity, exported in CI](../examples/10-material-library-ci.md)
+- [One photo of a person to a Gaussian splat, viewed on the web](../examples/11-photo-to-person-splat.md)
