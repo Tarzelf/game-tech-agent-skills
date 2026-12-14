@@ -119,7 +119,7 @@ Input must be `.ply` (ASCII or binary) in COLMAP (RDF) coordinates with sRGB sph
 - "Show a captured .spz scan next to my three.js meshes" → npm install three @sparkjsdev/spark, add a SparkRenderer and a SplatMesh.
 - "The splat looks striped far from the origin" → use extSplats / pagedExtSplats instead of the default 16-byte PackedSplats.
 
-Worked examples: [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md)
+Worked examples: [three.js: a captured Gaussian splat next to regular meshes](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/03-threejs-web-splat.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

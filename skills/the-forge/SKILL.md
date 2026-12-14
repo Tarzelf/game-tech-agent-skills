@@ -157,7 +157,7 @@ The real file fills in the descriptor structs; copy it as your template instead 
 - "Start a DX12 renderer for my own engine" → clone Codeberg 1.64, run PRE_BUILD.bat, build the 01_Transformations unit test.
 - "I need open-source macOS, Android or Steam Deck back-ends" → use the GitHub v1.63 snapshot (Codeberg 1.64 is PC/DX12 only).
 
-Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

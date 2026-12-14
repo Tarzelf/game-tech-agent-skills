@@ -260,6 +260,51 @@ def _links():
                 fail("links", f"{rel}: broken link {target}")
 
 
+LINK_TARGET_RE = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)|(?:src|href|srcset)=\"([^\"]+)\"")
+PINNED_RE = re.compile(r"^https://github\.com/Tarzelf/game-tech-agent-skills/(blob|tree)/([^/]+)/(.+)$")
+
+
+def link_targets(text):
+    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    return [a or b for a, b in LINK_TARGET_RE.findall(text)]
+
+
+@check("Installed skills: no relative link leaves its skill folder; pinned repo links use release_tag")
+def _installed_links():
+    tag = graph.get("release_tag")
+    if not isinstance(tag, str) or not re.match(r"^v\d+\.\d+\.\d+$", tag):
+        fail("installed-links", f"graph.yaml needs release_tag like v1.1.0 (got {tag!r})")
+        return
+    skills_root = os.path.realpath(gtas.SKILLS_DIR)
+    for dirpath, _, files in os.walk(skills_root):
+        for name in sorted(files):
+            path = os.path.join(dirpath, name)
+            try:
+                with open(path, encoding="utf-8") as fh:
+                    text = fh.read()
+            except UnicodeDecodeError:
+                continue
+            rel = os.path.relpath(path, gtas.ROOT)
+            skill_dir = os.path.join(skills_root, os.path.relpath(path, skills_root).split(os.sep)[0])
+            for target in link_targets(text):
+                pinned = PINNED_RE.match(target)
+                if pinned:
+                    if pinned.group(2) != tag:
+                        fail("installed-links", f"{rel}: {target} is not pinned to release_tag {tag}")
+                    if not os.path.exists(os.path.join(gtas.ROOT, pinned.group(3).split("#")[0])):
+                        fail("installed-links", f"{rel}: {target} points at a path that doesn't exist")
+                    continue
+                if re.match(r"^([a-z][a-z0-9+.-]*:|#|//)", target, re.I):
+                    continue
+                dest = os.path.normpath(os.path.join(os.path.dirname(path), target.split("#")[0]))
+                if dest.startswith(skills_root + os.sep) and not dest.startswith(skill_dir + os.sep):
+                    # Sibling skills are copied side by side by install.sh, so ../<skill>/ still resolves.
+                    continue
+                if dest != skill_dir and not dest.startswith(skill_dir + os.sep):
+                    fail("installed-links", f"{rel}: relative link {target} leaves the skill folder; "
+                         f"use {generate.repo_link(graph, os.path.relpath(dest, gtas.ROOT))}")
+
+
 @check("Eval set: 40+ prompts, mostly near misses, valid expected skills")
 def _evals():
     data = gtas.load_yaml(os.path.join(gtas.ROOT, "evals", "routing.yaml"))
@@ -455,7 +500,7 @@ def _agent_outputs():
     for need in ("Load the router first", "Not-for hit", "No match", "Verify outputs", "Don't invent", "Cite the skill"):
         if need not in agents:
             fail("agents", f"AGENTS.md protocol is missing '{need}'")
-    for link_name in ("[AGENTS.md](../../AGENTS.md)",):
+    for link_name in (f"[AGENTS.md]({generate.repo_link(graph, 'AGENTS.md')})",):
         if link_name not in read(f"skills/{gtas.ROUTER}/SKILL.md"):
             fail("agents", "the router must link AGENTS.md")
     if "(AGENTS.md)" not in read("README.md"):

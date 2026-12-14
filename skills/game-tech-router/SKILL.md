@@ -45,9 +45,9 @@ If a row matches, use the engine feature and stop. Load the skill only for custo
 2. **Engine.** Godot 4, Unity 6, Unreal, web/three.js or a custom C/C++ engine. Engine-specific skills say so in their description.
 3. **Constraint.** What the next step can read (compression, units, axes), whether the result must be editable at runtime, determinism, licence and platform.
 
-If nothing fits, say so and answer from the engine's own docs. Don't force a skill. See the [negative example](../../examples/08-godot-physics-no-skill.md).
+If nothing fits, say so and answer from the engine's own docs. Don't force a skill. See the [negative example](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/08-godot-physics-no-skill.md).
 
-The full protocol for agents (preconditions, handoffs, Not-for hits, verification and fallbacks) is in [AGENTS.md](../../AGENTS.md).
+The full protocol for agents (preconditions, handoffs, Not-for hits, verification and fallbacks) is in [AGENTS.md](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/AGENTS.md).
 
 <!-- BEGIN GENERATED: protocol -->
 <!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
@@ -156,7 +156,7 @@ Find your artifact in the left column, then follow the skill's **Next** links (e
 <!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
 
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](../../examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](../../examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md) · [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md) · [Web game: music that builds up with the action](../../examples/06-web-adaptive-music.md) · [Unity: authored spell VFX with Effekseer](../../examples/07-unity-effekseer-vfx.md) · [Godot 4.4+ physics: no skill needed](../../examples/08-godot-physics-no-skill.md) · [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md) · [Tileable PBR material library for Godot and Unity, exported in CI](../../examples/10-material-library-ci.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/01-ai-glb-to-godot.md) · [Unity: load a GLB from a URL at runtime](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/02-unity-runtime-glb-from-url.md) · [three.js: a captured Gaussian splat next to regular meshes](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/03-threejs-web-splat.md) · [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md) · [Godot: destructible voxel terrain players can dig](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/05-godot-voxel-destructible.md) · [Web game: music that builds up with the action](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/06-web-adaptive-music.md) · [Unity: authored spell VFX with Effekseer](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/07-unity-effekseer-vfx.md) · [Godot 4.4+ physics: no skill needed](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/08-godot-physics-no-skill.md) · [Godot open world: noise heightmap into Terrain3D](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/09-godot-noise-heightmap-terrain.md) · [Tileable PBR material library for Godot and Unity, exported in CI](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/10-material-library-ci.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
@@ -164,5 +164,5 @@ Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../.
 <!-- BEGIN GENERATED: related -->
 <!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
 
-Every skill in this pack is one hop from here: see [Pick a skill](#pick-a-skill) above, the [skill sets index](../../docs/skill-sets.md) and the [worked examples](../../examples/README.md).
+Every skill in this pack is one hop from here: see [Pick a skill](#pick-a-skill) above, the [skill sets index](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/docs/skill-sets.md) and the [worked examples](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/README.md).
 <!-- END GENERATED: related -->
