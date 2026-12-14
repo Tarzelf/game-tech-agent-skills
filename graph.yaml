@@ -58,6 +58,61 @@ artifacts:
   music.adaptive: Adaptive music score with intensity layers
   web.scene: three.js scene with splats and meshes
 
+# The usage protocol for agents (12 steps). One source for two outputs: AGENTS.md prints
+# `full` (with repo links), the router SKILL.md prints `short` (no links, so it still works
+# when only the skill folders are installed). tools/validate.py (AC-GT32) fails if either
+# output is missing a step or disagrees with this list. Steps 1-11 are followed by a blank
+# line before step 12 in AGENTS.md; see tools/export.py.
+protocol:
+  - n: 1
+    title: "Load the router first"
+    full: "**Load the router first:** [`game-tech-router`](skills/game-tech-router/SKILL.md). Don't pick a skill from memory."
+    short: "**Load the router first.** You are in it: don't pick a skill from memory."
+  - n: 2
+    title: "Built-in check (Step 0)."
+    full: "**Built-in check (Step 0).** If the engine already does the job (table below), use the engine feature and load no skill."
+    short: "**Built-in check (Step 0).** If the engine already does the job (Step 0 table above), use the engine feature and load no skill."
+  - n: 3
+    title: "Match on trigger, then engine."
+    full: "**Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing."
+    short: "**Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing."
+  - n: 4
+    title: "Check preconditions."
+    full: "**Check preconditions.** If an input artifact is missing, run the skill that produces it first (its `requires` edge or the artifact table). Load the full `SKILL.md` and follow its install and version notes."
+    short: "**Check preconditions.** If an input artifact is missing, run the skill that produces it first (its `requires` edge or the artifact table below). Load the full `SKILL.md` and follow its install and version notes."
+  - n: 5
+    title: "Follow the chain."
+    full: "**Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the artifact named in the contract, in the format the next skill reads (for example, no Meshopt or Draco into Godot)."
+    short: "**Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the artifact named in the contract, in the format the next skill reads (for example, no Meshopt or Draco into Godot)."
+  - n: 6
+    title: "Not-for hit."
+    full: "**Not-for hit.** If the request matches a skill's `Not for` line, switch to the skill in its `(use …)`. If that says engine built-in, stop and use the engine."
+    short: "**Not-for hit.** If the request matches a skill's `Not for` line, switch to the skill in its `(use …)`. If that says engine built-in, stop and use the engine."
+  - n: 7
+    title: "No match."
+    full: "**No match.** Say no skill applies and answer from the engine's own docs. Don't force a skill."
+    short: "**No match.** Say no skill applies and answer from the engine's own docs. Don't force a skill."
+  - n: 8
+    title: "Verify outputs"
+    full: "**Verify outputs** with the skill's verify step at every boundary (for glTF, `gltf-transform validate` after each tool that writes it)."
+    short: "**Verify outputs** with the skill's verify step at every boundary (for glTF, `gltf-transform validate` after each tool that writes it)."
+  - n: 9
+    title: "On failure,"
+    full: "**On failure,** use the skill's pitfalls section first, then its `alternative` edge. Report what failed and what you tried."
+    short: "**On failure,** use the skill's pitfalls section first, then its `alternative` edge. Report what failed and what you tried."
+  - n: 10
+    title: "Don't invent"
+    full: "**Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks unverified or reconstructed stays marked in your answer."
+    short: "**Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks unverified or reconstructed stays marked in your answer."
+  - n: 11
+    title: "Cite the skill"
+    full: "**Cite the skill** by name and path for each step you take."
+    short: "**Cite the skill** by name and path for each step you take."
+  - n: 12
+    title: "Don't loop on the same artifact."
+    full: "**Don't loop on the same artifact.** Every skill-to-skill `next` edge names the artifact it hands over (`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured or splat → glb.packed) and validate (glb.optimized or glb.packed → glb.validated, terminal: validation inspects the file and never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the request, not an artifact."
+    short: "**Don't loop on the same artifact.** Follow skill-to-skill `next` edges only while the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → validated GLB. If the next skill would hand back an artifact from a stage you already passed, stop and report. The router's own `next` edges are exempt: they carry the request, not an artifact."
+
 # The router's decision steps, in order. AGENTS.md, llms.txt and dist-data/routing.json use them.
 router_steps:
   - id: builtin
