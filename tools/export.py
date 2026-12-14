@@ -160,6 +160,17 @@ def routing_json(graph, exs):
     return json.dumps(data, indent=1, ensure_ascii=False) + "\n"
 
 
+def protocol_lines(graph, key):
+    """The 12 protocol steps from graph.yaml (`full` for AGENTS.md, `short` for the router).
+    AGENTS.md has a blank line between steps 11 and 12; keep it so the output is unchanged."""
+    out = []
+    for step in graph["protocol"]:
+        if key == "full" and step["n"] == 12:
+            out.append("")
+        out.append(f"{step['n']}. {step[key]}")
+    return out
+
+
 def agents_md(graph, exs):
     names = [s["name"] for s in graph["skills"]]
     arts = artifact_index(graph)
@@ -168,34 +179,9 @@ def agents_md(graph, exs):
          f"plus a router. This file is the protocol for an agent that uses them. Machine-readable copy: "
          f"[`{ROUTING_JSON}`]({ROUTING_JSON}). Index: [`llms.txt`](llms.txt). Long form with failure recovery, stop rules and self-checks: "
          "[docs/agent-guide.md](docs/agent-guide.md). Routing decisions: [docs/routing.md](docs/routing.md).", "",
-         "## Protocol", "",
-         f"1. **Load the router first:** [`{gtas.ROUTER}`]({skill_path(gtas.ROUTER)}). Don't pick a skill from memory.",
-         "2. **Built-in check (Step 0).** If the engine already does the job (table below), use the engine feature and load no skill.",
-         "3. **Match on trigger, then engine.** Pick the skill whose trigger matches the goal and whose engines include "
-         "yours (`any` matches every engine). A skill whose `takes` is empty starts from nothing.",
-         "4. **Check preconditions.** If an input artifact is missing, run the skill that produces it first "
-         "(its `requires` edge or the artifact table). Load the full `SKILL.md` and follow its install and version notes.",
-         "5. **Follow the chain.** After a skill, follow its `next` edge whose `when` matches. Hand off exactly the "
-         "artifact named in the contract, in the format the next skill reads (for example, no Meshopt or Draco into Godot).",
-         "6. **Not-for hit.** If the request matches a skill's `Not for` line, switch to the skill in its `(use …)`. "
-         "If that says engine built-in, stop and use the engine.",
-         "7. **No match.** Say no skill applies and answer from the engine's own docs. Don't force a skill.",
-         "8. **Verify outputs** with the skill's verify step at every boundary (for glTF, `gltf-transform validate` "
-         "after each tool that writes it).",
-         "9. **On failure,** use the skill's pitfalls section first, then its `alternative` edge. Report what failed "
-         "and what you tried.",
-         "10. **Don't invent** flags, versions, APIs or URLs. Copy commands from the skill. Anything a skill marks "
-         "unverified or reconstructed stays marked in your answer.",
-         "11. **Cite the skill** by name and path for each step you take.", "",
-         "12. **Don't loop on the same artifact.** Every skill-to-skill `next` edge names the artifact it hands over "
-         "(`artifact:` in `graph.yaml`; `router.statechart.next_handoffs` in the export). Follow `next` edges only while "
-         "the artifact moves forward: raw mesh → clean mesh → unwrapped mesh → textured mesh → packed or optimized GLB → "
-         "validated GLB. `gltf-transform-pipeline` is split by operation: clean (mesh.raw → mesh.clean), pack (mesh.textured "
-         "or splat → glb.packed) and validate (glb.optimized or glb.packed → glb.validated, terminal: validation inspects the file and "
-         "never sends it back to cleanup). If the next skill would hand back an artifact from a stage you already passed, "
-         "stop and report instead of chaining again. The router's own `next` edges to skills are exempt: they carry the "
-         "request, not an artifact.",
+         "## Protocol", ""] + protocol_lines(graph, "full") + [
          "## Router steps", ""]
+
     for i, st in enumerate(graph["router_steps"]):
         L.append(f"- **Step {i}, {st['title'].lower()}.** {st['ask']} {st['do']}.")
     L += ["", "## Built-in check (Step 0)", "", "| Engine | Skip this skill | Use instead |", "| --- | --- | --- |"]

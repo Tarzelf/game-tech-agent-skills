@@ -127,7 +127,7 @@ $MeshInstance3D.material_override = mat
 - "Batch-export my .ptex library as Godot 4 materials in CI" → material_maker --export-material --target "Godot/Godot 4 Standard" -o ... --size 2048.
 - "Export the same materials for Unity URP" → use --target "Unity/URP" (engine prefix required) and check the printed "Using target" line.
 
-Worked examples: [Tileable PBR material library for Godot and Unity, exported in CI](../../examples/10-material-library-ci.md)
+Worked examples: [Tileable PBR material library for Godot and Unity, exported in CI](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/10-material-library-ci.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

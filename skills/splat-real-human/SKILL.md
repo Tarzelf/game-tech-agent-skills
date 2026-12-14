@@ -299,7 +299,7 @@ For one orbit only (faster, softer face), copy `front.png` to `/vol/_humanorbit_
 - "Turn this full-body photo into a 3D splat I can spin around, without FAL" → pass the photo with --front my_photo.png, run the orbits and splats on Modal or on a Colab A100 80 GB, then clean the .ply in SuperSplat.
 - "Can I run splat-people on free Colab?" → no, HumanOrbit needs more than 48 GB of VRAM; use a paid Colab A100 80 GB or Modal.
 
-Worked examples: [One photo of a person to a Gaussian splat, viewed on the web](../../examples/11-photo-to-person-splat.md)
+Worked examples: [One photo of a person to a Gaussian splat, viewed on the web](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/11-photo-to-person-splat.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

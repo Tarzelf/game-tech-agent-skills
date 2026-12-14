@@ -147,7 +147,7 @@ Always generate from the **root** node (here `warp`), and set every source befor
 - "Generate 4k x 4k heightmaps fast in C++ from a designer's noise graph" → design in the Node Editor, load the encoded node tree, call GenUniformGrid2D.
 - "Linking fails with LNK2001 ... SmartNodeManager::DecReference" → define FASTNOISE_STATIC_LIB (CMake does this for you).
 
-Worked examples: [Godot: destructible voxel terrain players can dig](../../examples/05-godot-voxel-destructible.md) · [Godot open world: noise heightmap into Terrain3D](../../examples/09-godot-noise-heightmap-terrain.md)
+Worked examples: [Godot: destructible voxel terrain players can dig](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/05-godot-voxel-destructible.md) · [Godot open world: noise heightmap into Terrain3D](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/09-godot-noise-heightmap-terrain.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

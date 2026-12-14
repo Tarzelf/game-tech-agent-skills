@@ -205,7 +205,7 @@ Check every `dtStatus` with `dtStatusFailed()` / `dtStatusSucceed()`.
 - "Headless C++ server needs paths and crowd steering for many agents" → bake with Recast, query with dtNavMeshQuery, steer with dtCrowd.
 - "My navmesh bakes empty" → check winding and up-axis (convert to Y-up, clockwise) and log pmesh->npolys.
 
-Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](../../examples/04-custom-cpp-engine-stack.md)
+Worked examples: [Custom C++ engine: renderer, meshes, physics, navigation and animation](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/04-custom-cpp-engine-stack.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills

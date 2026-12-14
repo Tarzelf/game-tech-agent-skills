@@ -129,7 +129,7 @@ xatlas.export("output.obj", mesh.vertices[vmapping], indices, uvs)
 - "This Meshy export has garbage UVs and I need to bake a texture" → weld first, then xatlas (C++, the xatlas pip package, or gltf-transform unwrap).
 - "Pack these five UV'd props into one atlas" → AddUvMesh for each mesh, then PackCharts.
 
-Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](../../examples/01-ai-glb-to-godot.md)
+Worked examples: [AI-generated GLB into Godot with colliders and a navmesh](https://github.com/Tarzelf/game-tech-agent-skills/blob/v1.1.0/examples/01-ai-glb-to-godot.md)
 <!-- END GENERATED: calls -->
 
 ## Related skills
