@@ -449,10 +449,10 @@ def _supply():
             fail("supply", f"{rel}: pipes a download into a shell or points at the main-branch installer")
     readme = read("README.md")
     first = re.search(r"```[a-z]*\n(.*?)```", readme, re.S)
-    want = "npx skills add Tarzelf/masterful-game-studio@v1.0.0"
+    want = "npx skills add autoGameFactory-by-Gameselo-com/masterful-game-studio@v1.1.0"
     if not first or first.group(1).strip() != want:
         fail("AC-GT15", f"the README's first code block must be exactly: {want}")
-    if "git clone --depth 1 --branch v1.0.0 " not in readme:
+    if "git clone --depth 1 --branch v1.1.0 " not in readme:
         fail("supply", "README must show the pinned clone install")
     if readme.count("<details>") != 1:
         fail("AC-GT15", "per-agent options must fold into a single <details>")

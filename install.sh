@@ -1,12 +1,12 @@
 #!/bin/sh
 # Install game-tech-agent-skills into Claude Code, Codex or Cursor skill folders.
 # Run it from a clone of the repo (it never downloads anything):
-#   git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-skills && ./game-tech-agent-skills/install.sh
+#   git clone --depth 1 --branch v1.1.0 https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio && ./masterful-game-studio/install.sh
 #   ./install.sh --help
 # No sudo, no telemetry, no network at all. Re-running updates in place.
 set -eu
 
-REPO_SLUG="Tarzelf/game-tech-agent-skills"
+REPO_SLUG="autoGameFactory-by-Gameselo-com/masterful-game-studio"
 MARKER=".game-tech-agent-skills-installed"
 TARGET=auto SCOPE=user SKILLS="*" DRY_RUN=0 UNINSTALL=0
 NL='

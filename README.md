@@ -3,33 +3,35 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-    <img src="assets/banner-light.svg" alt="game-tech-agent-skills: connected skills that help agents build games" width="100%">
+    <img src="assets/banner-light.svg" alt="Masterful Game Studio: connected skills that help agents build games" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Tarzelf/masterful-game-studio/stargazers"><img src="assets/badges/stars.svg" alt="GitHub stars"></a>
-  <a href="https://github.com/Tarzelf/masterful-game-studio/releases"><img src="assets/badges/release.svg" alt="Latest release"></a>
+  <!-- Stars badge (assets/badges/stars.svg) is hidden while it is stuck at 0; it comes back once a weekly refresh PR lands. -->
+  <a href="https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/releases"><img src="assets/badges/release.svg" alt="Latest release"></a>
   <a href="#skills"><img src="assets/badges/skills.svg" alt="Number of skills"></a>
 </p>
 
-# Game Tech Agent Skills
+# Masterful Game Studio
+
+by autoGameFactory · gamesELO
 
 **19 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
 
 ```bash
-npx skills add Tarzelf/masterful-game-studio@v1.0.0
+npx skills add autoGameFactory-by-Gameselo-com/masterful-game-studio@v1.1.0
 ```
 
 Or clone a release and run the installer from the clone (it detects Claude Code, Codex and Cursor, and says where it installed):
 
 ```bash
-git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/masterful-game-studio && ./masterful-game-studio/install.sh
+git clone --depth 1 --branch v1.1.0 https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio && ./masterful-game-studio/install.sh
 ```
 
 **Then load `game-tech-router` first.** It checks whether your engine already does the job, then sends the agent to the right skill.
 
-**Works with:** Codex (an install was checked by having Codex list the skill), Claude Code (the plugin manifest passes `claude plugin validate`; a skills-folder install was not run inside Claude Code) and Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag.
+**Works with:** Codex (an install was checked by having Codex list the skill), Claude Code (the plugin manifest passes `claude plugin validate`; a skills-folder install was not run inside Claude Code) and Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.1.0` release tag.
 
 ## What's inside
 
@@ -119,11 +121,11 @@ The last 5 merged pull requests. Full history: [CHANGELOG.md](CHANGELOG.md).
 <!-- BEGIN GENERATED: recent-changes -->
 <!-- Generated from CHANGELOG.md by tools/generate.py. Edit CHANGELOG.md, then run the script. -->
 
-- Add splat-real-human skill ([#5](https://github.com/Tarzelf/masterful-game-studio/pull/5))
-- Fix dead links in installed skill files ([#4](https://github.com/Tarzelf/masterful-game-studio/pull/4))
-- Add the usage protocol to the router skill (AC-GT32) ([#3](https://github.com/Tarzelf/masterful-game-studio/pull/3))
-- Agent guide, llms.txt and routing data export ([#2](https://github.com/Tarzelf/masterful-game-studio/pull/2))
-- Skills v2: relational skill graph, worked examples, one-line install and new README ([#1](https://github.com/Tarzelf/masterful-game-studio/pull/1))
+- Add splat-real-human skill ([#5](https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/pull/5))
+- Fix dead links in installed skill files ([#4](https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/pull/4))
+- Add the usage protocol to the router skill (AC-GT32) ([#3](https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/pull/3))
+- Agent guide, llms.txt and routing data export ([#2](https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/pull/2))
+- Skills v2: relational skill graph, worked examples, one-line install and new README ([#1](https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio/pull/1))
 <!-- END GENERATED: recent-changes -->
 
 ## Start here: I want to… → start with
@@ -167,7 +169,7 @@ Cursor also reads `.claude/skills/` and `.codex/skills/`, so if you already inst
 **`skills` CLI.** The [`skills` CLI](https://github.com/vercel-labs/skills) needs Node.js. `owner/repo@ref` makes it clone that tag or branch ([source formats](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#source-formats)). It asks which agents and scope you want. For a script, name them:
 
 ```bash
-npx skills add Tarzelf/masterful-game-studio@v1.0.0 --skill '*' -a claude-code -a codex -a cursor -y
+npx skills add autoGameFactory-by-Gameselo-com/masterful-game-studio@v1.1.0 --skill '*' -a claude-code -a codex -a cursor -y
 ```
 
 That puts the skills in `.agents/skills/` in the current project (Codex and Cursor read it) and links them into `.claude/skills/`. Add `-g` to install for your user, `--copy` for copies instead of links, `--list` to see the skills first, and repeat `--skill <name>` for a subset. The CLI sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
@@ -187,7 +189,7 @@ It reads the clone it sits in and never uses the network, `sudo` or telemetry. R
 **Claude Code plugin.** From your shell, once this is merged to the default branch (a local clone path also works):
 
 ```bash
-claude plugin marketplace add Tarzelf/masterful-game-studio
+claude plugin marketplace add autoGameFactory-by-Gameselo-com/masterful-game-studio
 claude plugin install game-tech-skills@game-tech-agent-skills
 ```
 

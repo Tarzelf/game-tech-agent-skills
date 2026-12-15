@@ -15,7 +15,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "CHANGELOG.md")
-REPO = "https://github.com/Tarzelf/masterful-game-studio"
+REPO = "https://github.com/autoGameFactory-by-Gameselo-com/masterful-game-studio"
 
 
 def git(*args):
