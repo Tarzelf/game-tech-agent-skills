@@ -1,0 +1,14 @@
+# Every file needs the security reviewer. Branch protection must enable "Require review from Code Owners".
+# SENTRY_HANDLE: replace @Tarzelf below with Sentry's GitHub machine user or a team such as @4d-Studio/security
+# once Joe creates it. Until then, Joe (@Tarzelf) is the code owner of record and Sentry reviews in the Eng room.
+*                                   @Tarzelf
+
+# Security-critical paths: changes always need Sentry + Joe
+/.github/                           @Tarzelf
+/.gitleaks.toml                     @Tarzelf
+/.gitleaksignore                    @Tarzelf
+/.pre-commit-config.yaml            @Tarzelf
+/SECURITY.md                        @Tarzelf
+**/supabase/migrations/             @Tarzelf
+**/*auth*                           @Tarzelf
+**/*payment*                        @Tarzelf
