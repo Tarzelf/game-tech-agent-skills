@@ -1,0 +1,31 @@
+name: badges
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  badges:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read the star count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          stars="$(gh api "repos/${GITHUB_REPOSITORY}" --jq .stargazers_count)"
+          python3 tools/badges.py --stars "$stars"
+      - name: Upload the badges
+        uses: actions/upload-artifact@v4
+        with:
+          name: badges
+          path: assets/badges/

@@ -1,3 +1,4 @@
+<!-- BANNER: assets/banner.* pending design -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">
@@ -6,23 +7,124 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://github.com/Tarzelf/masterful-game-studio/stargazers"><img src="assets/badges/stars.svg" alt="GitHub stars"></a>
+  <a href="https://github.com/Tarzelf/masterful-game-studio/releases"><img src="assets/badges/release.svg" alt="Latest release"></a>
+  <a href="#skills"><img src="assets/badges/skills.svg" alt="Number of skills"></a>
+</p>
+
 # Game Tech Agent Skills
 
 **19 connected skills that help coding agents ship games, from a raw AI mesh to textures, engine import, physics and navigation.**
 
 ```bash
-npx skills add Tarzelf/game-tech-agent-skills@v1.0.0
+npx skills add Tarzelf/masterful-game-studio@v1.0.0
 ```
 
 Or clone a release and run the installer from the clone (it detects Claude Code, Codex and Cursor, and says where it installed):
 
 ```bash
-git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/game-tech-agent-skills && ./game-tech-agent-skills/install.sh
+git clone --depth 1 --branch v1.0.0 https://github.com/Tarzelf/masterful-game-studio && ./masterful-game-studio/install.sh
 ```
 
 **Then load `game-tech-router` first.** It checks whether your engine already does the job, then sends the agent to the right skill.
 
 **Works with:** Codex (an install was checked by having Codex list the skill), Claude Code (the plugin manifest passes `claude plugin validate`; a skills-folder install was not run inside Claude Code) and Cursor, which reads the same skill folders per its [docs](https://cursor.com/docs/context/skills) (not tested here). Both commands pin the `v1.0.0` release tag.
+
+## What's inside
+
+<!-- SKILL MAP IMAGE pending design -->
+
+The skills below are grouped by stage. Each line says why the skill matters.
+<!-- BEGIN GENERATED: whats-inside -->
+<!-- Generated from graph.yaml by tools/generate.py. Edit graph.yaml, then run the script. -->
+
+### Start here
+
+| Skill | Why it matters |
+| --- | --- |
+| [game-tech-router](skills/game-tech-router/SKILL.md) | Picks the right skill and checks engine built-ins first, so agents don't load the wrong tool |
+
+### Assets & textures
+
+| Skill | Why it matters |
+| --- | --- |
+| [multiview-ai-texture-projection](skills/multiview-ai-texture-projection/SKILL.md) | Gives raw AI meshes a unique painted texture without hand painting |
+| [xatlas-uv-unwrap](skills/xatlas-uv-unwrap/SKILL.md) | Textures, baking and painting all need clean UVs, and AI meshes rarely have them |
+| [material-maker](skills/material-maker/SKILL.md) | Makes tileable PBR materials offline, so levels get consistent surfaces fast |
+| [splat-real-human](skills/splat-real-human/SKILL.md) | Turns one photo into a realistic person splat for experiments and reference |
+
+### Mesh & glTF pipeline
+
+| Skill | Why it matters |
+| --- | --- |
+| [meshoptimizer](skills/meshoptimizer/SKILL.md) | Smaller, GPU-friendly meshes and LODs keep frame rates and downloads in check |
+| [gltf-transform-pipeline](skills/gltf-transform-pipeline/SKILL.md) | Scripted glTF cleanup, compression and validation catch broken assets before import |
+
+### Engine import
+
+| Skill | Why it matters |
+| --- | --- |
+| [godot-asset-import](skills/godot-asset-import/SKILL.md) | Gets GLB files into Godot 4 correctly, including headless CI and runtime loads |
+| [unity-gltfast-import](skills/unity-gltfast-import/SKILL.md) | Gets GLB files into Unity 6 in the editor or at runtime from a URL or file |
+
+### Physics & navigation
+
+| Skill | Why it matters |
+| --- | --- |
+| [jolt-physics](skills/jolt-physics/SKILL.md) | Fast rigid bodies, characters and vehicles for custom engines and servers |
+| [recast-navigation](skills/recast-navigation/SKILL.md) | Navmeshes, pathfinding and crowds so characters move through a level |
+
+### Worlds & terrain
+
+| Skill | Why it matters |
+| --- | --- |
+| [fastnoise2](skills/fastnoise2/SKILL.md) | Fast noise in bulk for heightmaps, volumes and masks that build worlds |
+| [terrain3d](skills/terrain3d/SKILL.md) | Large sculptable, paintable terrain for Godot open worlds |
+| [godot-voxel-tools](skills/godot-voxel-tools/SKILL.md) | Terrain players can dig, build and destroy |
+
+### Animation
+
+| Skill | Why it matters |
+| --- | --- |
+| [ozz-animation](skills/ozz-animation/SKILL.md) | Efficient skeletal animation sampling and blending for custom engines |
+
+### VFX & audio
+
+| Skill | Why it matters |
+| --- | --- |
+| [effekseer](skills/effekseer/SKILL.md) | Artists author particle effects once and play them across engines |
+| [walzer-adaptive-music](skills/walzer-adaptive-music/SKILL.md) | Small code-defined music that follows gameplay intensity |
+
+### Rendering
+
+| Skill | Why it matters |
+| --- | --- |
+| [the-forge](skills/the-forge/SKILL.md) | A cross-platform renderer base for teams writing their own engine |
+| [gaussian-splat-rendering](skills/gaussian-splat-rendering/SKILL.md) | Shows Gaussian splats next to regular meshes in three.js on the web |
+<!-- END GENERATED: whats-inside -->
+
+### General
+
+Skills that help with any project, not only games. They live in their own repos.
+
+| Skill | Why it matters |
+| --- | --- |
+| [domain-translator](https://github.com/Tarzelf/domain-translator) | Turns a rough, rambling prompt into the version an expert would write, or restates an idea in another field's terms, so a game idea starts from a clear brief |
+
+## Recent changes
+
+The last 5 merged pull requests. Full history: [CHANGELOG.md](CHANGELOG.md).
+
+<!-- BEGIN GENERATED: recent-changes -->
+<!-- Generated from CHANGELOG.md by tools/generate.py. Edit CHANGELOG.md, then run the script. -->
+
+- Add splat-real-human skill ([#5](https://github.com/Tarzelf/masterful-game-studio/pull/5))
+- Fix dead links in installed skill files ([#4](https://github.com/Tarzelf/masterful-game-studio/pull/4))
+- Add the usage protocol to the router skill (AC-GT32) ([#3](https://github.com/Tarzelf/masterful-game-studio/pull/3))
+- Agent guide, llms.txt and routing data export ([#2](https://github.com/Tarzelf/masterful-game-studio/pull/2))
+- Skills v2: relational skill graph, worked examples, one-line install and new README ([#1](https://github.com/Tarzelf/masterful-game-studio/pull/1))
+<!-- END GENERATED: recent-changes -->
 
 ## Start here: I want to… → start with
 
@@ -65,7 +167,7 @@ Cursor also reads `.claude/skills/` and `.codex/skills/`, so if you already inst
 **`skills` CLI.** The [`skills` CLI](https://github.com/vercel-labs/skills) needs Node.js. `owner/repo@ref` makes it clone that tag or branch ([source formats](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#source-formats)). It asks which agents and scope you want. For a script, name them:
 
 ```bash
-npx skills add Tarzelf/game-tech-agent-skills@v1.0.0 --skill '*' -a claude-code -a codex -a cursor -y
+npx skills add Tarzelf/masterful-game-studio@v1.0.0 --skill '*' -a claude-code -a codex -a cursor -y
 ```
 
 That puts the skills in `.agents/skills/` in the current project (Codex and Cursor read it) and links them into `.claude/skills/`. Add `-g` to install for your user, `--copy` for copies instead of links, `--list` to see the skills first, and repeat `--skill <name>` for a subset. The CLI sends anonymous usage data unless you set `DISABLE_TELEMETRY=1`.
@@ -85,7 +187,7 @@ It reads the clone it sits in and never uses the network, `sudo` or telemetry. R
 **Claude Code plugin.** From your shell, once this is merged to the default branch (a local clone path also works):
 
 ```bash
-claude plugin marketplace add Tarzelf/game-tech-agent-skills
+claude plugin marketplace add Tarzelf/masterful-game-studio
 claude plugin install game-tech-skills@game-tech-agent-skills
 ```
 
