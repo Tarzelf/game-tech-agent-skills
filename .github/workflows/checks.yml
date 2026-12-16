@@ -20,6 +20,10 @@ jobs:
         run: python3 tools/generate.py --check
       - name: Graph, descriptions, examples, links, orphans, eval set, installer, banner, hygiene
         run: python3 tools/validate.py
+      - name: Changelog and badges match their sources
+        run: |
+          python3 tools/changelog.py --check
+          python3 tools/badges.py --check
       - name: Installer syntax and lint
         run: |
           sh -n install.sh

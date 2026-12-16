@@ -217,6 +217,54 @@ def readme_examples(exs):
     return "\n".join(rows)
 
 
+WHY = {
+    "game-tech-router": "Picks the right skill and checks engine built-ins first, so agents don't load the wrong tool",
+    "multiview-ai-texture-projection": "Gives raw AI meshes a unique painted texture without hand painting",
+    "xatlas-uv-unwrap": "Textures, baking and painting all need clean UVs, and AI meshes rarely have them",
+    "material-maker": "Makes tileable PBR materials offline, so levels get consistent surfaces fast",
+    "splat-real-human": "Turns one photo into a realistic person splat for experiments and reference",
+    "meshoptimizer": "Smaller, GPU-friendly meshes and LODs keep frame rates and downloads in check",
+    "gltf-transform-pipeline": "Scripted glTF cleanup, compression and validation catch broken assets before import",
+    "godot-asset-import": "Gets GLB files into Godot 4 correctly, including headless CI and runtime loads",
+    "unity-gltfast-import": "Gets GLB files into Unity 6 in the editor or at runtime from a URL or file",
+    "jolt-physics": "Fast rigid bodies, characters and vehicles for custom engines and servers",
+    "recast-navigation": "Navmeshes, pathfinding and crowds so characters move through a level",
+    "fastnoise2": "Fast noise in bulk for heightmaps, volumes and masks that build worlds",
+    "terrain3d": "Large sculptable, paintable terrain for Godot open worlds",
+    "godot-voxel-tools": "Terrain players can dig, build and destroy",
+    "ozz-animation": "Efficient skeletal animation sampling and blending for custom engines",
+    "effekseer": "Artists author particle effects once and play them across engines",
+    "walzer-adaptive-music": "Small code-defined music that follows gameplay intensity",
+    "the-forge": "A cross-platform renderer base for teams writing their own engine",
+    "gaussian-splat-rendering": "Shows Gaussian splats next to regular meshes in three.js on the web",
+}
+
+
+def whats_inside(graph):
+    """Skills grouped by stage, one line each on why the skill matters."""
+    missing = [s["name"] for s in graph["skills"] if s["name"] not in WHY]
+    if missing:
+        raise SystemExit("tools/generate.py WHY is missing: " + ", ".join(missing))
+    out = [NOTE]
+    for st in graph["stages"]:
+        members = [s for s in graph["skills"] if s["stage"] == st["id"]]
+        if not members:
+            continue
+        out += ["", f"### {st['title']}", "", "| Skill | Why it matters |", "| --- | --- |"]
+        for s in members:
+            out.append(f"| [{s['name']}](skills/{s['name']}/SKILL.md) | {WHY[s['name']]} |")
+    return "\n".join(out)
+
+
+def recent_changes(limit=5):
+    """The newest merged pull requests listed in CHANGELOG.md."""
+    path = os.path.join(gtas.ROOT, "CHANGELOG.md")
+    with open(path, encoding="utf-8") as fh:
+        rows = re.findall(r"^- (.+ \(\[#(\d+)\]\([^)]+\)\))$", fh.read(), re.M)
+    rows.sort(key=lambda r: int(r[1]), reverse=True)
+    return "\n".join([NOTE.replace("graph.yaml", "CHANGELOG.md")] + [""] + [f"- {r[0]}" for r in rows[:limit]])
+
+
 def replace_block(text, block_id, body, path):
     pat = re.compile(
         rf"(<!-- BEGIN GENERATED: {re.escape(block_id)} -->\n).*?(<!-- END GENERATED: {re.escape(block_id)} -->)",
@@ -269,6 +317,8 @@ def render_all():
     text = replace_block(text, "graph", NOTE + "\n\n" + mermaid(graph), readme)
     text = replace_block(text, "skill-table", readme_table(graph), readme)
     text = replace_block(text, "examples", readme_examples(exs), readme)
+    text = replace_block(text, "whats-inside", whats_inside(graph), readme)
+    text = replace_block(text, "recent-changes", recent_changes(), readme)
     outputs[readme] = text
     outputs.update(export.render(graph, exs))
     return outputs
